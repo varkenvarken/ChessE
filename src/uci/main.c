@@ -3,6 +3,7 @@
 #include "chess.h"
 #include "fen.h"
 #include "search.h"
+#include "display.h"
 
 #include <pthread.h>
 #include <limits.h>
@@ -12,6 +13,207 @@
 #include <string.h>
 #include <stdatomic.h>
 
+#include <ctype.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
+
+// handling of non standard uci extension get xxxx
+#define MAX_TOKENS 64
+
+typedef int (*get_handler_fn)(Board *, int nargs, char **args);
+
+typedef struct
+{
+    const char *name;
+    get_handler_fn handler;
+} get_command_entry;
+
+static int get_board(Board *board, int nargs, char **args)
+{
+    char buffer[1024*200];
+    int len = chessboard2svg(board, buffer, sizeof(buffer));
+    FILE *fout = fopen("out.svg", "w");
+    fwrite(buffer, 1, len, fout);
+    fclose(fout);
+    return 0;
+}
+
+static int get_fen(Board *board, int nargs, [[maybe_unused]] char **args)
+{
+    char buffer[256];
+    if (nargs > 0)
+        puts("get fen does not take any arguments (ignored)");
+    write_fen(board, buffer, sizeof(buffer));
+    printf("\n%s\n", buffer);
+    return 0;
+}
+
+static int get_bitmap(Board *board, int nargs, char **args)
+{
+    bool svg = false;
+    char *filename = "out.txt";
+    bool out = false;
+    char *bitmap_name = "occupied";
+
+    for (int i = 0; i < nargs; i++)
+    {
+        if (out)
+            filename = args[i];
+        else if (!strcmp(args[i], "--svg"))
+        {
+            svg = true;
+            filename = "out.svg";
+        }
+        else if (!strcmp(args[i], ">"))
+        {
+            out = true;
+        }
+        else
+        {
+            bitmap_name = args[i];
+        }
+    }
+
+    if (!svg)
+    {
+        char buffer[2][256];
+        if (!strcmp(bitmap_name, "occupied"))
+        {
+            (void)bitmap2str(board->occupied[0], buffer[0], sizeof(buffer[0]));
+            (void)bitmap2str(board->occupied[1], buffer[1], sizeof(buffer[1]));
+            if (out)
+            {
+                FILE *fout = fopen(filename, "w");
+                if (fout == NULL)
+                {
+                    perror("");
+                }
+                else
+                {
+                    fprintf(fout, "\n%s white\n\n%s\n%s black\n\n%s\n", bitmap_name, buffer[0], bitmap_name, buffer[1]);
+                    fclose(fout);
+                }
+            }
+            else
+                printf("\n%s white\n\n%s\n%s black\n\n%s\n", bitmap_name, buffer[0], bitmap_name, buffer[1]);
+        }
+        else
+            puts("unknown bitmap name");
+    }
+    else
+    {
+        char buffer[1024 * 200];
+        if (!strcmp(bitmap_name, "occupied"))
+        {
+            // --svg implies an output file
+            FILE *fout = fopen(filename, "w");
+            if (fout == NULL)
+            {
+                perror("");
+            }
+            else
+            {
+                const char *labels[2] = {"occupied white", "occupied black"};
+                bitmap2svg(board->occupied, 2, labels, 30, buffer, sizeof(buffer));
+                // bitmap2svg(board->occupied[0], 30, buffer, sizeof(buffer));
+                fprintf(fout, "%s", buffer);
+                fclose(fout);
+            }
+        }
+        else
+            puts("unknown bitmap name");
+    }
+    return 0;
+}
+
+static const get_command_entry GET_DISPATCH_TABLE[] = {
+    {"board", get_board},
+    {"fen", get_fen},
+    {"bitmap", get_bitmap},
+    {"bitboard", get_bitmap},
+};
+
+static size_t split_whitespace_inplace(char *line, char **tokens, size_t max_tokens)
+{
+    size_t count = 0;
+    char *p = line;
+
+    while (*p != '\0' && count < max_tokens)
+    {
+        while (*p != '\0' && isspace((unsigned char)*p))
+        {
+            p++;
+        }
+        if (*p == '\0')
+        {
+            break;
+        }
+
+        tokens[count++] = p;
+
+        while (*p != '\0' && !isspace((unsigned char)*p))
+        {
+            p++;
+        }
+        if (*p != '\0')
+        {
+            *p = '\0';
+            p++;
+        }
+    }
+
+    return count;
+}
+
+static get_handler_fn find_get_handler(const char *subcommand)
+{
+    size_t table_len = sizeof(GET_DISPATCH_TABLE) / sizeof(GET_DISPATCH_TABLE[0]);
+    for (size_t i = 0; i < table_len; i++)
+    {
+        if (strcmp(GET_DISPATCH_TABLE[i].name, subcommand) == 0)
+        {
+            return GET_DISPATCH_TABLE[i].handler;
+        }
+    }
+    return NULL;
+}
+
+void handle_get(Board *board, char *line)
+{
+    if (line == NULL)
+    {
+        return;
+    }
+
+    char *tokens[MAX_TOKENS];
+    size_t ntokens = split_whitespace_inplace(line, tokens, MAX_TOKENS);
+
+    if (ntokens == 0 || strcmp(tokens[0], "get") != 0)
+    {
+        return;
+    }
+
+    if (ntokens < 2)
+    {
+        printf("get <missing> not found\n");
+        return;
+    }
+
+    const char *subcmd = tokens[1];
+    get_handler_fn handler = find_get_handler(subcmd);
+    if (handler == NULL)
+    {
+        printf("get %s not found\n", subcmd);
+        return;
+    }
+
+    int nargs = (int)(ntokens - 2);
+    char **args = (nargs > 0) ? &tokens[2] : NULL;
+    (void)handler(board, nargs, args);
+}
+
+// main implementation section
 typedef struct
 {
     Board board;
@@ -273,11 +475,10 @@ int main()
         {
             ; // we simply ignore all setoption commands
         }
-        else if (strcmp(command, "getposition") == 0)
+        else if (strcmp(command, "get") == 0)
         {
-            char buffer[256];
-            write_fen(&board, buffer, sizeof(buffer));
-            printf("\n%s\n", buffer);
+            stop_worker();
+            handle_get(&board, line);
         }
         else if (strcmp(command, "quit") == 0)
         {

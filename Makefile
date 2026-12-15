@@ -1,10 +1,10 @@
 CC ?= cc
 CFLAGS ?= -O2 -g
-WARNINGS = -std=c11 -Wall -Wextra -Wpedantic
+WARNINGS = -std=c23 -Wall -Wextra -Wpedantic
 CPPFLAGS = -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/uci -MMD -MP
 LDLIBS = -pthread
 ENGINE = src/engine/chess.c src/engine/eval.c src/engine/search.c
-UCI = src/uci/fen.c src/uci/main.c
+UCI = src/uci/fen.c src/uci/display.c src/uci/main.c
 GCOVR = gcovr
 PERF ?= perf
 PERF_DATA ?= build/perf.data

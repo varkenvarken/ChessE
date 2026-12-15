@@ -66,3 +66,4 @@ dkms.conf
 gcovr/*
 tournaments/*.pgn
 .devcontainer/devcontainer-lock.json
+out.svg
