@@ -4,7 +4,7 @@ WARNINGS = -std=c23 -Wall -Wextra -Wpedantic
 CPPFLAGS = -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/uci -MMD -MP
 LDLIBS = -pthread
 ENGINE = src/engine/chess.c src/engine/eval.c src/engine/search.c
-UCI = src/uci/fen.c src/uci/display.c src/uci/main.c
+UCI = src/uci/fen.c src/uci/display.c src/uci/command.c src/uci/main.c
 GCOVR = gcovr
 PERF ?= perf
 PERF_DATA ?= build/perf.data
@@ -41,9 +41,9 @@ build/test_engine: $(ENGINE) tests/test_engine.c
 build/test_uci_protocol: tests/test_uci_protocol.c build/chessd
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $< -o $@
 
-build/chessd_profile: $(ENGINE) src/uci/main.c
+build/chessd_profile: $(ENGINE) $(UCI)
 	mkdir -p build
-	$(CC) $(PROFILE_CFLAGS) $(WARNINGS) $^ -o $@ $(LDLIBS)
+	$(CC) $(CPPFLAGS) $(PROFILE_CFLAGS) $(WARNINGS) $^ -o $@ $(LDLIBS)
 
 profile: build/chessd_profile
 	./scripts/record_profile.sh "$(PERF)" "$<" "$(PERF_DATA)" "$(PROFILE_DEPTH)"
@@ -62,7 +62,8 @@ coverage:
 
 coverage_sources = $(ENGINE)
 coverage_engine_objects = $(patsubst %.c,build/coverage/%.o,$(coverage_sources))
-coverage_deps = $(coverage_engine_objects:.o=.d) build/coverage/tests/test_engine.d build/coverage/src/uci/main.d
+coverage_uci_objects = $(patsubst %.c,build/coverage/%.o,$(UCI))
+coverage_deps = $(coverage_engine_objects:.o=.d) $(coverage_uci_objects:.o=.d) build/coverage/tests/test_engine.d
 
 build/coverage/%.o: %.c
 	mkdir -p $(@D)
@@ -74,7 +75,7 @@ build/test_engine_coverage: $(coverage_engine_objects) build/coverage/tests/test
 	mkdir -p build
 	$(CC) --coverage $^ -o $@ $(LDLIBS)
 
-build/chessd_coverage: $(coverage_engine_objects) build/coverage/src/uci/main.o
+build/chessd_coverage: $(coverage_engine_objects) $(coverage_uci_objects)
 	mkdir -p build
 	$(CC) --coverage $^ -o $@ $(LDLIBS)
 

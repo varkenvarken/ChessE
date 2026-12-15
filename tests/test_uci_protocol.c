@@ -79,8 +79,21 @@ int main(void) {
         passed = send_command(input_pipe[1], "isready\n") &&
                  expect_line(output_pipe[0], "readyok");
     }
+    if (passed) {
+        passed = send_command(input_pipe[1], "position startpos moves e2e4\n") &&
+                 send_command(input_pipe[1], "get fen\n") &&
+                 expect_line(output_pipe[0],
+                             "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 1 1");
+    }
+    if (passed) {
+        passed = send_command(input_pipe[1], "position fen invalid\n") &&
+                 expect_line(output_pipe[0], "info string invalid FEN") &&
+                 send_command(input_pipe[1], "get fen\n") &&
+                 expect_line(output_pipe[0],
+                             "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 1 1");
+    }
     if (!passed) {
-        fprintf(stderr, "UCI protocol test failed: handshake response was not flushed\n");
+        fprintf(stderr, "UCI protocol test failed: command response was missing or incorrect\n");
     } else {
         (void)send_command(input_pipe[1], "quit\n");
     }
