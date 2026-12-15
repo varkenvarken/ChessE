@@ -1,0 +1,38 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/cpp
+{
+	"name": "ChessD",
+	"mounts": [
+		"source=/home/michel/Projects/cutechess,target=/cutechess,type=bind,consistency=cached"
+	],
+	"build": {
+		"dockerfile": "Dockerfile"
+	},
+	"runArgs": [
+		"--cap-add=PERFMON",
+		"--security-opt",
+		"seccomp=unconfined"
+	],
+	// Features to add to the dev container. More info: https://containers.dev/features.
+	// "features": {},
+	// Use 'forwardPorts' to make a list of ports inside the container available locally.
+	// "forwardPorts": [],
+	// Use 'postCreateCommand' to run commands after the container is created.
+	// needed for cutechess
+	"postCreateCommand": "sudo apt update && sudo apt install -y linux-tools-common qt6-base-dev stockfish",
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"ms-vscode.makefile-tools",
+				"bierner.markdown-checkbox",
+				"SimonSiefke.svg-preview"
+			]
+		}
+	},
+	// Configure tool-specific properties.
+	// "customizations": {},
+	"remoteUser": "root",
+	"features": {
+		"ghcr.io/devcontainers/features/github-cli:1": {}
+	}
+}

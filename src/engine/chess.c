@@ -1,0 +1,183 @@
+#include "chess.h"
+#include "search.h"
+#include "bitmap.h"
+
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+uint64_t chess_perft(Board *board, unsigned depth)
+{
+    if (!depth)
+        return 1;
+    MoveList moves;
+    generate_legal_moves(board, &moves);
+    uint64_t nodes = 0;
+    for (size_t i = 0; i < moves.length; ++i)
+    {
+        Undo undo;
+        make_move(board, moves.moves + i, &undo);
+        nodes += chess_perft(board, depth - 1);
+        undo_move(board, &undo);
+    }
+    return nodes;
+}
+
+bool MovesAreEqual(const Move *a, const Move *b)
+{
+    if (a->from != b->from)
+        return false;
+    if (a->to != b->to)
+        return false;
+    if (a->promotion != b->promotion)
+        return false;
+    // type is ignored because internal representation is richer and most of it is implicit in the other fields
+    return true;
+}
+
+piece_t get_piece(const Board *board, int rank, int file, side_t *side)
+{
+    int field = rank * 8 + file;
+    const uint64_t bitmap = set_bit(field);
+    *side = WHITE;
+    const uint64_t *pieces = board->pieces[*side];
+    for (piece_t piece = PIECE_PAWN; piece <= PIECE_KING; piece++)
+    {
+        if (pieces[piece] & bitmap)
+            return piece;
+    }
+    *side = BLACK;
+    pieces = board->pieces[*side];
+    for (piece_t piece = PIECE_PAWN; piece <= PIECE_KING; piece++)
+    {
+        if (pieces[piece] & bitmap)
+            return piece;
+    }
+    return PIECE_NONE;
+}
+
+void set_piece(Board *board, piece_t piece, side_t side, int rank, int file)
+{
+    int field = rank * 8 + file;
+    uint64_t bitmap = set_bit(field);
+    uint64_t *pieces = board->pieces[side];
+    pieces[piece] |= bitmap;
+    // printf("set_piece %d %d %d %d\n",rank, file, piece, side);
+}
+
+void recompute_derived_state(Board *board)
+{
+    board->occupied[WHITE] = 0ULL;
+    board->occupied[BLACK] = 0ULL;
+    for (piece_t piece = PIECE_PAWN; piece <= PIECE_KING; piece++)
+    {
+        board->occupied[WHITE] |= board->pieces[WHITE][piece];
+        board->occupied[BLACK] |= board->pieces[BLACK][piece];
+    }
+}
+
+bool in_check(const Board *board)
+{
+    return false;
+}
+
+void make_move(Board *board, const Move *move, Undo *undo)
+{
+    static uint64_t queenside_rook_from[2] = {a1, h1};
+    static uint64_t kingside_rook_from[2] = {a8, h8};
+    static uint64_t queenside_rook_to[2] = {d1, d8};
+    static uint64_t kingside_rook_to[2] = {f1, f8};
+
+    side_t piece_side, capture_side;
+    
+    // TODO: create variant for get_piece() that take an uint64_t as an argument
+    int move_from = lsb_index(move->from);
+    int move_to = lsb_index(move->to);
+
+    piece_t piece = get_piece(board, move_from >> 3, move_from & 7, &piece_side);
+    piece_t capture = get_piece(board, move_to >> 3, move_to & 7, &capture_side);
+
+
+    if (piece == PIECE_KING && ((move->from == e1 && move->to == c1) || (move->from == e8 && move->to == c8)))
+    { // queen side castling
+        // move the king (no need to check for a capture as a castling never is)
+        board->pieces[piece_side][piece] |= move->to;
+        board->pieces[piece_side][piece] &= ~move->from;
+        // move the rook
+        board->pieces[piece_side][PIECE_ROOK] |= queenside_rook_to[piece_side];
+        board->pieces[piece_side][PIECE_ROOK] &= ~queenside_rook_from[piece_side];
+        // remove castling rights
+        board->queen_castling[piece_side] = false;
+        board->king_castling[piece_side] = false;
+        // reset en passant square
+        board->ep_square = 0ULL;
+    }
+    else if (piece == PIECE_KING && ((move->from == e1 && move->to == g1) || (move->from == e8 && move->to == g8)))
+    { // king side castling
+        // move the king (no need to check for a capture as a castling never is)
+        board->pieces[piece_side][piece] |= move->to;
+        board->pieces[piece_side][piece] &= ~move->from;
+        // move the rook
+        board->pieces[piece_side][PIECE_ROOK] |= kingside_rook_to[piece_side];
+        board->pieces[piece_side][PIECE_ROOK] &= ~kingside_rook_from[piece_side];
+        // remove castling rights
+        board->queen_castling[piece_side] = false;
+        board->king_castling[piece_side] = false;
+        // reset en passant square
+        board->ep_square = 0ULL;
+    }
+    else
+    {
+        // move the piece
+        // to its destination, promoting it if indicated
+        if (move->promotion == PIECE_NONE)
+            board->pieces[piece_side][piece] |= move->to;
+        else
+            board->pieces[piece_side][move->promotion] |= move->to;
+        // remove it from its origin
+        board->pieces[piece_side][piece] &= ~move->from;
+
+        // remove any captured piece
+        if (capture != PIECE_NONE)
+            board->pieces[capture_side][capture] &= ~move->to;
+        
+        if(piece == PIECE_PAWN){
+            if(move->to == board->ep_square){ // en passant capture
+                uint64_t ep_pawn = piece_side ? board->ep_square >> 8 : board->ep_square << 8;
+                board->pieces[piece_side ^1][PIECE_PAWN] &= ~ ep_pawn;
+                board->ep_square = 0ULL;
+            }else{
+                board->ep_square = 0ULL;
+                // check for double push
+                int from_rank = lsb_index(move->from) >> 3;
+                int to_rank = lsb_index(move->to) >> 3;
+                if(piece_side == WHITE){
+                    if(to_rank - from_rank > 1){
+                        board->ep_square = move->from << 8;
+                    }
+                }else{
+                    if(from_rank - to_rank > 1){
+                        board->ep_square = move->from >> 8;
+                    }
+                }
+            }
+        }else{
+            board->ep_square = 0ULL;
+        }
+    }
+
+    // update move count
+    board->halfmove_number++;
+    if (board->halfmove_number % 2 == 0)
+        board->fullmove_number++;
+
+    // invert side to move
+    board->side_to_move ^= 1;
+
+    recompute_derived_state(board);
+}
+
+void undo_move(Board *board, const Undo *undo)
+{
+}

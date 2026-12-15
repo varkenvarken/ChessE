@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 507 507" width="507" height="507">
+<style>text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 600; fill: #333333; dominant-baseline: central; text-anchor: middle; }</style>
+<rect x="0" y="0" width="480" height="480" fill="none" stroke="#262626" stroke-width="2"/>
+<rect x="0" y="0" width="60" height="60" fill="#F0F0F0"/>
+<rect x="60" y="0" width="60" height="60" fill="#525252"/>
+<rect x="120" y="0" width="60" height="60" fill="#F0F0F0"/>
+<rect x="180" y="0" width="60" height="60" fill="#525252"/>
+<rect x="240" y="0" width="60" height="60" fill="#F0F0F0"/>
+<rect x="300" y="0" width="60" height="60" fill="#525252"/>
+<rect x="360" y="0" width="60" height="60" fill="#F0F0F0"/>
+<rect x="420" y="0" width="60" height="60" fill="#525252"/>
+<rect x="0" y="60" width="60" height="60" fill="#525252"/>
+<rect x="60" y="60" width="60" height="60" fill="#F0F0F0"/>
+<rect x="120" y="60" width="60" height="60" fill="#525252"/>
+<rect x="180" y="60" width="60" height="60" fill="#F0F0F0"/>
+<rect x="240" y="60" width="60" height="60" fill="#525252"/>
+<rect x="300" y="60" width="60" height="60" fill="#F0F0F0"/>
+<rect x="360" y="60" width="60" height="60" fill="#525252"/>
+<rect x="420" y="60" width="60" height="60" fill="#F0F0F0"/>
+<rect x="0" y="120" width="60" height="60" fill="#F0F0F0"/>
+<rect x="60" y="120" width="60" height="60" fill="#525252"/>
+<rect x="120" y="120" width="60" height="60" fill="#F0F0F0"/>
+<rect x="180" y="120" width="60" height="60" fill="#525252"/>
+<rect x="240" y="120" width="60" height="60" fill="#F0F0F0"/>
+<rect x="300" y="120" width="60" height="60" fill="#525252"/>
+<rect x="360" y="120" width="60" height="60" fill="#F0F0F0"/>
+<rect x="420" y="120" width="60" height="60" fill="#525252"/>
+<circle cx="450.0" cy="150.0" r="15.600000000000001" fill="#E63946" stroke="#FFFFFF" stroke-width="1.7999999999999998"/>
+<rect x="0" y="180" width="60" height="60" fill="#525252"/>
+<rect x="60" y="180" width="60" height="60" fill="#F0F0F0"/>
+<rect x="120" y="180" width="60" height="60" fill="#525252"/>
+<rect x="180" y="180" width="60" height="60" fill="#F0F0F0"/>
+<rect x="240" y="180" width="60" height="60" fill="#525252"/>
+<rect x="300" y="180" width="60" height="60" fill="#F0F0F0"/>
+<rect x="360" y="180" width="60" height="60" fill="#525252"/>
+<circle cx="390.0" cy="210.0" r="15.600000000000001" fill="#E63946" stroke="#FFFFFF" stroke-width="1.7999999999999998"/>
+<rect x="420" y="180" width="60" height="60" fill="#F0F0F0"/>
+<rect x="0" y="240" width="60" height="60" fill="#F0F0F0"/>
+<rect x="60" y="240" width="60" height="60" fill="#525252"/>
+<rect x="120" y="240" width="60" height="60" fill="#F0F0F0"/>
+<rect x="180" y="240" width="60" height="60" fill="#525252"/>
+<rect x="240" y="240" width="60" height="60" fill="#F0F0F0"/>
+<rect x="300" y="240" width="60" height="60" fill="#525252"/>
+<circle cx="330.0" cy="270.0" r="15.600000000000001" fill="#E63946" stroke="#FFFFFF" stroke-width="1.7999999999999998"/>
+<rect x="360" y="240" width="60" height="60" fill="#F0F0F0"/>
+<rect x="420" y="240" width="60" height="60" fill="#525252"/>
+<rect x="0" y="300" width="60" height="60" fill="#525252"/>
+<rect x="60" y="300" width="60" height="60" fill="#F0F0F0"/>
+<rect x="120" y="300" width="60" height="60" fill="#525252"/>
+<rect x="180" y="300" width="60" height="60" fill="#F0F0F0"/>
+<rect x="240" y="300" width="60" height="60" fill="#525252"/>
+<circle cx="270.0" cy="330.0" r="15.600000000000001" fill="#E63946" stroke="#FFFFFF" stroke-width="1.7999999999999998"/>
+<rect x="300" y="300" width="60" height="60" fill="#F0F0F0"/>
+<rect x="360" y="300" width="60" height="60" fill="#525252"/>
+<rect x="420" y="300" width="60" height="60" fill="#F0F0F0"/>
+<rect x="0" y="360" width="60" height="60" fill="#F0F0F0"/>
+<rect x="60" y="360" width="60" height="60" fill="#525252"/>
+<rect x="120" y="360" width="60" height="60" fill="#F0F0F0"/>
+<rect x="180" y="360" width="60" height="60" fill="#525252"/>
+<circle cx="210.0" cy="390.0" r="15.600000000000001" fill="#E63946" stroke="#FFFFFF" stroke-width="1.7999999999999998"/>
+<rect x="240" y="360" width="60" height="60" fill="#F0F0F0"/>
+<rect x="300" y="360" width="60" height="60" fill="#525252"/>
+<rect x="360" y="360" width="60" height="60" fill="#F0F0F0"/>
+<rect x="420" y="360" width="60" height="60" fill="#525252"/>
+<rect x="0" y="420" width="60" height="60" fill="#525252"/>
+<rect x="60" y="420" width="60" height="60" fill="#F0F0F0"/>
+<rect x="120" y="420" width="60" height="60" fill="#525252"/>
+<circle cx="150.0" cy="450.0" r="15.600000000000001" fill="#E63946" stroke="#FFFFFF" stroke-width="1.7999999999999998"/>
+<rect x="180" y="420" width="60" height="60" fill="#F0F0F0"/>
+<rect x="240" y="420" width="60" height="60" fill="#525252"/>
+<rect x="300" y="420" width="60" height="60" fill="#F0F0F0"/>
+<rect x="360" y="420" width="60" height="60" fill="#525252"/>
+<rect x="420" y="420" width="60" height="60" fill="#F0F0F0"/>
+<text x="493.5" y="30.0">8</text>
+<text x="493.5" y="90.0">7</text>
+<text x="493.5" y="150.0">6</text>
+<text x="493.5" y="210.0">5</text>
+<text x="493.5" y="270.0">4</text>
+<text x="493.5" y="330.0">3</text>
+<text x="493.5" y="390.0">2</text>
+<text x="493.5" y="450.0">1</text>
+<text x="30.0" y="493.5">A</text>
+<text x="90.0" y="493.5">B</text>
+<text x="150.0" y="493.5">C</text>
+<text x="210.0" y="493.5">D</text>
+<text x="270.0" y="493.5">E</text>
+<text x="330.0" y="493.5">F</text>
+<text x="390.0" y="493.5">G</text>
+<text x="450.0" y="493.5">H</text>
+</svg>

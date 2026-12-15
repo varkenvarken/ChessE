@@ -1,0 +1,9 @@
+{
+    "makefile.launchConfigurations": [
+        {
+            "cwd": "/workspaces/ChessE/build",
+            "binaryPath": "/workspaces/ChessE/build/chessd",
+            "binaryArgs": []
+        }
+    ]
+}
