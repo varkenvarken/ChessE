@@ -230,6 +230,8 @@ static void handle_get(Board *board, char *line)
     bool closed = !write_to_file || fclose(output) == 0;
     if (!written || !closed)
         report_get_error("failed to write get output");
+    else if (svg)
+        printf("info wrote %s ok\n", filename);
 }
 
 static void handle_position(Board *board, char *line)

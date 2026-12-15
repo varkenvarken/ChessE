@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 #define BOARD_DIMENSION 8
 #define COLOR_COUNT 2
@@ -45,6 +46,14 @@
 #define TEXT_SVG_CHAR_WIDTH 10
 #define TEXT_SVG_FONT_SIZE 16
 #define TEXT_SVG_MIN_WIDTH 640
+
+#define SVG_TIMESTAMP_FORMAT "generated %Y/%m/%d %H:%M:%S %Z"
+#define SVG_TIMESTAMP_BUFFER_SIZE 128
+#define SVG_TIMESTAMP_FONT_SIZE 11
+#define SVG_TIMESTAMP_FOOTER_HEIGHT 22
+#define SVG_TIMESTAMP_X 12
+#define SVG_TIMESTAMP_BOTTOM_PADDING 4
+#define SVG_TIMESTAMP_COLOR "#555555"
 
 #define EMPTY_SQUARE_CHAR '.'
 
@@ -94,6 +103,27 @@ static bool write_xml_escaped(FILE *output, const char *text)
             return false;
     }
     return true;
+}
+
+static bool write_svg_timestamp(FILE *output, int baseline)
+{
+    time_t now = time(NULL);
+    struct tm local_time;
+    if (now == (time_t)-1 || localtime_r(&now, &local_time) == NULL)
+        return false;
+
+    char timestamp[SVG_TIMESTAMP_BUFFER_SIZE];
+    if (strftime(timestamp, sizeof(timestamp), SVG_TIMESTAMP_FORMAT,
+                 &local_time) == 0)
+        return false;
+
+    return output_printf(output,
+                         "<text x=\"%d\" y=\"%d\" font-family=\"monospace\" "
+                         "font-size=\"%dpx\" fill=\"%s\">",
+                         SVG_TIMESTAMP_X, baseline, SVG_TIMESTAMP_FONT_SIZE,
+                         SVG_TIMESTAMP_COLOR) &&
+           write_xml_escaped(output, timestamp) &&
+           fputs("</text>\n", output) != EOF;
 }
 
 bool bitmap2text(FILE *output, uint64_t bitmap)
@@ -154,7 +184,8 @@ bool bitmap2svg(FILE *output, const uint64_t *bitmaps, int nbitmaps,
     if (gap != 0 && (int64_t)(nbitmaps - 1) > available_width / gap)
         return false;
     int total_width = (int)(base_width + (int64_t)(nbitmaps - 1) * gap);
-    int64_t total_height_wide = (int64_t)header + board_size + margin;
+    int64_t content_height = (int64_t)header + board_size + margin;
+    int64_t total_height_wide = content_height + SVG_TIMESTAMP_FOOTER_HEIGHT;
     if (total_height_wide > INT_MAX)
         return false;
     int total_height = (int)total_height_wide;
@@ -264,7 +295,9 @@ bool bitmap2svg(FILE *output, const uint64_t *bitmaps, int nbitmaps,
         }
     }
 
-    return fputs("</svg>\n", output) != EOF;
+    return write_svg_timestamp(output,
+                               total_height - SVG_TIMESTAMP_BOTTOM_PADDING) &&
+           fputs("</svg>\n", output) != EOF;
 }
 
 bool text2svg(FILE *output, const char *text)
@@ -279,7 +312,8 @@ bool text2svg(FILE *output, const char *text)
     int width = content_width + TEXT_SVG_MARGIN * 2;
     if (width < TEXT_SVG_MIN_WIDTH)
         width = TEXT_SVG_MIN_WIDTH;
-    int height = TEXT_SVG_MARGIN * 2 + TEXT_SVG_LINE_HEIGHT;
+    int height = TEXT_SVG_MARGIN * 2 + TEXT_SVG_LINE_HEIGHT +
+                 SVG_TIMESTAMP_FOOTER_HEIGHT;
     int baseline = TEXT_SVG_MARGIN + TEXT_SVG_FONT_SIZE;
 
     return output_printf(
@@ -291,7 +325,9 @@ bool text2svg(FILE *output, const char *text)
                width, height, width, height,
                TEXT_SVG_MARGIN, baseline, TEXT_SVG_FONT_SIZE) &&
            write_xml_escaped(output, text) &&
-           fputs("</text>\n</svg>\n", output) != EOF;
+           fputs("</text>\n", output) != EOF &&
+           write_svg_timestamp(output, height - SVG_TIMESTAMP_BOTTOM_PADDING) &&
+           fputs("</svg>\n", output) != EOF;
 }
 
 bool chessboard2text(FILE *output, const Board *board)
@@ -340,7 +376,8 @@ bool chessboard2svg(FILE *output, const Board *board)
     const int status_height = BOARD_SVG_STATUS_HEIGHT;
     const int board_size = square_size * BOARD_DIMENSION;
     const int total_width = board_size + margin;
-    const int total_height = board_size + margin + status_height;
+    const int content_height = board_size + margin + status_height;
+    const int total_height = content_height + SVG_TIMESTAMP_FOOTER_HEIGHT;
     static const char *const piece_glyphs[PIECE_KING + 1] = {
         "&#9823;", "&#9822;", "&#9821;", "&#9820;", "&#9819;", "&#9818;"};
 
@@ -446,12 +483,14 @@ bool chessboard2svg(FILE *output, const Board *board)
         "stroke=\"#D4D4D4\" stroke-width=\"%d\"/>\n"
         "<circle cx=\"%d\" cy=\"%.1f\" r=\"%d\" fill=\"%s\" "
         "stroke=\"#1A1A1A\" stroke-width=\"%.1f\"/>\n"
-        "<text x=\"%d\" y=\"%.1f\" class=\"status\">Move %u &#8212; %s</text>\n"
-        "</svg>\n",
+        "<text x=\"%d\" y=\"%.1f\" class=\"status\">Move %u &#8212; %s</text>\n",
         status_top, board_size, status_top, BOARD_SVG_STATUS_LINE_WIDTH,
         BOARD_SVG_STATUS_INDICATOR_X, status_mid_y,
         BOARD_SVG_STATUS_INDICATOR_RADIUS, indicator_fill,
         BOARD_SVG_STATUS_INDICATOR_STROKE_WIDTH,
         BOARD_SVG_STATUS_TEXT_X, status_mid_y,
-        (unsigned)board->fullmove_number, turn_label);
+        (unsigned)board->fullmove_number, turn_label) &&
+        write_svg_timestamp(output,
+                            total_height - SVG_TIMESTAMP_BOTTOM_PADDING) &&
+        fputs("</svg>\n", output) != EOF;
 }

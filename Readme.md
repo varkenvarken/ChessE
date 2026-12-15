@@ -79,6 +79,8 @@ position. Text goes to standard output unless `>` is supplied. With `--svg`,
 an SVG is always written to a file; `get fen --svg` wraps the FEN text in SVG.
 The default filenames are `out.txt` for redirected text and `out.svg` for SVG.
 After `>`, a filename is optional; when supplied it overrides the default.
+Every SVG includes a footer timestamp in the machine's local timezone.
+Successful SVG file writes report `info wrote <filename> ok` on the UCI stream.
 Invalid targets, map names, options, or file/output errors are reported as
 `info string` messages.
 

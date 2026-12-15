@@ -72,6 +72,46 @@ static int file_contains_strings(const char *path, const char *first,
     return passed;
 }
 
+static int file_has_svg_timestamp_footer(const char *path) {
+    FILE *file = fopen(path, "r");
+    if (file == NULL) return 0;
+    if (fseek(file, 0, SEEK_END) != 0) {
+        fclose(file);
+        return 0;
+    }
+
+    long file_length = ftell(file);
+    if (file_length < 0) {
+        fclose(file);
+        return 0;
+    }
+    long tail_length = (long)(TEST_FILE_BUFFER_SIZE - 1);
+    long start = file_length > tail_length ? file_length - tail_length : 0;
+    if (fseek(file, start, SEEK_SET) != 0) {
+        fclose(file);
+        return 0;
+    }
+
+    char content[TEST_FILE_BUFFER_SIZE];
+    size_t length = fread(content, 1, sizeof(content) - 1, file);
+    int passed = !ferror(file);
+    content[length] = '\0';
+    char *timestamp = strstr(content, "generated ");
+    char *closing_tag = strstr(content, "</svg>");
+    passed = passed && timestamp != NULL && closing_tag != NULL &&
+             timestamp < closing_tag;
+    if (fclose(file) != 0) passed = 0;
+    return passed;
+}
+
+static int expect_svg_success(int fd, const char *filename) {
+    char expected[TEST_PATH_BUFFER_SIZE + 32];
+    int length = snprintf(expected, sizeof(expected), "info wrote %s ok",
+                          filename);
+    return length > 0 && (size_t)length < sizeof(expected) &&
+           expect_line(fd, expected);
+}
+
 int main(void) {
     int input_pipe[2];
     int output_pipe[2];
@@ -185,8 +225,10 @@ int main(void) {
         passed = default_path_valid &&
                  send_command(input_pipe[1], "get fen --svg\n") &&
                  send_command(input_pipe[1], "isready\n") &&
+                 expect_svg_success(output_pipe[0], "out.svg") &&
                  expect_line(output_pipe[0], "readyok") &&
-                 file_contains_strings(default_svg_path, "<svg", "rnbqkbnr");
+                 file_contains_strings(default_svg_path, "<svg", "rnbqkbnr") &&
+                 file_has_svg_timestamp_footer(default_svg_path);
     }
     char default_text_path[sizeof(temporary_directory) + sizeof("/out.txt")] = {0};
     int default_text_path_length = snprintf(default_text_path,
@@ -218,8 +260,10 @@ int main(void) {
         passed = length > 0 && (size_t)length < sizeof(command) &&
                  send_command(input_pipe[1], command) &&
                  send_command(input_pipe[1], "isready\n") &&
+                 expect_svg_success(output_pipe[0], output_path) &&
                  expect_line(output_pipe[0], "readyok") &&
-                 file_contains_strings(output_path, "<svg", "rnbqkbnr");
+                 file_contains_strings(output_path, "<svg", "rnbqkbnr") &&
+                 file_has_svg_timestamp_footer(output_path);
     }
     if (passed) {
         char command[256];
@@ -228,8 +272,10 @@ int main(void) {
         passed = length > 0 && (size_t)length < sizeof(command) &&
                  send_command(input_pipe[1], command) &&
                  send_command(input_pipe[1], "isready\n") &&
+                 expect_svg_success(output_pipe[0], output_path) &&
                  expect_line(output_pipe[0], "readyok") &&
-                 file_contains_strings(output_path, "bishop white", "bishop black");
+                 file_contains_strings(output_path, "bishop white", "bishop black") &&
+                 file_has_svg_timestamp_footer(output_path);
     }
     if (passed) {
         char command[256];
@@ -238,8 +284,10 @@ int main(void) {
         passed = length > 0 && (size_t)length < sizeof(command) &&
                  send_command(input_pipe[1], command) &&
                  send_command(input_pipe[1], "isready\n") &&
+                 expect_svg_success(output_pipe[0], output_path) &&
                  expect_line(output_pipe[0], "readyok") &&
-                 file_contains_strings(output_path, "<svg", "Black to move");
+                 file_contains_strings(output_path, "<svg", "Black to move") &&
+                 file_has_svg_timestamp_footer(output_path);
     }
     if (!passed) {
         fprintf(stderr, "UCI protocol test failed: command response was missing or incorrect\n");
