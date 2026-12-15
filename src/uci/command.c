@@ -4,136 +4,66 @@
 #include "fen.h"
 
 #include <ctype.h>
+#include <errno.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 
-#define MAX_TOKENS 64
+#define GET_MAX_TOKENS 6
+#define BITMAP_MAP_COUNT 2
+#define FEN_FIELD_COUNT 6
+#define DEFAULT_TEXT_FILENAME "out.txt"
+#define DEFAULT_SVG_FILENAME "out.svg"
 
-typedef int (*get_handler_fn)(Board *, int nargs, char **args);
+typedef enum
+{
+    GET_BOARD,
+    GET_BITMAP,
+    GET_FEN
+} get_kind;
 
 typedef struct
 {
     const char *name;
-    get_handler_fn handler;
-} get_command_entry;
+    piece_t piece;
+    const char *labels[BITMAP_MAP_COUNT];
+} bitmap_kind;
 
-static int get_board(Board *board, [[maybe_unused]] int nargs,
-                     [[maybe_unused]] char **args)
-{
-    char buffer[1024 * 200];
-    int len = chessboard2svg(board, buffer, sizeof(buffer));
-    FILE *fout = fopen("out.svg", "w");
-    fwrite(buffer, 1, len, fout);
-    fclose(fout);
-    return 0;
-}
-
-static int get_fen(Board *board, int nargs, [[maybe_unused]] char **args)
-{
-    char buffer[256];
-    if (nargs > 0)
-        puts("get fen does not take any arguments (ignored)");
-    write_fen(board, buffer, sizeof(buffer));
-    printf("\n%s\n", buffer);
-    return 0;
-}
-
-static int get_bitmap(Board *board, int nargs, char **args)
-{
-    bool svg = false;
-    char *filename = "out.txt";
-    bool out = false;
-    char *bitmap_name = "occupied";
-
-    for (int i = 0; i < nargs; i++)
-    {
-        if (out)
-            filename = args[i];
-        else if (!strcmp(args[i], "--svg"))
-        {
-            svg = true;
-            filename = "out.svg";
-        }
-        else if (!strcmp(args[i], ">"))
-        {
-            out = true;
-        }
-        else
-        {
-            bitmap_name = args[i];
-        }
-    }
-
-    if (!svg)
-    {
-        char buffer[2][256];
-        if (!strcmp(bitmap_name, "occupied"))
-        {
-            (void)bitmap2str(board->occupied[0], buffer[0], sizeof(buffer[0]));
-            (void)bitmap2str(board->occupied[1], buffer[1], sizeof(buffer[1]));
-            if (out)
-            {
-                FILE *fout = fopen(filename, "w");
-                if (fout == NULL)
-                {
-                    perror("");
-                }
-                else
-                {
-                    fprintf(fout, "\n%s white\n\n%s\n%s black\n\n%s\n", bitmap_name, buffer[0], bitmap_name, buffer[1]);
-                    fclose(fout);
-                }
-            }
-            else
-                printf("\n%s white\n\n%s\n%s black\n\n%s\n", bitmap_name, buffer[0], bitmap_name, buffer[1]);
-        }
-        else
-            puts("unknown bitmap name");
-    }
-    else
-    {
-        char buffer[1024 * 200];
-        if (!strcmp(bitmap_name, "occupied"))
-        {
-            // --svg implies an output file
-            FILE *fout = fopen(filename, "w");
-            if (fout == NULL)
-            {
-                perror("");
-            }
-            else
-            {
-                const char *labels[2] = {"occupied white", "occupied black"};
-                bitmap2svg(board->occupied, 2, labels, 30, buffer, sizeof(buffer));
-                fprintf(fout, "%s", buffer);
-                fclose(fout);
-            }
-        }
-        else
-            puts("unknown bitmap name");
-    }
-    return 0;
-}
-
-static const get_command_entry GET_DISPATCH_TABLE[] = {
-    {"board", get_board},
-    {"fen", get_fen},
-    {"bitmap", get_bitmap},
-    {"bitboard", get_bitmap},
+static const bitmap_kind BITMAP_KINDS[] = {
+    {"occupied", PIECE_NONE, {"occupied white", "occupied black"}},
+    {"pawn", PIECE_PAWN, {"pawn white", "pawn black"}},
+    {"knight", PIECE_KNIGHT, {"knight white", "knight black"}},
+    {"bishop", PIECE_BISHOP, {"bishop white", "bishop black"}},
+    {"rook", PIECE_ROOK, {"rook white", "rook black"}},
+    {"queen", PIECE_QUEEN, {"queen white", "queen black"}},
+    {"king", PIECE_KING, {"king white", "king black"}},
 };
 
-static size_t split_whitespace_inplace(char *line, char **tokens, size_t max_tokens)
+static void report_get_error(const char *format, ...)
+{
+    fputs("info string ", stdout);
+    va_list args;
+    va_start(args, format);
+    vfprintf(stdout, format, args);
+    va_end(args);
+    fputc('\n', stdout);
+}
+
+static bool split_whitespace_inplace(char *line, char **tokens,
+                                     size_t max_tokens, size_t *token_count)
 {
     size_t count = 0;
     char *p = line;
 
-    while (*p != '\0' && count < max_tokens)
+    while (*p != '\0')
     {
         while (*p != '\0' && isspace((unsigned char)*p))
             p++;
         if (*p == '\0')
             break;
 
+        if (count == max_tokens)
+            return false;
         tokens[count++] = p;
 
         while (*p != '\0' && !isspace((unsigned char)*p))
@@ -145,48 +75,161 @@ static size_t split_whitespace_inplace(char *line, char **tokens, size_t max_tok
         }
     }
 
-    return count;
+    *token_count = count;
+    return true;
 }
 
-static get_handler_fn find_get_handler(const char *subcommand)
+static const bitmap_kind *find_bitmap_kind(const char *name)
 {
-    size_t table_len = sizeof(GET_DISPATCH_TABLE) / sizeof(GET_DISPATCH_TABLE[0]);
-    for (size_t i = 0; i < table_len; i++)
+    for (size_t i = 0; i < sizeof(BITMAP_KINDS) / sizeof(BITMAP_KINDS[0]); ++i)
     {
-        if (strcmp(GET_DISPATCH_TABLE[i].name, subcommand) == 0)
-            return GET_DISPATCH_TABLE[i].handler;
+        if (strcmp(BITMAP_KINDS[i].name, name) == 0)
+            return &BITMAP_KINDS[i];
     }
     return NULL;
+}
+
+static bool write_bitmap_text(FILE *output, const uint64_t *bitmaps,
+                              const bitmap_kind *kind)
+{
+    for (int color = 0; color < BITMAP_MAP_COUNT; ++color)
+    {
+        if (fprintf(output, "%s\n", kind->labels[color]) < 0 ||
+            !bitmap2text(output, bitmaps[color]))
+            return false;
+        if (color + 1 < BITMAP_MAP_COUNT && fputc('\n', output) == EOF)
+            return false;
+    }
+    return true;
+}
+
+static bool render_get_output(FILE *output, const Board *board, get_kind kind,
+                              const bitmap_kind *bitmap, bool svg)
+{
+    switch (kind)
+    {
+    case GET_BOARD:
+        return svg ? chessboard2svg(output, board) : chessboard2text(output, board);
+    case GET_BITMAP:
+    {
+        uint64_t bitmaps[BITMAP_MAP_COUNT];
+        if (bitmap->piece == PIECE_NONE)
+        {
+            bitmaps[WHITE] = board->occupied[WHITE];
+            bitmaps[BLACK] = board->occupied[BLACK];
+        }
+        else
+        {
+            bitmaps[WHITE] = board->pieces[WHITE][bitmap->piece];
+            bitmaps[BLACK] = board->pieces[BLACK][bitmap->piece];
+        }
+        return svg ?
+            bitmap2svg(output, bitmaps, BITMAP_MAP_COUNT, bitmap->labels) :
+            write_bitmap_text(output, bitmaps, bitmap);
+    }
+    case GET_FEN:
+    {
+        Fen fen = {0};
+        if (!write_fen(board, fen.state, sizeof(fen.state)))
+            return false;
+        if (svg)
+            return text2svg(output, fen.state);
+        return fprintf(output, "%s\n", fen.state) >= 0;
+    }
+    }
+    return false;
 }
 
 static void handle_get(Board *board, char *line)
 {
     if (line == NULL)
-        return;
-
-    char *tokens[MAX_TOKENS];
-    size_t ntokens = split_whitespace_inplace(line, tokens, MAX_TOKENS);
-
-    if (ntokens == 0 || strcmp(tokens[0], "get") != 0)
-        return;
-
-    if (ntokens < 2)
     {
-        printf("get <missing> not found\n");
         return;
     }
 
-    const char *subcmd = tokens[1];
-    get_handler_fn handler = find_get_handler(subcmd);
-    if (handler == NULL)
+    char *tokens[GET_MAX_TOKENS];
+    size_t token_count = 0;
+    if (!split_whitespace_inplace(line, tokens, GET_MAX_TOKENS, &token_count))
     {
-        printf("get %s not found\n", subcmd);
+        report_get_error("too many arguments to get command");
+        return;
+    }
+    if (token_count < 2 || strcmp(tokens[0], "get") != 0)
+    {
+        report_get_error("usage: get <board|bitmap|bitboard|fen> "
+                         "[<bitmap>] [--svg] [>] [<file>]");
         return;
     }
 
-    int nargs = (int)(ntokens - 2);
-    char **args = (nargs > 0) ? &tokens[2] : NULL;
-    (void)handler(board, nargs, args);
+    get_kind kind;
+    if (strcmp(tokens[1], "board") == 0)
+        kind = GET_BOARD;
+    else if (strcmp(tokens[1], "fen") == 0)
+        kind = GET_FEN;
+    else if (strcmp(tokens[1], "bitmap") == 0 ||
+             strcmp(tokens[1], "bitboard") == 0)
+        kind = GET_BITMAP;
+    else
+    {
+        report_get_error("unknown get target: %s", tokens[1]);
+        return;
+    }
+
+    size_t next = 2;
+    const bitmap_kind *bitmap = &BITMAP_KINDS[0];
+    if (next < token_count && strcmp(tokens[next], "--svg") != 0 &&
+        strcmp(tokens[next], ">") != 0)
+    {
+        bitmap = find_bitmap_kind(tokens[next]);
+        if (bitmap == NULL)
+        {
+            report_get_error("unknown bitmap: %s", tokens[next]);
+            return;
+        }
+        ++next;
+    }
+
+    bool svg = false;
+    if (next < token_count && strcmp(tokens[next], "--svg") == 0)
+    {
+        svg = true;
+        ++next;
+    }
+
+    bool redirected = false;
+    const char *filename = NULL;
+    if (next < token_count && strcmp(tokens[next], ">") == 0)
+    {
+        redirected = true;
+        ++next;
+        if (next < token_count)
+            filename = tokens[next++];
+    }
+    if (next != token_count)
+    {
+        report_get_error("invalid get command options");
+        return;
+    }
+
+    bool write_to_file = svg || redirected;
+    if (filename == NULL)
+        filename = svg ? DEFAULT_SVG_FILENAME : DEFAULT_TEXT_FILENAME;
+
+    FILE *output = stdout;
+    if (write_to_file)
+    {
+        output = fopen(filename, "w");
+        if (output == NULL)
+        {
+            report_get_error("cannot open '%s': %s", filename, strerror(errno));
+            return;
+        }
+    }
+
+    bool written = render_get_output(output, board, kind, bitmap, svg);
+    bool closed = !write_to_file || fclose(output) == 0;
+    if (!written || !closed)
+        report_get_error("failed to write get output");
 }
 
 static void handle_position(Board *board, char *line)
@@ -206,7 +249,7 @@ static void handle_position(Board *board, char *line)
     {
         Fen fen;
         size_t used = 0;
-        for (int i = 0; i < 6; ++i)
+        for (int i = 0; i < FEN_FIELD_COUNT; ++i)
         {
             token = strtok_r(NULL, " \t\r\n", &save);
             if (!token)

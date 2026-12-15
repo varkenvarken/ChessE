@@ -1,10 +1,14 @@
 #include <errno.h>
 #include <poll.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+
+#define TEST_FILE_BUFFER_SIZE 8192
+#define TEST_PATH_BUFFER_SIZE 4096
 
 static int send_command(int fd, const char *command) {
     size_t remaining = strlen(command);
@@ -18,7 +22,7 @@ static int send_command(int fd, const char *command) {
     return 1;
 }
 
-static int expect_line(int fd, const char *expected) {
+static int expect_line_match(int fd, const char *expected, int contains) {
     char line[512];
     size_t length = 0;
     for (;;) {
@@ -34,7 +38,8 @@ static int expect_line(int fd, const char *expected) {
         if (count <= 0) return 0;
         if (character == '\n') {
             line[length] = '\0';
-            if (strcmp(line, expected) == 0) return 1;
+            if ((contains && strstr(line, expected) != NULL) ||
+                (!contains && strcmp(line, expected) == 0)) return 1;
             length = 0;
         } else if (length + 1 < sizeof(line)) {
             line[length++] = character;
@@ -42,6 +47,29 @@ static int expect_line(int fd, const char *expected) {
             return 0;
         }
     }
+}
+
+static int expect_line(int fd, const char *expected) {
+    return expect_line_match(fd, expected, 0);
+}
+
+static int expect_line_contains(int fd, const char *expected) {
+    return expect_line_match(fd, expected, 1);
+}
+
+static int file_contains_strings(const char *path, const char *first,
+                                 const char *second) {
+    FILE *file = fopen(path, "r");
+    if (file == NULL) return 0;
+
+    char content[TEST_FILE_BUFFER_SIZE];
+    size_t length = fread(content, 1, sizeof(content) - 1, file);
+    int passed = !ferror(file);
+    content[length] = '\0';
+    passed = passed && strstr(content, first) != NULL &&
+             strstr(content, second) != NULL;
+    if (fclose(file) != 0) passed = 0;
+    return passed;
 }
 
 int main(void) {
@@ -52,9 +80,26 @@ int main(void) {
         return 1;
     }
 
+    char engine_path[TEST_PATH_BUFFER_SIZE];
+    char current_directory[TEST_PATH_BUFFER_SIZE];
+    int engine_path_length = getcwd(current_directory, sizeof(current_directory)) == NULL ?
+        -1 : snprintf(engine_path, sizeof(engine_path), "%s/build/chessd",
+                      current_directory);
+    if (engine_path_length <= 0 ||
+        (size_t)engine_path_length >= sizeof(engine_path)) {
+        perror("resolve engine path");
+        return 1;
+    }
+
+    char temporary_directory[] = "/tmp/chessd-uci-test-XXXXXX";
+    if (mkdtemp(temporary_directory) == NULL) {
+        perror("mkdtemp");
+        return 1;
+    }
     pid_t child = fork();
     if (child < 0) {
         perror("fork");
+        rmdir(temporary_directory);
         return 1;
     }
     if (child == 0) {
@@ -66,7 +111,8 @@ int main(void) {
         }
         close(input_pipe[0]);
         close(output_pipe[1]);
-        execl("./build/chessd", "./build/chessd", (char *)NULL);
+        if (chdir(temporary_directory) != 0) _exit(125);
+        execl(engine_path, engine_path, (char *)NULL);
         _exit(127);
     }
 
@@ -86,11 +132,114 @@ int main(void) {
                              "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 1 1");
     }
     if (passed) {
+        passed = send_command(input_pipe[1], "get fen pawn\n") &&
+                 expect_line(output_pipe[0],
+                             "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 1 1");
+    }
+    if (passed) {
         passed = send_command(input_pipe[1], "position fen invalid\n") &&
                  expect_line(output_pipe[0], "info string invalid FEN") &&
                  send_command(input_pipe[1], "get fen\n") &&
                  expect_line(output_pipe[0],
                              "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 1 1");
+    }
+    if (passed) {
+        passed = send_command(input_pipe[1], "get bitmap pawn\n") &&
+                 expect_line(output_pipe[0], "pawn white") &&
+                 expect_line(output_pipe[0], "pawn black") &&
+                 expect_line(output_pipe[0], "7 XXXXXXXX");
+    }
+    if (passed) {
+        passed = send_command(input_pipe[1], "get bitmap\n") &&
+                 expect_line(output_pipe[0], "occupied white") &&
+                 expect_line(output_pipe[0], "occupied black");
+    }
+    if (passed) {
+        passed = send_command(input_pipe[1], "get bitmap unknown\n") &&
+                 expect_line(output_pipe[0], "info string unknown bitmap: unknown");
+    }
+    if (passed) {
+        passed = send_command(input_pipe[1], "get bitboard king\n") &&
+                 expect_line(output_pipe[0], "king white") &&
+                 expect_line(output_pipe[0], "king black");
+    }
+    if (passed) {
+        char command[256];
+        int length = snprintf(command, sizeof(command),
+                              "get fen > %s/missing/fen.txt\n",
+                              temporary_directory);
+        passed = length > 0 && (size_t)length < sizeof(command) &&
+                 send_command(input_pipe[1], command) &&
+                 expect_line_contains(output_pipe[0], "info string cannot open");
+    }
+    if (passed) {
+        passed = send_command(input_pipe[1], "get board\n") &&
+                 expect_line(output_pipe[0], "8 r n b q k b n r");
+    }
+    char default_svg_path[sizeof(temporary_directory) + sizeof("/out.svg")] = {0};
+    int default_path_length = snprintf(default_svg_path, sizeof(default_svg_path),
+                                       "%s/out.svg", temporary_directory);
+    int default_path_valid = default_path_length > 0 &&
+                             (size_t)default_path_length < sizeof(default_svg_path);
+    if (passed) {
+        passed = default_path_valid &&
+                 send_command(input_pipe[1], "get fen --svg\n") &&
+                 send_command(input_pipe[1], "isready\n") &&
+                 expect_line(output_pipe[0], "readyok") &&
+                 file_contains_strings(default_svg_path, "<svg", "rnbqkbnr");
+    }
+    char default_text_path[sizeof(temporary_directory) + sizeof("/out.txt")] = {0};
+    int default_text_path_length = snprintf(default_text_path,
+                                            sizeof(default_text_path),
+                                            "%s/out.txt", temporary_directory);
+    if (passed) {
+        passed = default_text_path_length > 0 &&
+                 (size_t)default_text_path_length < sizeof(default_text_path) &&
+                 send_command(input_pipe[1], "get fen >\n") &&
+                 send_command(input_pipe[1], "isready\n") &&
+                 expect_line(output_pipe[0], "readyok") &&
+                 file_contains_strings(default_text_path, "rnbqkbnr",
+                                       "e3 1 1");
+    }
+
+    char output_path[] = "/tmp/chessd-get-output-XXXXXX";
+    int output_fd = mkstemp(output_path);
+    if (output_fd < 0) {
+        perror("mkstemp");
+        passed = 0;
+    } else {
+        close(output_fd);
+        unlink(output_path);
+    }
+    if (passed) {
+        char command[256];
+        int length = snprintf(command, sizeof(command),
+                              "get fen --svg > %s\n", output_path);
+        passed = length > 0 && (size_t)length < sizeof(command) &&
+                 send_command(input_pipe[1], command) &&
+                 send_command(input_pipe[1], "isready\n") &&
+                 expect_line(output_pipe[0], "readyok") &&
+                 file_contains_strings(output_path, "<svg", "rnbqkbnr");
+    }
+    if (passed) {
+        char command[256];
+        int length = snprintf(command, sizeof(command),
+                              "get bitmap bishop --svg > %s\n", output_path);
+        passed = length > 0 && (size_t)length < sizeof(command) &&
+                 send_command(input_pipe[1], command) &&
+                 send_command(input_pipe[1], "isready\n") &&
+                 expect_line(output_pipe[0], "readyok") &&
+                 file_contains_strings(output_path, "bishop white", "bishop black");
+    }
+    if (passed) {
+        char command[256];
+        int length = snprintf(command, sizeof(command),
+                              "get board --svg > %s\n", output_path);
+        passed = length > 0 && (size_t)length < sizeof(command) &&
+                 send_command(input_pipe[1], command) &&
+                 send_command(input_pipe[1], "isready\n") &&
+                 expect_line(output_pipe[0], "readyok") &&
+                 file_contains_strings(output_path, "<svg", "Black to move");
     }
     if (!passed) {
         fprintf(stderr, "UCI protocol test failed: command response was missing or incorrect\n");
@@ -107,6 +256,12 @@ int main(void) {
             return 1;
         }
     }
+    unlink(output_path);
+    if (default_path_valid) unlink(default_svg_path);
+    if (default_text_path_length > 0 &&
+        (size_t)default_text_path_length < sizeof(default_text_path))
+        unlink(default_text_path);
+    rmdir(temporary_directory);
     if (!passed) return 1;
     if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
         fprintf(stderr, "UCI protocol test failed: engine exited abnormally\n");

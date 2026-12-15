@@ -63,19 +63,26 @@ quit
 Search-limit behavior is still under development.
 
 ChessE also provides a non-standard `get` command for inspecting internal
-board state:
+board state. Its syntax is:
 
-| Command | Behavior |
-| --- | --- |
-| `get fen` | Prints the current position as FEN. |
-| `get board` | Writes an SVG rendering of the board to `out.svg`. |
-| `get bitmap [occupied]` or `get bitboard [occupied]` | Prints the white and black occupied bitboards in text form. `bitboard` is an alias for `bitmap`. |
-| `get bitmap [occupied] --svg` or `get bitboard [occupied] --svg` | Writes an SVG visualization of the occupied bitboards to `out.svg`. Add `> <filename>` to choose another output file. |
-| `get bitmap [occupied] > <filename>` or `get bitboard [occupied] > <filename>` | Writes the text bitboards to the named file instead of standard output. |
+```text
+get <board|bitmap|bitboard|fen> [<bitmap>] [--svg] [>] [<file>]
+```
 
-The bitmap name defaults to `occupied`; it is the only bitmap currently
-available. These commands are intended for debugging and are not part of the
-UCI protocol.
+`bitmap` defaults to `occupied`; supported maps are `occupied`, `pawn`,
+`knight`, `bishop`, `rook`, `queen`, and `king`. `bitboard` is an alias for
+`bitmap`. The map argument is ignored by `board` and `fen`.
+
+Without `--svg`, output is text: `board` prints an ASCII board, `bitmap` and
+`bitboard` print the selected white and black maps, and `fen` prints the
+position. Text goes to standard output unless `>` is supplied. With `--svg`,
+an SVG is always written to a file; `get fen --svg` wraps the FEN text in SVG.
+The default filenames are `out.txt` for redirected text and `out.svg` for SVG.
+After `>`, a filename is optional; when supplied it overrides the default.
+Invalid targets, map names, options, or file/output errors are reported as
+`info string` messages.
+
+These commands are intended for debugging and are not part of the UCI protocol.
 
 ## Layout
 
