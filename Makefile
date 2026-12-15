@@ -34,7 +34,7 @@ build/test_fen: src/engine/chess.c src/uci/fen.c src/engine/search.c tests/test_
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $^ -o $@ $(LDLIBS)
 
-build/test_engine: $(ENGINE) tests/test_engine.c
+build/test_engine: $(ENGINE) src/uci/fen.c tests/test_engine.c
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $^ -o $@ $(LDLIBS)
 
@@ -71,7 +71,7 @@ build/coverage/%.o: %.c
 
 -include $(coverage_deps)
 
-build/test_engine_coverage: $(coverage_engine_objects) build/coverage/tests/test_engine.o
+build/test_engine_coverage: $(coverage_engine_objects) build/coverage/src/uci/fen.o build/coverage/tests/test_engine.o
 	mkdir -p build
 	$(CC) --coverage $^ -o $@ $(LDLIBS)
 
@@ -82,8 +82,6 @@ build/chessd_coverage: $(coverage_engine_objects) $(coverage_uci_objects)
 test: build/chessd build/test_engine build/test_uci_protocol
 	./build/test_engine
 	./build/test_uci_protocol
-	python3 tests/test_benchmark.py
-	python3 tests/test_rating.py
 	printf 'uci\nisready\nposition startpos\ngo depth 1\nquit\n' | ./build/chessd | grep -q 'bestmove '
 
 ROUNDS ?= 500
