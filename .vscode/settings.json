@@ -5,5 +5,8 @@
             "binaryPath": "/workspaces/ChessE/build/chessd",
             "binaryArgs": []
         }
+    ],
+    "C_Cpp.default.includePath": [
+        "${workspaceFolder}/include"
     ]
 }
