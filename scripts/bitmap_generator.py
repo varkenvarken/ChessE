@@ -284,6 +284,21 @@ const uint64_t knight_destination[64] = {""")
     print("\t", ", ".join(numbers), ",")
     print("};")
 
+    print("""// king moves from field. usage: king_destinations[int]
+const uint64_t king_destination[64] = {""")
+    numbers = []
+    for idx in range(64):
+        bitmap = 0
+        rank, file = idx // 8, idx % 8
+        for dr, df in ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)):
+            r, f = rank + dr, file + df
+            if 0 <= r < 8 and 0 <= f < 8:
+                bitmap |= index_to_bit(r * 8 + f)
+
+        numbers.append(f"0x{bitmap:016x}ULL")
+    print("\t", ", ".join(numbers), ",")
+    print("};")
+
 
 if __name__ == "__main__":
     # idx = square_to_index("c1")

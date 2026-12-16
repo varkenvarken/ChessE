@@ -130,6 +130,18 @@ void recompute_derived_state(Board *board)
         board->attacked_by[BLACK] |= knight_destination[piece] & ~board-> occupied[BLACK];
     }
 
+    // king attacks
+    pieces = board->pieces[WHITE][PIECE_KING];
+    while(pieces){
+        int piece = pop_lsb(&pieces);
+        board->attacked_by[WHITE] |= king_destination[piece] & ~board-> occupied[WHITE];
+    }
+    pieces = board->pieces[BLACK][PIECE_KING];
+    while(pieces){
+        int piece = pop_lsb(&pieces);
+        board->attacked_by[BLACK] |= king_destination[piece] & ~board-> occupied[BLACK];
+    }
+
 }
 
 bool in_check(const Board *board)
