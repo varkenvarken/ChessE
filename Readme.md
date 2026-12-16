@@ -89,7 +89,7 @@ These commands are intended for debugging and are not part of the UCI protocol.
 ## Layout
 
 ```text
-include/                 public board, evaluation, and search interfaces
+include/                 board, evaluation, search, and UCI interfaces
 src/engine/              board, legal move generation, evaluation, search
 src/uci/                 UCI command handling, FEN/display conversions, and EPD book reader
 tests/                   deterministic engine regression tests
