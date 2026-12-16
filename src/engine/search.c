@@ -169,6 +169,7 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
     uint64_t pawns = board->pieces[board->side_to_move][PIECE_PAWN];
     uint64_t occupied = board->occupied[WHITE] | board->occupied[BLACK];
 
+    // TODO: refactor this so we check just a single time if (board->side_to_move == WHITE)
     #pragma region single push
     // calculate possible destinations
     uint64_t push;
