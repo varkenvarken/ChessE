@@ -3,6 +3,7 @@ CFLAGS ?= -O2 -g
 WARNINGS = -std=c23 -Wall -Wextra -Wpedantic
 CPPFLAGS = -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/uci -MMD -MP
 LDLIBS = -pthread
+READLINE_LIBS = -lreadline
 ENGINE = src/engine/bitmap.c src/engine/chess.c src/engine/eval.c src/engine/search.c
 UCI = src/uci/fen.c src/uci/display.c src/uci/command.c src/uci/main.c
 GCOVR = gcovr
@@ -24,7 +25,7 @@ DEPS = $(OBJS:.o=.d)
 
 build/chessd: $(OBJS)
 	mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(WARNINGS) $^ -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS) $(WARNINGS) $^ -o $@ $(LDLIBS) $(READLINE_LIBS)
 
 build/%.o: %.c
 	mkdir -p $(dir $@)
@@ -47,7 +48,7 @@ build/test_perft_command: $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/comm
 
 build/chessd_profile: $(ENGINE) $(UCI)
 	mkdir -p build
-	$(CC) $(CPPFLAGS) $(PROFILE_CFLAGS) $(WARNINGS) $^ -o $@ $(LDLIBS)
+	$(CC) $(CPPFLAGS) $(PROFILE_CFLAGS) $(WARNINGS) $^ -o $@ $(LDLIBS) $(READLINE_LIBS)
 
 profile: build/chessd_profile
 	./scripts/record_profile.sh "$(PERF)" "$<" "$(PERF_DATA)" "$(PROFILE_DEPTH)"
@@ -81,7 +82,7 @@ build/test_engine_coverage: $(coverage_engine_objects) build/coverage/src/uci/fe
 
 build/chessd_coverage: $(coverage_engine_objects) $(coverage_uci_objects)
 	mkdir -p build
-	$(CC) --coverage $^ -o $@ $(LDLIBS)
+	$(CC) --coverage $^ -o $@ $(LDLIBS) $(READLINE_LIBS)
 
 test: build/chessd build/test_engine build/test_uci_protocol build/test_perft_command
 	./build/test_engine

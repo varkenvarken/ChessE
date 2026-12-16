@@ -5,6 +5,9 @@
 #include "fen.h"
 #include "search.h"
 
+#include <readline/history.h>
+#include <readline/readline.h>
+
 #include <pthread.h>
 #include <limits.h>
 #include <errno.h>
@@ -12,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdatomic.h>
+#include <unistd.h>
 
 // main implementation section
 typedef struct
@@ -170,9 +174,42 @@ int main()
     Board board;
     set_start_position(&board);
     char line[4096];
+    bool interactive = isatty(STDIN_FILENO) && isatty(STDOUT_FILENO);
 
-    while (fgets(line, sizeof(line), stdin))
+    if (interactive)
     {
+        using_history();
+        rl_initialize();
+        if (rl_bind_keyseq("\033]B", rl_get_next_history) != 0)
+        {
+            fputs("info string unable to initialize terminal history\n", stderr);
+            return EXIT_FAILURE;
+        }
+    }
+
+    for (;;)
+    {
+        if (interactive)
+        {
+            char *input = readline(NULL);
+            if (input == NULL)
+                break;
+            size_t length = strlen(input);
+            if (length >= sizeof(line))
+            {
+                free(input);
+                puts("info string command too long");
+                fflush(stdout);
+                continue;
+            }
+            if (length > 0)
+                add_history(input);
+            memcpy(line, input, length + 1);
+            free(input);
+        }
+        else if (fgets(line, sizeof(line), stdin) == NULL)
+            break;
+
         char command[64] = {0};
         (void)sscanf(line, "%63s", command);
         if (strcmp(command, "go") == 0)
@@ -187,5 +224,7 @@ int main()
         fflush(stdout);
     }
     stop_worker();
+    if (interactive)
+        clear_history();
     return EXIT_SUCCESS;
 }

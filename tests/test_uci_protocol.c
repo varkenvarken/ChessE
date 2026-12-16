@@ -1,4 +1,7 @@
+#define _XOPEN_SOURCE 700
+
 #include <errno.h>
+#include <fcntl.h>
 #include <inttypes.h>
 #include <math.h>
 #include <poll.h>
@@ -6,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -50,7 +54,7 @@ static int read_line(int fd, char *line, size_t capacity) {
 }
 
 static int expect_line_match(int fd, const char *expected, int contains) {
-    char line[512];
+    char line[TEST_FILE_BUFFER_SIZE * 2];
     while (read_line(fd, line, sizeof(line))) {
         if ((contains && strstr(line, expected) != NULL) ||
             (!contains && strcmp(line, expected) == 0)) return 1;
@@ -144,6 +148,91 @@ static int expect_perft(int fd, unsigned depth) {
     double nps = strtod(line + sizeof(prefix) - 1, &end);
     return end != line + sizeof(prefix) - 1 && *end == '\0' &&
            isfinite(nps) && nps >= 0;
+}
+
+static int test_terminal_history(const char *engine_path) {
+    int master = posix_openpt(O_RDWR | O_NOCTTY);
+    if (master < 0 || grantpt(master) != 0 || unlockpt(master) != 0) {
+        perror("open pseudo-terminal");
+        if (master >= 0) close(master);
+        return 0;
+    }
+    char *slave_name = ptsname(master);
+    int slave = slave_name != NULL ? open(slave_name, O_RDWR | O_NOCTTY) : -1;
+    if (slave < 0) {
+        perror("open pseudo-terminal slave");
+        close(master);
+        return 0;
+    }
+
+    pid_t child = fork();
+    if (child < 0) {
+        perror("fork");
+        close(slave);
+        close(master);
+        return 0;
+    }
+    if (child == 0) {
+        close(master);
+        if (setsid() < 0 || ioctl(slave, TIOCSCTTY, 0) < 0 ||
+            dup2(slave, STDIN_FILENO) < 0 ||
+            dup2(slave, STDOUT_FILENO) < 0 ||
+            setenv("TERM", "xterm", 1) != 0 ||
+            setenv("INPUTRC", "/dev/null", 1) != 0)
+            _exit(126);
+        close(slave);
+        execl(engine_path, engine_path, (char *)NULL);
+        _exit(127);
+    }
+    close(slave);
+
+    const char *start_fen =
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+    int passed = send_command(master, "uci\n") &&
+                 expect_line_contains(master, "uciok") &&
+                 send_command(master, "get fen\n") &&
+                 expect_line_contains(master, start_fen) &&
+                 send_command(master, "\033[A\n") &&
+                 expect_line_contains(master, start_fen) &&
+                 send_command(master, "isready\n") &&
+                 expect_line_contains(master, "readyok") &&
+                 send_command(master, "\033[A\033[A\033[B\n") &&
+                 expect_line_contains(master, "readyok") &&
+                 send_command(master, "get fen\n") &&
+                 expect_line_contains(master, start_fen) &&
+                 send_command(master, "isready\n") &&
+                 expect_line_contains(master, "readyok") &&
+                 send_command(master, "\033[A\033[A\033]B\n") &&
+                 expect_line_contains(master, "readyok") &&
+                 send_command(master, "get fe\033[A\033[Bn\n") &&
+                 expect_line_contains(master, start_fen);
+    if (passed) {
+        char long_command[4098];
+        memset(long_command, 'x', sizeof(long_command) - 2);
+        long_command[sizeof(long_command) - 2] = '\n';
+        long_command[sizeof(long_command) - 1] = '\0';
+        passed = send_command(master, long_command) &&
+                 expect_line_contains(master, "info string command too long") &&
+                 send_command(master, "\033[A\n") &&
+                 expect_line_contains(master, start_fen);
+    }
+    if (passed)
+        passed = send_command(master, "quit\n");
+    if (!passed) {
+        fprintf(stderr, "UCI terminal history test failed\n");
+        if (kill(child, SIGTERM) != 0 && errno != ESRCH)
+            perror("terminate terminal engine");
+    }
+    int status;
+    while (waitpid(child, &status, 0) < 0) {
+        if (errno != EINTR) {
+            perror("waitpid");
+            close(master);
+            return 0;
+        }
+    }
+    close(master);
+    return passed && WIFEXITED(status) && WEXITSTATUS(status) == 0;
 }
 
 int main(void) {
@@ -380,5 +469,5 @@ int main(void) {
         fprintf(stderr, "UCI protocol test failed: engine exited abnormally\n");
         return 1;
     }
-    return 0;
+    return test_terminal_history(engine_path) ? 0 : 1;
 }

@@ -17,7 +17,8 @@ make coverage
 ```
 
 The executable is `./chessd`. Build with GCC or Clang using the repository's
-C11 warning flags. `make coverage` records line coverage for the engine and
+C11 warning flags and the GNU Readline development library (`libreadline-dev`
+on Ubuntu). `make coverage` records line coverage for the engine and
 runs the same engine and UCI smoke tests. `make clean` removes generated
 binaries and coverage artifacts.
 Normal engine and engine-test builds track header dependencies for incremental
@@ -36,8 +37,11 @@ appends the per-phase and overall nodes-per-second results to
 
 ## UCI commands
 
-Run `./chessd` and send commands on standard input. The engine implements the
-following UCI commands:
+Run `./chessd` and send commands on standard input. In an interactive terminal,
+use the up and down arrow keys to navigate commands from the current session.
+Piped UCI input is unchanged.
+
+The engine implements the following UCI commands:
 
 ```text
 uci

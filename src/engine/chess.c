@@ -78,8 +78,8 @@ void recompute_derived_state(Board *board)
     }
 
     // attacks
-    board->attacked_by[WHITE] - 0ULL;
-    board->attacked_by[BLACK] - 0ULL;
+    board->attacked_by[WHITE] = 0ULL;
+    board->attacked_by[BLACK] = 0ULL;
     uint64_t pieces;
 
     // sliding attacks
