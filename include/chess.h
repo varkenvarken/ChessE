@@ -75,5 +75,5 @@ void set_piece(Board *, piece_t, side_t, int rank, int file);
 void recompute_derived_state(Board *);
 bool MovesAreEqual(const Move *a, const Move *b);
 uint64_t chess_perft(Board *board, unsigned depth);
-bool in_check(const Board *);
+bool in_check(const Board *, side_t);
 #endif

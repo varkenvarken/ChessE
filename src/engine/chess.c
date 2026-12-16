@@ -161,9 +161,11 @@ void recompute_derived_state(Board *board)
     #pragma endregion
 }
 
-bool in_check(const Board *board)
+bool in_check(const Board *board, side_t king_to_check)
 {
-    return false;
+    uint64_t king = board->pieces[king_to_check][PIECE_KING];
+    uint64_t attack_map = board->attacked_by[king_to_check ^ 1];
+    return (king & attack_map);
 }
 
 void create_undo(const Board *board, const Move *move, Undo *undo){

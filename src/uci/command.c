@@ -264,7 +264,7 @@ static void handle_position(Board *board, char *line)
     token = strtok_r(NULL, " \t\r\n", &save);
     if (!token)
     {
-        puts("info string invalid position command");
+        puts("info error invalid position command");
         return;
     }
     Board next;
@@ -302,13 +302,13 @@ static void handle_position(Board *board, char *line)
     }
     else
     {
-        puts("info string invalid position command");
+        puts("info error invalid position command");
         return;
     }
     token = strtok_r(NULL, " \t\r\n", &save);
     if (token && strcmp(token, "moves") != 0)
     {
-        puts("info string invalid position command");
+        puts("info error invalid position command");
         return;
     }
     if (token)
@@ -318,8 +318,8 @@ static void handle_position(Board *board, char *line)
             Move move;
             if (!Text_to_Move(&next, token, &move))
             {
-                puts("info string illegal move");
-                return;
+                puts("info error illegal move. Ignored for now.");
+                // return;
             }
             Undo undo;
             make_move(&next, &move, &undo);

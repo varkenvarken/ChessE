@@ -36,7 +36,7 @@ static int negamax(Board *board, SearchContext *context, int depth, int alpha, i
     if (search_stopped(context))
         return 0;
 
-    bool checked = in_check(board);
+    bool checked = in_check(board, board->side_to_move);
     if (depth <= 0)
     {
         if (!checked)
@@ -53,7 +53,7 @@ static int negamax(Board *board, SearchContext *context, int depth, int alpha, i
     MoveList moves;
     generate_legal_moves(board, &moves);
     if (!moves.length)
-        return in_check(board) ? -MATE_SCORE + ply : 0;
+        return in_check(board, board->side_to_move) ? -MATE_SCORE + ply : 0;
 
     Move best_move = moves.moves[0];
     int original_beta = beta;
@@ -104,7 +104,7 @@ SearchResult search_position(Board *board, SearchLimits limits)
     generate_legal_moves(board, &legal);
     if (!legal.length)
     {
-        if (in_check(board))
+        if (in_check(board, board->side_to_move))
             result.score = -MATE_SCORE;
         return result;
     }
@@ -139,7 +139,15 @@ SearchResult search_position(Board *board, SearchLimits limits)
     return result;
 }
 
+void generate_pseudo_legal_moves(const Board *board, MoveList *moves)
+{
+    moves->length = 0;
+}
+
 void generate_legal_moves(Board *board, MoveList *moves)
 {
+    MoveList pseudo = {.length = 0};
+    generate_pseudo_legal_moves(board, &pseudo);
+
     moves->length = 0;
 }

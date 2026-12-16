@@ -151,9 +151,11 @@ bool parse_fen(Board *board, const Fen *fen)
             return false;
         p += 2;
     }
-    else{
+    else
+    {
         parsed.ep_square = 0ULL;
-        ++p;}
+        ++p;
+    }
 
     recompute_derived_state(&parsed);
 
@@ -409,13 +411,15 @@ bool Text_to_Move(Board *board, const char *text, Move *move)
 
     parse_uci_move(text, move);
 
-    printf("%s:%d move %s not checked to see if it is illegal\n", __FILE__,__LINE__, text);
-    // for (size_t i = 0; i < list.length; ++i)
-    // {
-    //     if (MovesAreEqual(list.moves + i, move))
-    //         return true;
-    // }
-    // return false;
-
-    return true;
+    // printf("%s:%d move %s not checked to see if it is illegal\n", __FILE__,__LINE__, text);
+    for (size_t i = 0; i < list.length; ++i)
+    {
+        if (MovesAreEqual(list.moves + i, move))
+        {
+            printf("info %s:%d move %s is legal\n", __FILE__, __LINE__, text);
+            return true;
+        }
+    }
+    printf("info %s:%d move %s is illegal\n", __FILE__, __LINE__, text);
+    return false;
 }
