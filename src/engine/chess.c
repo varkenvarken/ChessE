@@ -81,8 +81,14 @@ void recompute_derived_state(Board *board)
     // temporary implementation, just to see if it works at all
     // first calculate fields attacked BY white
     board->attacked_by[WHITE] = sliding_attacks(18, board-> occupied[WHITE], board->occupied[BLACK],DIR_NE);
+    board->attacked_by[WHITE] |= sliding_attacks(18, board-> occupied[WHITE], board->occupied[BLACK],DIR_SE);
+    board->attacked_by[WHITE] |= sliding_attacks(18, board-> occupied[WHITE], board->occupied[BLACK],DIR_SW);
+    board->attacked_by[WHITE] |= sliding_attacks(18, board-> occupied[WHITE], board->occupied[BLACK],DIR_NW);
     // then calculate fields attacked BY black
-    board->attacked_by[BLACK] = sliding_attacks(18+24, board-> occupied[BLACK], board->occupied[WHITE],DIR_S);
+    board->attacked_by[BLACK] = sliding_attacks(18+24, board-> occupied[BLACK], board->occupied[WHITE],DIR_N);
+    board->attacked_by[BLACK] |= sliding_attacks(18+24, board-> occupied[BLACK], board->occupied[WHITE],DIR_E);
+    board->attacked_by[BLACK] |= sliding_attacks(18+24, board-> occupied[BLACK], board->occupied[WHITE],DIR_S);
+    board->attacked_by[BLACK] |= sliding_attacks(18+24, board-> occupied[BLACK], board->occupied[WHITE],DIR_W);
 }
 
 bool in_check(const Board *board)
