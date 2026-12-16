@@ -68,6 +68,7 @@ void set_piece(Board *board, piece_t piece, side_t side, int rank, int file)
 
 void recompute_derived_state(Board *board)
 {
+    // occupancy
     board->occupied[WHITE] = 0ULL;
     board->occupied[BLACK] = 0ULL;
     for (piece_t piece = PIECE_PAWN; piece <= PIECE_KING; piece++)
@@ -75,6 +76,13 @@ void recompute_derived_state(Board *board)
         board->occupied[WHITE] |= board->pieces[WHITE][piece];
         board->occupied[BLACK] |= board->pieces[BLACK][piece];
     }
+
+    // attacks
+    // temporary implementation, just to see if it works at all
+    // first calculate fields attacked BY white
+    board->attacked_by[WHITE] = sliding_attacks(18, board-> occupied[WHITE], board->occupied[BLACK],DIR_NE);
+    // then calculate fields attacked BY black
+    board->attacked_by[BLACK] = sliding_attacks(18+24, board-> occupied[BLACK], board->occupied[WHITE],DIR_S);
 }
 
 bool in_check(const Board *board)

@@ -72,8 +72,11 @@ get <board|bitmap|bitboard|fen> [<bitmap>] [--svg] [>] [<file>]
 ```
 
 `bitmap` defaults to `occupied`; supported maps are `occupied`, `pawn`,
-`knight`, `bishop`, `rook`, `queen`, and `king`. `bitboard` is an alias for
-`bitmap`. The map argument is ignored by `board` and `fen`.
+`knight`, `bishop`, `rook`, `queen`, `king`, and `attacked_by`. `bitboard` is
+an alias for `bitmap`. The map argument is ignored by `board` and `fen`.
+`attacked_by` is currently a debugging placeholder: it shows only the
+northeast ray from c3 for white and the south ray from c6 for black, not
+complete attack maps.
 
 Without `--svg`, output is text: `board` prints an ASCII board, `bitmap` and
 `bitboard` print the selected white and black maps, and `fen` prints the
@@ -105,3 +108,6 @@ src/engine/              board, legal move generation, evaluation, search
 src/uci/                 UCI command handling, FEN/display conversions, and EPD book reader
 tests/                   deterministic engine regression tests
 ```
+
+`src/engine/bitmap.c` defines the immutable ray tables declared in
+`include/bitmap.h`. `scripts/bitmap_generator.py` generates their C definitions.

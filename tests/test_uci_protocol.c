@@ -2,6 +2,7 @@
 #include <inttypes.h>
 #include <math.h>
 #include <poll.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -199,6 +200,13 @@ int main(void) {
                  expect_line(output_pipe[0], "readyok");
     }
     if (passed) {
+        passed = send_command(input_pipe[1], "get bitmap attacked_by\n") &&
+                 send_command(input_pipe[1], "isready\n") &&
+                 expect_line(output_pipe[0], "attacked_by white") &&
+                 expect_line(output_pipe[0], "attacked_by black") &&
+                 expect_line(output_pipe[0], "readyok");
+    }
+    if (passed) {
         passed = send_command(input_pipe[1], "position startpos moves e2e4\n") &&
                  send_command(input_pipe[1], "get fen\n") &&
                  expect_line(output_pipe[0],
@@ -346,6 +354,8 @@ int main(void) {
     }
     if (!passed) {
         fprintf(stderr, "UCI protocol test failed: command response was missing or incorrect\n");
+        if (kill(child, SIGTERM) != 0 && errno != ESRCH)
+            perror("terminate engine");
     } else {
         (void)send_command(input_pipe[1], "quit\n");
     }

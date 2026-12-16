@@ -17,6 +17,15 @@ static inline int lsb_index(uint64_t x){
     return __builtin_ctzll(x);
 }
 
+/* Clear the least significant set bit in *bits and return its index (0-63).
+ * bits must be non-null; an empty bitmap is unchanged and returns -1. */
+static inline int pop_lsb(uint64_t *bits){
+    int index = lsb_index(*bits);
+    /* x & (x - 1) clears the lowest set bit and leaves zero unchanged. */
+    *bits &= *bits - 1;
+    return index;
+}
+
 static inline uint64_t set_bit(int field){
     return 1ULL << field;
 }
@@ -85,5 +94,23 @@ static inline uint64_t set_bit(int field){
 #define f8 0x2000000000000000ULL
 #define g8 0x4000000000000000ULL
 #define h8 0x8000000000000000ULL
+
+typedef enum {
+	DIR_N  = 0,
+	DIR_NE  = 1,
+	DIR_E  = 2,
+	DIR_SE  = 3,
+	DIR_S  = 4,
+	DIR_SW  = 5,
+	DIR_W  = 6,
+	DIR_NW  = 7,
+} dir_t;
+
+// rays from field, not including self. usage: rays[int][dir_t]
+extern const uint64_t rays[64][8];
+// rays from field, including self. usage: rays_self[int][dir_t]
+extern const uint64_t rays_self[64][8];
+
+uint64_t sliding_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them, int direction);
 
 #endif

@@ -23,6 +23,52 @@ static void test_start_position(void)
     assert(board.fullmove_number == 1);
 }
 
+static void test_ray_tables(void)
+{
+    assert(rays[0][DIR_N] == (a2 | a3 | a4 | a5 | a6 | a7 | a8));
+    assert(rays[63][DIR_N] == 0);
+    for (unsigned square = 0; square < 64; ++square)
+    {
+        for (dir_t direction = DIR_N; direction <= DIR_NW; ++direction)
+        {
+            uint64_t origin = UINT64_C(1) << square;
+            assert((rays[square][direction] & origin) == 0);
+            assert(rays_self[square][direction] ==
+                   (rays[square][direction] | origin));
+        }
+    }
+}
+
+static void test_pop_lsb(void)
+{
+    uint64_t bits = a1 | d4 | h8;
+    assert(pop_lsb(&bits) == 0);
+    assert(bits == (d4 | h8));
+    assert(pop_lsb(&bits) == 27);
+    assert(bits == h8);
+    assert(pop_lsb(&bits) == 63);
+    assert(bits == 0);
+    assert(pop_lsb(&bits) == -1);
+    assert(bits == 0);
+
+    for (int index = 0; index < 64; ++index)
+    {
+        bits = UINT64_C(1) << index;
+        assert(pop_lsb(&bits) == index);
+        assert(bits == 0);
+    }
+}
+
+static void test_sliding_attacks(void)
+{
+    assert(sliding_attacks(27, 0, 0, DIR_N) == (d5 | d6 | d7 | d8));
+    assert(sliding_attacks(27, d6, d7, DIR_N) == d5);
+    assert(sliding_attacks(27, d7, d6, DIR_N) == (d5 | d6));
+    assert(sliding_attacks(27, 0, d6 | d7, DIR_N) == (d5 | d6));
+    assert(sliding_attacks(8, a1, 0, DIR_S) == 0);
+    assert(sliding_attacks(8, 0, a1, DIR_S) == a1);
+}
+
 static void test_fen_round_trip(void)
 {
     static const char start_fen[] =
@@ -54,6 +100,8 @@ static void assert_board_restored(const Board *actual, const Board *expected)
 {
     assert(memcmp(actual->pieces, expected->pieces, sizeof(actual->pieces)) == 0);
     assert(memcmp(actual->occupied, expected->occupied, sizeof(actual->occupied)) == 0);
+    assert(memcmp(actual->attacked_by, expected->attacked_by,
+                  sizeof(actual->attacked_by)) == 0);
     assert(actual->ep_square == expected->ep_square);
     assert(actual->moved == expected->moved);
     assert(actual->halfmove_number == expected->halfmove_number);
@@ -113,6 +161,9 @@ static void test_undo_restores_board(void)
 int main(void)
 {
     test_start_position();
+    test_ray_tables();
+    test_pop_lsb();
+    test_sliding_attacks();
     test_fen_round_trip();
     test_invalid_fen_preserves_position();
     test_undo_restores_board();

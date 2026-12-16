@@ -242,20 +242,10 @@ def bitboard_to_svg(
 
 def print_bitboards():
 
-    dir_names = "\n".join([f"\tDIR_{d.name}  = {i}," for i,d in enumerate(ALL_DIRS)])
-    
-    print(f"""
-#ifndef BITMAPS_H
-#define BITMAPS_H
-#include <stdint.h>
-
-typedef enum {{
-{dir_names}
-}} dir_t;
-""")
+    print('#include "bitmap.h"\n')
 
     print("""// rays from field, not including self. usage: rays[int][dir_t]
-uint64_t rays[64][8] = {""")
+const uint64_t rays[64][8] = {""")
     for idx in range(64):
         bitmap = index_to_bit(idx)
         rays = [RAYS[direction][idx] for direction in ALL_DIRS]
@@ -264,15 +254,13 @@ uint64_t rays[64][8] = {""")
     print("};")
 
     print("""// rays from field, including self. usage: rays_self[int][dir_t]
-uint64_t rays_self[64][8] = {""")
+const uint64_t rays_self[64][8] = {""")
     for idx in range(64):
         bitmap = index_to_bit(idx)
         rays = [RAYS[direction][idx] | bitmap for direction in ALL_DIRS]
         numbers = [f"0x{ray:016x}ULL" for ray in rays]
         print("\t{", ", ".join(numbers), "},")
     print("};")
-
-    print("#endif")
 
 
 if __name__ == "__main__":

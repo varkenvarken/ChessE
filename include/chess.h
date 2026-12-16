@@ -56,6 +56,7 @@ typedef struct {
 typedef struct {
     // derived state
     uint64_t occupied[2];
+    uint64_t attacked_by[2];
     // core data
     uint64_t pieces[2][7];
     uint64_t ep_square;

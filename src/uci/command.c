@@ -28,21 +28,30 @@ typedef enum
     GET_FEN
 } get_kind;
 
+typedef enum
+{
+    BM_DONTCARE,
+    BM_OCCUPIED,
+    BM_ATTACKED_BY,
+} bitmap_t;
+
 typedef struct
 {
     const char *name;
     piece_t piece;
+    bitmap_t bitmap_type;
     const char *labels[BITMAP_MAP_COUNT];
 } bitmap_kind;
 
 static const bitmap_kind BITMAP_KINDS[] = {
-    {"occupied", PIECE_NONE, {"occupied white", "occupied black"}},
-    {"pawn", PIECE_PAWN, {"pawn white", "pawn black"}},
-    {"knight", PIECE_KNIGHT, {"knight white", "knight black"}},
-    {"bishop", PIECE_BISHOP, {"bishop white", "bishop black"}},
-    {"rook", PIECE_ROOK, {"rook white", "rook black"}},
-    {"queen", PIECE_QUEEN, {"queen white", "queen black"}},
-    {"king", PIECE_KING, {"king white", "king black"}},
+    {"occupied", PIECE_NONE, BM_OCCUPIED, {"occupied white", "occupied black"}},
+    {"pawn", PIECE_PAWN, BM_DONTCARE,  {"pawn white", "pawn black"}},
+    {"knight", PIECE_KNIGHT, BM_DONTCARE,  {"knight white", "knight black"}},
+    {"bishop", PIECE_BISHOP, BM_DONTCARE,  {"bishop white", "bishop black"}},
+    {"rook", PIECE_ROOK, BM_DONTCARE,  {"rook white", "rook black"}},
+    {"queen", PIECE_QUEEN, BM_DONTCARE,  {"queen white", "queen black"}},
+    {"king", PIECE_KING, BM_DONTCARE,  {"king white", "king black"}},
+    {"attacked_by", PIECE_NONE, BM_ATTACKED_BY,  {"attacked_by white", "attacked_by black"}},
 };
 
 static void report_get_error(const char *format, ...)
@@ -121,17 +130,25 @@ static bool render_get_output(FILE *output, const Board *board, get_kind kind,
         uint64_t bitmaps[BITMAP_MAP_COUNT];
         if (bitmap->piece == PIECE_NONE)
         {
-            bitmaps[WHITE] = board->occupied[WHITE];
-            bitmaps[BLACK] = board->occupied[BLACK];
+            switch(bitmap->bitmap_type){
+                case BM_ATTACKED_BY:
+                    bitmaps[WHITE] = board->attacked_by[WHITE];
+                    bitmaps[BLACK] = board->attacked_by[BLACK];
+                    break;
+                case BM_OCCUPIED:
+                    [[fallthrough]];
+                default:
+                    bitmaps[WHITE] = board->occupied[WHITE];
+                    bitmaps[BLACK] = board->occupied[BLACK];
+                    break;
+            }
         }
         else
         {
             bitmaps[WHITE] = board->pieces[WHITE][bitmap->piece];
             bitmaps[BLACK] = board->pieces[BLACK][bitmap->piece];
         }
-        return svg ?
-            bitmap2svg(output, bitmaps, BITMAP_MAP_COUNT, bitmap->labels) :
-            write_bitmap_text(output, bitmaps, bitmap);
+        return svg ? bitmap2svg(output, bitmaps, BITMAP_MAP_COUNT, bitmap->labels) : write_bitmap_text(output, bitmaps, bitmap);
     }
     case GET_FEN:
     {
@@ -351,8 +368,8 @@ static void handle_perft(const Board *board, char *line)
             return;
         }
         long double elapsed = (long double)end.tv_sec - (long double)start.tv_sec +
-            ((long double)end.tv_nsec - (long double)start.tv_nsec) /
-                NANOSECONDS_PER_SECOND;
+                              ((long double)end.tv_nsec - (long double)start.tv_nsec) /
+                                  NANOSECONDS_PER_SECOND;
         if (elapsed < 0)
         {
             puts("info string invalid perft clock interval");

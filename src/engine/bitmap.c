@@ -1,21 +1,7 @@
-
-#ifndef BITMAPS_H
-#define BITMAPS_H
-#include <stdint.h>
-
-typedef enum {
-	DIR_N  = 0,
-	DIR_NE  = 1,
-	DIR_E  = 2,
-	DIR_SE  = 3,
-	DIR_S  = 4,
-	DIR_SW  = 5,
-	DIR_W  = 6,
-	DIR_NW  = 7,
-} dir_t;
+#include "bitmap.h"
 
 // rays from field, not including self. usage: rays[int][dir_t]
-uint64_t rays[64][8] = {
+const uint64_t rays[64][8] = {
 	{ 0x0101010101010100ULL, 0x8040201008040200ULL, 0x00000000000000feULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL },
 	{ 0x0202020202020200ULL, 0x0080402010080400ULL, 0x00000000000000fcULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000001ULL, 0x0000000000000100ULL },
 	{ 0x0404040404040400ULL, 0x0000804020100800ULL, 0x00000000000000f8ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000003ULL, 0x0000000000010200ULL },
@@ -82,7 +68,7 @@ uint64_t rays[64][8] = {
 	{ 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0080808080808080ULL, 0x0040201008040201ULL, 0x7f00000000000000ULL, 0x0000000000000000ULL },
 };
 // rays from field, including self. usage: rays_self[int][dir_t]
-uint64_t rays_self[64][8] = {
+const uint64_t rays_self[64][8] = {
 	{ 0x0101010101010101ULL, 0x8040201008040201ULL, 0x00000000000000ffULL, 0x0000000000000001ULL, 0x0000000000000001ULL, 0x0000000000000001ULL, 0x0000000000000001ULL, 0x0000000000000001ULL },
 	{ 0x0202020202020202ULL, 0x0080402010080402ULL, 0x00000000000000feULL, 0x0000000000000002ULL, 0x0000000000000002ULL, 0x0000000000000002ULL, 0x0000000000000003ULL, 0x0000000000000102ULL },
 	{ 0x0404040404040404ULL, 0x0000804020100804ULL, 0x00000000000000fcULL, 0x0000000000000004ULL, 0x0000000000000004ULL, 0x0000000000000004ULL, 0x0000000000000007ULL, 0x0000000000010204ULL },
@@ -148,4 +134,28 @@ uint64_t rays_self[64][8] = {
 	{ 0x4000000000000000ULL, 0x4000000000000000ULL, 0xc000000000000000ULL, 0x4080000000000000ULL, 0x4040404040404040ULL, 0x4020100804020100ULL, 0x7f00000000000000ULL, 0x4000000000000000ULL },
 	{ 0x8000000000000000ULL, 0x8000000000000000ULL, 0x8000000000000000ULL, 0x8000000000000000ULL, 0x8080808080808080ULL, 0x8040201008040201ULL, 0xff00000000000000ULL, 0x8000000000000000ULL },
 };
-#endif
+
+uint64_t sliding_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them, int direction){
+    // Implement sliding attacks based on direction and occupancy
+    // first, determine the attack mask for the given direction and square
+    uint64_t attack_mask = rays[square][direction];
+    // calculate the occupancy relevant to the attack mask
+    uint64_t blockers = occupancy_us & attack_mask;
+
+    // filter out 'shadowed' fields, i.e. fields we cannot reach because blocked by our own side
+    while( blockers ){
+        int blocker = pop_lsb(&blockers);
+        uint64_t shadow = rays_self[blocker][direction];
+        attack_mask &= ~shadow;
+    }
+
+    // filter our fields blocked by our opponent, execept for the first opponent field in the ray because that is capture
+    blockers = occupancy_them & attack_mask;
+    while( blockers ){
+        int blocker = pop_lsb(&blockers);
+        uint64_t shadow = rays[blocker][direction];
+        attack_mask &= ~shadow;
+    }
+
+    return attack_mask;
+}

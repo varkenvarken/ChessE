@@ -3,7 +3,7 @@ CFLAGS ?= -O2 -g
 WARNINGS = -std=c23 -Wall -Wextra -Wpedantic
 CPPFLAGS = -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/uci -MMD -MP
 LDLIBS = -pthread
-ENGINE = src/engine/chess.c src/engine/eval.c src/engine/search.c
+ENGINE = src/engine/bitmap.c src/engine/chess.c src/engine/eval.c src/engine/search.c
 UCI = src/uci/fen.c src/uci/display.c src/uci/command.c src/uci/main.c
 GCOVR = gcovr
 PERF ?= perf
@@ -30,7 +30,7 @@ build/%.o: %.c
 	mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) -c $< -o $@
 
-build/test_fen: src/engine/chess.c src/uci/fen.c src/engine/search.c tests/test_fen.c
+build/test_fen: src/engine/bitmap.c src/engine/chess.c src/uci/fen.c src/engine/search.c tests/test_fen.c
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $^ -o $@ $(LDLIBS)
 
@@ -88,13 +88,16 @@ test: build/chessd build/test_engine build/test_uci_protocol build/test_perft_co
 	./build/test_uci_protocol
 	./build/test_perft_command
 	@rebuild="$$( $(MAKE) --no-print-directory -n -W include/chess.h build/chessd )"; \
-	for source in $(ENGINE) $(UCI); do \
+	for source in $(filter-out src/engine/bitmap.c,$(ENGINE)) $(UCI); do \
 		printf '%s\n' "$$rebuild" | grep -Fq -- "-c $$source " || \
 		{ echo "Header change did not rebuild $$source" >&2; exit 1; }; \
 	done; \
 	$(MAKE) --no-print-directory -n -W include/chess.h build/test_engine | \
 		grep -Fq -- "tests/test_engine.c -o build/test_engine" || \
-		{ echo "Header change did not rebuild engine tests" >&2; exit 1; }
+		{ echo "Header change did not rebuild engine tests" >&2; exit 1; }; \
+	$(MAKE) --no-print-directory -n -W include/bitmap.h build/chessd | \
+		grep -Fq -- "-c src/engine/bitmap.c " || \
+		{ echo "Bitmap header change did not rebuild bitmap source" >&2; exit 1; }
 	printf 'uci\nisready\nposition startpos\ngo depth 1\nquit\n' | ./build/chessd | grep -q 'bestmove '
 
 ROUNDS ?= 500
