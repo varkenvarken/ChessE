@@ -1,9 +1,11 @@
 #include "search.h"
 #include "chess.h"
 #include "eval.h"
+#include "bitmap.h"
 
 #include <time.h>
 #include <string.h>
+#include <stdio.h>
 
 static uint64_t now_ms(void)
 {
@@ -139,9 +141,85 @@ SearchResult search_position(Board *board, SearchLimits limits)
     return result;
 }
 
+bool index2fieldlabel(int index, char fieldlabel[3]){
+    fieldlabel[0] = '\0';
+    if(index < 0 || index > 63) return false;
+    fieldlabel[0] = 'a' + (index%8);
+    fieldlabel[1] = '1' + (index/8);
+    fieldlabel[2] = '\0';
+    return true;
+}
+
+void print_moves(const MoveList *moves, const char *label)
+{
+    printf("\ninfo %s\n", label);
+
+    static char *pieces = " pbnrqk";
+    for(int i=0; i< moves->length; i++){
+        Move move = moves->moves[i];
+        char from[3] = {}, to[3] = {};
+        (void)index2fieldlabel(lsb_index(move.from), from);
+        (void)index2fieldlabel(lsb_index(move.to), to);
+        printf("info move %2d %s%s%c\n", i+1, from, to, move.promotion != PIECE_NONE ? pieces[move.promotion] : ' ');
+    }
+}
+
+void generate_pawn_moves(const Board *board, MoveList *moves)
+{
+    uint64_t pawns = board->pieces[board->side_to_move][PIECE_PAWN];
+    uint64_t occupied = board->occupied[WHITE] | board->occupied[BLACK];
+
+    // calculate possible destinations
+    uint64_t push;
+    if (board->side_to_move == WHITE)
+    {
+        push = pawns << 8;
+    }
+    else
+    {
+        push = pawns >> 8;
+    }
+    // filter out occupied ones
+    uint64_t destinations = push & ~occupied;
+    uint64_t push_from;
+    // infer origins for those unoccupied ones
+    if (board->side_to_move == WHITE)
+    {
+        push_from = destinations >> 8;
+    }
+    else
+    {
+        push_from = destinations << 8;
+    }
+
+    // retrieve the origin indices and construct regular pawn moves from those
+    while (push_from)
+    {
+        int push_from_index = pop_lsb(&push_from);
+
+        int push_to = 1ULL << push_from_index;
+        if (board->side_to_move == WHITE)
+        {
+            push_to <<= 8;
+        }
+        else
+        {
+            push_to >>= 8;
+        }
+
+        moves->moves[moves->length].from = 1ULL << push_from_index;
+        moves->moves[moves->length].to = push_to;
+        moves->moves[moves->length].promotion = PIECE_NONE;
+        moves->moves[moves->length].type = MOVE_REGULAR;
+        moves->length++;
+    }
+}
+
 void generate_pseudo_legal_moves(const Board *board, MoveList *moves)
 {
     moves->length = 0;
+    generate_pawn_moves(board, moves);
+    print_moves(moves, "pseudo legal moves");
 }
 
 void generate_legal_moves(Board *board, MoveList *moves)
@@ -150,4 +228,16 @@ void generate_legal_moves(Board *board, MoveList *moves)
     generate_pseudo_legal_moves(board, &pseudo);
 
     moves->length = 0;
+    Undo undo;
+    side_t side_attempting_the_move = board->side_to_move;
+    for (int i = 0; i < pseudo.length; i++)
+    {
+        make_move(board, pseudo.moves + i, &undo);
+        if (!in_check(board, side_attempting_the_move))
+        {
+            moves->moves[moves->length++] = pseudo.moves[i];
+        }
+        undo_move(board, &undo);
+    }
+    print_moves(moves, "legal moves");
 }
