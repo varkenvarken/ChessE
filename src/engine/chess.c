@@ -78,17 +78,46 @@ void recompute_derived_state(Board *board)
     }
 
     // attacks
-    // temporary implementation, just to see if it works at all
-    // first calculate fields attacked BY white
-    board->attacked_by[WHITE] = sliding_attacks(18, board-> occupied[WHITE], board->occupied[BLACK],DIR_NE);
-    board->attacked_by[WHITE] |= sliding_attacks(18, board-> occupied[WHITE], board->occupied[BLACK],DIR_SE);
-    board->attacked_by[WHITE] |= sliding_attacks(18, board-> occupied[WHITE], board->occupied[BLACK],DIR_SW);
-    board->attacked_by[WHITE] |= sliding_attacks(18, board-> occupied[WHITE], board->occupied[BLACK],DIR_NW);
-    // then calculate fields attacked BY black
-    board->attacked_by[BLACK] = sliding_attacks(18+24, board-> occupied[BLACK], board->occupied[WHITE],DIR_N);
-    board->attacked_by[BLACK] |= sliding_attacks(18+24, board-> occupied[BLACK], board->occupied[WHITE],DIR_E);
-    board->attacked_by[BLACK] |= sliding_attacks(18+24, board-> occupied[BLACK], board->occupied[WHITE],DIR_S);
-    board->attacked_by[BLACK] |= sliding_attacks(18+24, board-> occupied[BLACK], board->occupied[WHITE],DIR_W);
+    board->attacked_by[WHITE] - 0ULL;
+    board->attacked_by[BLACK] - 0ULL;
+    uint64_t pieces;
+
+    // sliding attacks
+    // diagonals
+    pieces = board->pieces[WHITE][PIECE_BISHOP] | board->pieces[WHITE][PIECE_QUEEN];
+    while(pieces){
+        int piece = pop_lsb(&pieces);
+        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_NE);
+        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_SE);
+        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_SW);
+        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_NW);
+    }    
+    pieces = board->pieces[BLACK][PIECE_BISHOP] | board->pieces[BLACK][PIECE_QUEEN];
+    while(pieces){
+        int piece = pop_lsb(&pieces);
+        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_NE);
+        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_SE);
+        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_SW);
+        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_NW);
+    }    
+    // orthogonal directions
+    pieces = board->pieces[WHITE][PIECE_ROOK] | board->pieces[WHITE][PIECE_QUEEN];
+    while(pieces){
+        int piece = pop_lsb(&pieces);
+        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_N);
+        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_S);
+        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_W);
+        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_E);
+    }    
+    pieces = board->pieces[BLACK][PIECE_ROOK] | board->pieces[BLACK][PIECE_QUEEN];
+    while(pieces){
+        int piece = pop_lsb(&pieces);
+        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_N);
+        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_S);
+        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_W);
+        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_E);
+    }    
+
 }
 
 bool in_check(const Board *board)
