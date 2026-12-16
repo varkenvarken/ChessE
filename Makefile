@@ -41,6 +41,10 @@ build/test_engine: $(ENGINE) src/uci/fen.c tests/test_engine.c
 build/test_uci_protocol: tests/test_uci_protocol.c build/chessd
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $< -o $@
 
+build/test_perft_command: $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c tests/test_perft_command.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c tests/test_perft_command.c -o $@ $(LDLIBS) \
+		-Wl,--wrap=chess_perft -Wl,--wrap=clock_gettime
+
 build/chessd_profile: $(ENGINE) $(UCI)
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(PROFILE_CFLAGS) $(WARNINGS) $^ -o $@ $(LDLIBS)
@@ -69,7 +73,7 @@ build/coverage/%.o: %.c
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) -O0 -g $(WARNINGS) --coverage -c $< -o $@
 
--include $(DEPS) build/test_engine.d $(coverage_deps)
+-include $(DEPS) build/test_engine.d build/test_perft_command.d $(coverage_deps)
 
 build/test_engine_coverage: $(coverage_engine_objects) build/coverage/src/uci/fen.o build/coverage/tests/test_engine.o
 	mkdir -p build
@@ -79,9 +83,10 @@ build/chessd_coverage: $(coverage_engine_objects) $(coverage_uci_objects)
 	mkdir -p build
 	$(CC) --coverage $^ -o $@ $(LDLIBS)
 
-test: build/chessd build/test_engine build/test_uci_protocol
+test: build/chessd build/test_engine build/test_uci_protocol build/test_perft_command
 	./build/test_engine
 	./build/test_uci_protocol
+	./build/test_perft_command
 	@rebuild="$$( $(MAKE) --no-print-directory -n -W include/chess.h build/chessd )"; \
 	for source in $(ENGINE) $(UCI); do \
 		printf '%s\n' "$$rebuild" | grep -Fq -- "-c $$source " || \
@@ -105,7 +110,7 @@ reference:
 		./scripts/run_tournament.sh reference
 
 clean:
-	rm -f build/chessd_coverage build/test_engine build/test_engine_coverage build/test_uci_protocol
+	rm -f build/chessd_coverage build/test_engine build/test_engine_coverage build/test_uci_protocol build/test_perft_command
 	rm -rf build/src build/coverage gcovr/*
 
 realclean: clean

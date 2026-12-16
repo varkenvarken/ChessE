@@ -1,4 +1,6 @@
 #include <errno.h>
+#include <inttypes.h>
+#include <math.h>
 #include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,8 +24,7 @@ static int send_command(int fd, const char *command) {
     return 1;
 }
 
-static int expect_line_match(int fd, const char *expected, int contains) {
-    char line[512];
+static int read_line(int fd, char *line, size_t capacity) {
     size_t length = 0;
     for (;;) {
         struct pollfd descriptor = { .fd = fd, .events = POLLIN };
@@ -38,15 +39,22 @@ static int expect_line_match(int fd, const char *expected, int contains) {
         if (count <= 0) return 0;
         if (character == '\n') {
             line[length] = '\0';
-            if ((contains && strstr(line, expected) != NULL) ||
-                (!contains && strcmp(line, expected) == 0)) return 1;
-            length = 0;
-        } else if (length + 1 < sizeof(line)) {
+            return 1;
+        } else if (length + 1 < capacity) {
             line[length++] = character;
         } else {
             return 0;
         }
     }
+}
+
+static int expect_line_match(int fd, const char *expected, int contains) {
+    char line[512];
+    while (read_line(fd, line, sizeof(line))) {
+        if ((contains && strstr(line, expected) != NULL) ||
+            (!contains && strcmp(line, expected) == 0)) return 1;
+    }
+    return 0;
 }
 
 static int expect_line(int fd, const char *expected) {
@@ -112,6 +120,31 @@ static int expect_svg_success(int fd, const char *filename) {
            expect_line(fd, expected);
 }
 
+static int expect_perft(int fd, unsigned depth) {
+    char line[512];
+    unsigned first = depth == 0 ? 0 : 1;
+    for (unsigned expected = first;; ++expected) {
+        unsigned actual;
+        uint64_t nodes;
+        int consumed = 0;
+        if (!read_line(fd, line, sizeof(line)) ||
+            sscanf(line, "info perft depth %u nodes %" SCNu64 "%n",
+                   &actual, &nodes, &consumed) != 2 ||
+            line[consumed] != '\0' || actual != expected ||
+            (depth == 0 && nodes != 1))
+            return 0;
+        if (expected == depth) break;
+    }
+    const char prefix[] = "info perft NPS ";
+    if (!read_line(fd, line, sizeof(line)) ||
+        strncmp(line, prefix, sizeof(prefix) - 1) != 0)
+        return 0;
+    char *end;
+    double nps = strtod(line + sizeof(prefix) - 1, &end);
+    return end != line + sizeof(prefix) - 1 && *end == '\0' &&
+           isfinite(nps) && nps >= 0;
+}
+
 int main(void) {
     int input_pipe[2];
     int output_pipe[2];
@@ -173,6 +206,28 @@ int main(void) {
     }
     if (passed) {
         passed = send_command(input_pipe[1], "get fen pawn\n") &&
+                 expect_line(output_pipe[0],
+                             "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 1 1");
+    }
+    if (passed) {
+        passed = send_command(input_pipe[1], "perft\n") &&
+                 expect_perft(output_pipe[0], 5) &&
+                 send_command(input_pipe[1], "perft 2\n") &&
+                 expect_perft(output_pipe[0], 2) &&
+                 send_command(input_pipe[1], "perft 0\n") &&
+                 expect_perft(output_pipe[0], 0);
+    }
+    if (passed) {
+        const char *invalid[] = {
+            "perft -1\n", "perft 1x\n",
+            "perft 999999999999999999999999999999\n", "perft 1 2\n"
+        };
+        for (size_t i = 0; passed && i < sizeof(invalid) / sizeof(invalid[0]); ++i)
+            passed = send_command(input_pipe[1], invalid[i]) &&
+                     expect_line(output_pipe[0], "info string invalid perft depth");
+    }
+    if (passed) {
+        passed = send_command(input_pipe[1], "get fen\n") &&
                  expect_line(output_pipe[0],
                              "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 1 1");
     }

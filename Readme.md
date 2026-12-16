@@ -88,6 +88,15 @@ Invalid targets, map names, options, or file/output errors are reported as
 
 These commands are intended for debugging and are not part of the UCI protocol.
 
+### Perft
+
+The non-standard `perft [depth]` command counts nodes for the current position
+at each depth from 1 through `depth` (default 5), followed by an `info perft NPS`
+line. NPS is the sum of those node counts divided by the time spent in the
+`chess_perft` calls, in seconds. Depth 0 reports the root as one node. The
+command stops any search and runs synchronously; it does not change the current
+position. Move generation is not yet implemented, so counts are not yet correct.
+
 ## Layout
 
 ```text

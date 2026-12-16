@@ -5,15 +5,21 @@
 
 #include <ctype.h>
 #include <errno.h>
+#include <inttypes.h>
+#include <limits.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #define GET_MAX_TOKENS 6
 #define BITMAP_MAP_COUNT 2
 #define FEN_FIELD_COUNT 6
 #define DEFAULT_TEXT_FILENAME "out.txt"
 #define DEFAULT_SVG_FILENAME "out.svg"
+#define DEFAULT_PERFT_DEPTH 5
+#define NANOSECONDS_PER_SECOND 1000000000.0L
 
 typedef enum
 {
@@ -305,6 +311,69 @@ static void handle_position(Board *board, char *line)
     *board = next;
 }
 
+static void handle_perft(const Board *board, char *line)
+{
+    char *save = NULL;
+    (void)strtok_r(line, " \t\r\n", &save);
+    char *token = strtok_r(NULL, " \t\r\n", &save);
+    unsigned max_depth = DEFAULT_PERFT_DEPTH;
+    if (token)
+    {
+        char *end;
+        errno = 0;
+        unsigned long parsed = strtoul(token, &end, 10);
+        if (*token < '0' || *token > '9' || *end != '\0' ||
+            errno == ERANGE || parsed > UINT_MAX ||
+            strtok_r(NULL, " \t\r\n", &save) != NULL)
+        {
+            puts("info string invalid perft depth");
+            return;
+        }
+        max_depth = (unsigned)parsed;
+    }
+
+    long double total_nodes = 0;
+    long double total_seconds = 0;
+    unsigned depth = max_depth == 0 ? 0 : 1;
+    for (;; ++depth)
+    {
+        Board position = *board;
+        struct timespec start, end;
+        if (clock_gettime(CLOCK_MONOTONIC, &start) != 0)
+        {
+            puts("info string unable to read perft clock");
+            return;
+        }
+        uint64_t nodes = chess_perft(&position, depth);
+        if (clock_gettime(CLOCK_MONOTONIC, &end) != 0)
+        {
+            puts("info string unable to read perft clock");
+            return;
+        }
+        long double elapsed = (long double)end.tv_sec - (long double)start.tv_sec +
+            ((long double)end.tv_nsec - (long double)start.tv_nsec) /
+                NANOSECONDS_PER_SECOND;
+        if (elapsed < 0)
+        {
+            puts("info string invalid perft clock interval");
+            return;
+        }
+        total_seconds += elapsed;
+        total_nodes += (long double)nodes;
+        printf("info perft depth %u nodes %" PRIu64 "\n", depth, nodes);
+        fflush(stdout);
+        if (depth == max_depth)
+            break;
+    }
+    if (total_seconds == 0 && total_nodes != 0)
+    {
+        puts("info string perft clock resolution too low");
+        return;
+    }
+    long double nps = total_seconds > 0 ? total_nodes / total_seconds : 0;
+    printf("info perft NPS %.1Le\n", nps);
+}
+
 bool handle_command(Board *board, char *line, command_stop_fn stop_worker)
 {
     char command[64] = {0};
@@ -320,6 +389,11 @@ bool handle_command(Board *board, char *line, command_stop_fn stop_worker)
     {
         stop_worker();
         handle_position(board, line);
+    }
+    else if (strcmp(command, "perft") == 0)
+    {
+        stop_worker();
+        handle_perft(board, line);
     }
     else if (strcmp(command, "ucinewgame") == 0)
     {
