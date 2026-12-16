@@ -169,6 +169,7 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
     uint64_t pawns = board->pieces[board->side_to_move][PIECE_PAWN];
     uint64_t occupied = board->occupied[WHITE] | board->occupied[BLACK];
 
+    #pragma region single push
     // calculate possible destinations
     uint64_t push;
     if (board->side_to_move == WHITE)
@@ -197,7 +198,7 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
     {
         int push_from_index = pop_lsb(&push_from);
 
-        int push_to = 1ULL << push_from_index;
+        uint64_t push_to = 1ULL << push_from_index;
         if (board->side_to_move == WHITE)
         {
             push_to <<= 8;
@@ -205,6 +206,7 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
         else
         {
             push_to >>= 8;
+            // printf("push_to: %ld   ",push_to);
         }
 
         moves->moves[moves->length].from = 1ULL << push_from_index;
@@ -213,13 +215,60 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
         moves->moves[moves->length].type = MOVE_REGULAR;
         moves->length++;
     }
+
+    #pragma endregion
+ 
+    #pragma region double push
+    // push the filtered destinations one rank further
+    if (board->side_to_move == WHITE)
+    {
+        push = destinations << 8;
+    }
+    else
+    {
+        push = destinations >> 8;
+    }
+    // filter out occupied ones
+    destinations = push & ~occupied;
+    // infer origins for those unoccupied ones
+    if (board->side_to_move == WHITE)
+    {
+        push_from = destinations >> 16;
+    }
+    else
+    {
+        push_from = destinations << 16;
+    }
+
+    // retrieve the origin indices and construct regular pawn moves from those
+    while (push_from)
+    {
+        int push_from_index = pop_lsb(&push_from);
+
+        uint64_t push_to = 1ULL << push_from_index;
+        if (board->side_to_move == WHITE)
+        {
+            push_to <<= 16;
+        }
+        else
+        {
+            push_to >>= 16;
+        }
+
+        moves->moves[moves->length].from = 1ULL << push_from_index;
+        moves->moves[moves->length].to = push_to;
+        moves->moves[moves->length].promotion = PIECE_NONE;
+        moves->moves[moves->length].type = MOVE_REGULAR;
+        moves->length++;
+    }
+    #pragma endregion
 }
 
 void generate_pseudo_legal_moves(const Board *board, MoveList *moves)
 {
     moves->length = 0;
     generate_pawn_moves(board, moves);
-    print_moves(moves, "pseudo legal moves");
+    // print_moves(moves, "pseudo legal moves");
 }
 
 void generate_legal_moves(Board *board, MoveList *moves)
@@ -239,5 +288,5 @@ void generate_legal_moves(Board *board, MoveList *moves)
         }
         undo_move(board, &undo);
     }
-    print_moves(moves, "legal moves");
+    // print_moves(moves, "legal moves");
 }
