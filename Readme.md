@@ -80,9 +80,7 @@ get <board|bitmap|bitboard|fen> [<bitmap>] [--svg] [>] [<file>]
 `bitmap` defaults to `occupied`; supported maps are `occupied`, `pawn`,
 `knight`, `bishop`, `rook`, `queen`, `king`, and `attacked_by`. `bitboard` is
 an alias for `bitmap`. The map argument is ignored by `board` and `fen`.
-`attacked_by` is currently a debugging placeholder: it shows only the
-northeast ray from c3 for white and the south ray from c6 for black, not
-complete attack maps.
+`attacked_by` shows the current attack maps, which are still under development.
 
 Without `--svg`, output is text: `board` prints an ASCII board, `bitmap` and
 `bitboard` print the selected white and black maps, and `fen` prints the

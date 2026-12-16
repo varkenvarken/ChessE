@@ -68,7 +68,7 @@ void set_piece(Board *board, piece_t piece, side_t side, int rank, int file)
 
 void recompute_derived_state(Board *board)
 {
-    // occupancy
+    #pragma region occupancy
     board->occupied[WHITE] = 0ULL;
     board->occupied[BLACK] = 0ULL;
     for (piece_t piece = PIECE_PAWN; piece <= PIECE_KING; piece++)
@@ -76,13 +76,16 @@ void recompute_derived_state(Board *board)
         board->occupied[WHITE] |= board->pieces[WHITE][piece];
         board->occupied[BLACK] |= board->pieces[BLACK][piece];
     }
+    #pragma endregion
 
-    // attacks
+    // TODO: (when our evaluation gets more sophisticated,) calculate defended_by (pieces 'attacked' by own color)
+
+    #pragma region attacks
     board->attacked_by[WHITE] = 0ULL;
     board->attacked_by[BLACK] = 0ULL;
     uint64_t pieces;
 
-    // sliding attacks
+    #pragma region sliding attacks
     // diagonals
     pieces = board->pieces[WHITE][PIECE_BISHOP] | board->pieces[WHITE][PIECE_QUEEN];
     while(pieces){
@@ -118,7 +121,9 @@ void recompute_derived_state(Board *board)
         board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_E);
     }    
 
-    // knight attacks
+    #pragma endregion
+
+    #pragma region knight attacks
     pieces = board->pieces[WHITE][PIECE_KNIGHT];
     while(pieces){
         int piece = pop_lsb(&pieces);
@@ -129,8 +134,9 @@ void recompute_derived_state(Board *board)
         int piece = pop_lsb(&pieces);
         board->attacked_by[BLACK] |= knight_destination[piece] & ~board-> occupied[BLACK];
     }
+    #pragma endregion
 
-    // king attacks
+    #pragma region king attacks
     pieces = board->pieces[WHITE][PIECE_KING];
     while(pieces){
         int piece = pop_lsb(&pieces);
@@ -141,7 +147,18 @@ void recompute_derived_state(Board *board)
         int piece = pop_lsb(&pieces);
         board->attacked_by[BLACK] |= king_destination[piece] & ~board-> occupied[BLACK];
     }
+    #pragma endregion
+    
+    #pragma region pawn attacks
 
+    pieces = board->pieces[WHITE][PIECE_PAWN];
+    board->attacked_by[WHITE] |= (((pieces & ~hfile) << 9) | ((pieces & ~afile) << 7));
+    pieces = board->pieces[BLACK][PIECE_PAWN];
+    board->attacked_by[BLACK] |= (((pieces & ~hfile) >> 7) | ((pieces & ~afile) >> 9));
+
+    #pragma endregion
+
+    #pragma endregion
 }
 
 bool in_check(const Board *board)

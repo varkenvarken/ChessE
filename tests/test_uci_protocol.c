@@ -313,6 +313,22 @@ int main(void) {
                  expect_line(output_pipe[0], "readyok");
     }
     if (passed) {
+        const char *rows[] = {
+            "8         ", "7         ", "6         ", "5  X      ",
+            "4         ", "3         ", "2    XXX  ", "1    X X  "
+        };
+        char line[512];
+        passed = send_command(input_pipe[1],
+                              "position fen 4k3/8/8/8/P7/8/8/4K3 w - - 0 1\n") &&
+                 send_command(input_pipe[1], "get bitmap attacked_by\n") &&
+                 expect_line(output_pipe[0], "attacked_by white");
+        for (size_t i = 0; passed && i < sizeof(rows) / sizeof(rows[0]); ++i)
+            passed = read_line(output_pipe[0], line, sizeof(line)) &&
+                     strcmp(line, rows[i]) == 0;
+        if (passed)
+            passed = expect_line(output_pipe[0], "attacked_by black");
+    }
+    if (passed) {
         passed = send_command(input_pipe[1], "position startpos moves e2e4\n") &&
                  send_command(input_pipe[1], "get fen\n") &&
                  expect_line(output_pipe[0],
