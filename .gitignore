@@ -68,3 +68,4 @@ tournaments/*.pgn
 .devcontainer/devcontainer-lock.json
 out.svg
 fen.svg
+.uci_history

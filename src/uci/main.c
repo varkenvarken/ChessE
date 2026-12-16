@@ -9,6 +9,7 @@
 #include <readline/readline.h>
 
 #include <pthread.h>
+#include <fcntl.h>
 #include <limits.h>
 #include <errno.h>
 #include <stdio.h>
@@ -16,6 +17,8 @@
 #include <string.h>
 #include <stdatomic.h>
 #include <unistd.h>
+
+#define UCI_HISTORY_FILE "./.uci_history"
 
 // main implementation section
 typedef struct
@@ -175,10 +178,19 @@ int main()
     set_start_position(&board);
     char line[4096];
     bool interactive = isatty(STDIN_FILENO) && isatty(STDOUT_FILENO);
+    int initial_history_length = 0;
 
     if (interactive)
     {
         using_history();
+        int history_error = read_history(UCI_HISTORY_FILE);
+        if (history_error != 0 && history_error != ENOENT)
+        {
+            printf("info string cannot read history '%s': %s\n",
+                   UCI_HISTORY_FILE, strerror(history_error));
+            fflush(stdout);
+        }
+        initial_history_length = history_length;
         rl_initialize();
         if (rl_bind_keyseq("\033]B", rl_get_next_history) != 0)
         {
@@ -225,6 +237,23 @@ int main()
     }
     stop_worker();
     if (interactive)
+    {
+        int new_entries = history_length - initial_history_length;
+        if (new_entries > 0)
+        {
+            int fd = open(UCI_HISTORY_FILE, O_WRONLY | O_CREAT | O_APPEND, 0600);
+            int history_error = 0;
+            if (fd < 0)
+                history_error = errno;
+            else if (close(fd) != 0)
+                history_error = errno;
+            else
+                history_error = append_history(new_entries, UCI_HISTORY_FILE);
+            if (history_error != 0)
+                printf("info string cannot write history '%s': %s\n",
+                       UCI_HISTORY_FILE, strerror(history_error));
+        }
         clear_history();
+    }
     return EXIT_SUCCESS;
 }

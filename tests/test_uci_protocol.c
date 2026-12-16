@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -150,7 +151,8 @@ static int expect_perft(int fd, unsigned depth) {
            isfinite(nps) && nps >= 0;
 }
 
-static int test_terminal_history(const char *engine_path) {
+static int test_terminal_history(const char *engine_path,
+                                 const char *directory, int session) {
     int master = posix_openpt(O_RDWR | O_NOCTTY);
     if (master < 0 || grantpt(master) != 0 || unlockpt(master) != 0) {
         perror("open pseudo-terminal");
@@ -178,7 +180,8 @@ static int test_terminal_history(const char *engine_path) {
             dup2(slave, STDIN_FILENO) < 0 ||
             dup2(slave, STDOUT_FILENO) < 0 ||
             setenv("TERM", "xterm", 1) != 0 ||
-            setenv("INPUTRC", "/dev/null", 1) != 0)
+            setenv("INPUTRC", "/dev/null", 1) != 0 ||
+            chdir(directory) != 0)
             _exit(126);
         close(slave);
         execl(engine_path, engine_path, (char *)NULL);
@@ -188,7 +191,18 @@ static int test_terminal_history(const char *engine_path) {
 
     const char *start_fen =
         "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-    int passed = send_command(master, "uci\n") &&
+    int passed;
+    if (session == 1) {
+        passed = send_command(master, "\033[A\033[A\n") &&
+                 expect_line_contains(master, start_fen) &&
+                 send_command(master, "isready\n") &&
+                 expect_line_contains(master, "readyok");
+    } else if (session == 2) {
+        passed = expect_line_contains(master, "info string cannot read history") &&
+                 send_command(master, "isready\n") &&
+                 expect_line_contains(master, "readyok");
+    } else {
+        passed = send_command(master, "uci\n") &&
                  expect_line_contains(master, "uciok") &&
                  send_command(master, "get fen\n") &&
                  expect_line_contains(master, start_fen) &&
@@ -206,18 +220,21 @@ static int test_terminal_history(const char *engine_path) {
                  expect_line_contains(master, "readyok") &&
                  send_command(master, "get fe\033[A\033[Bn\n") &&
                  expect_line_contains(master, start_fen);
-    if (passed) {
-        char long_command[4098];
-        memset(long_command, 'x', sizeof(long_command) - 2);
-        long_command[sizeof(long_command) - 2] = '\n';
-        long_command[sizeof(long_command) - 1] = '\0';
-        passed = send_command(master, long_command) &&
-                 expect_line_contains(master, "info string command too long") &&
-                 send_command(master, "\033[A\n") &&
-                 expect_line_contains(master, start_fen);
+        if (passed) {
+            char long_command[4098];
+            memset(long_command, 'x', sizeof(long_command) - 2);
+            long_command[sizeof(long_command) - 2] = '\n';
+            long_command[sizeof(long_command) - 1] = '\0';
+            passed = send_command(master, long_command) &&
+                     expect_line_contains(master, "info string command too long") &&
+                     send_command(master, "\033[A\n") &&
+                     expect_line_contains(master, start_fen);
+        }
     }
     if (passed)
         passed = send_command(master, "quit\n");
+    if (passed && session == 2)
+        passed = expect_line_contains(master, "info string cannot write history");
     if (!passed) {
         fprintf(stderr, "UCI terminal history test failed\n");
         if (kill(child, SIGTERM) != 0 && errno != ESRCH)
@@ -463,11 +480,43 @@ int main(void) {
     if (default_text_path_length > 0 &&
         (size_t)default_text_path_length < sizeof(default_text_path))
         unlink(default_text_path);
-    rmdir(temporary_directory);
-    if (!passed) return 1;
     if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
         fprintf(stderr, "UCI protocol test failed: engine exited abnormally\n");
-        return 1;
+        passed = 0;
     }
-    return test_terminal_history(engine_path) ? 0 : 1;
+    char history_path[sizeof(temporary_directory) + sizeof("/.uci_history")];
+    int history_path_length = snprintf(history_path, sizeof(history_path),
+                                       "%s/.uci_history", temporary_directory);
+    if (passed) {
+        errno = 0;
+        passed = history_path_length > 0 &&
+                 (size_t)history_path_length < sizeof(history_path) &&
+                 access(history_path, F_OK) != 0 && errno == ENOENT &&
+                 test_terminal_history(engine_path, temporary_directory, 0) &&
+                 file_contains_strings(history_path, "get fen\n", "quit\n");
+    }
+    struct stat before, after;
+    if (passed) {
+        passed = stat(history_path, &before) == 0 &&
+                 (before.st_mode & 077) == 0 &&
+                 test_terminal_history(engine_path, temporary_directory, 1) &&
+                 stat(history_path, &after) == 0 &&
+                 after.st_size - before.st_size ==
+                     (off_t)strlen("get fen\nisready\nquit\n") &&
+                 file_contains_strings(history_path, "uci\n", "isready\nquit\n");
+    }
+    if (history_path_length > 0 &&
+        (size_t)history_path_length < sizeof(history_path)) {
+        if (unlink(history_path) != 0 && errno != ENOENT)
+            passed = 0;
+        if (passed) {
+            passed = mkdir(history_path, 0700) == 0 &&
+                     test_terminal_history(engine_path, temporary_directory, 2);
+            if (rmdir(history_path) != 0)
+                passed = 0;
+        }
+    }
+    if (rmdir(temporary_directory) != 0)
+        passed = 0;
+    return passed ? 0 : 1;
 }

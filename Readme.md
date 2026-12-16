@@ -38,8 +38,10 @@ appends the per-phase and overall nodes-per-second results to
 ## UCI commands
 
 Run `./chessd` and send commands on standard input. In an interactive terminal,
-use the up and down arrow keys to navigate commands from the current session.
-Piped UCI input is unchanged.
+use the up and down arrow keys to navigate command history. History is loaded
+from `./.uci_history` in the working directory and new commands are appended
+on normal exit. File errors are reported as `info string` messages. Piped UCI
+input neither reads nor writes history.
 
 The engine implements the following UCI commands:
 
