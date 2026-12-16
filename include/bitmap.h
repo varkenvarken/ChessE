@@ -110,7 +110,8 @@ typedef enum {
 extern const uint64_t rays[64][8];
 // rays from field, including self. usage: rays_self[int][dir_t]
 extern const uint64_t rays_self[64][8];
-
+// knight moves from field. usage: knight_destinations[int]
+extern const uint64_t knight_destination[64];
 uint64_t sliding_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them, int direction);
 
 #endif

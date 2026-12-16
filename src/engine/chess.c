@@ -118,6 +118,18 @@ void recompute_derived_state(Board *board)
         board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_E);
     }    
 
+    // knight attacks
+    pieces = board->pieces[WHITE][PIECE_KNIGHT];
+    while(pieces){
+        int piece = pop_lsb(&pieces);
+        board->attacked_by[WHITE] |= knight_destination[piece] & ~board-> occupied[WHITE];
+    }
+    pieces = board->pieces[BLACK][PIECE_KNIGHT];
+    while(pieces){
+        int piece = pop_lsb(&pieces);
+        board->attacked_by[BLACK] |= knight_destination[piece] & ~board-> occupied[BLACK];
+    }
+
 }
 
 bool in_check(const Board *board)

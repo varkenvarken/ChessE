@@ -242,8 +242,6 @@ def bitboard_to_svg(
 
 def print_bitboards():
 
-    print('#include "bitmap.h"\n')
-
     print("""// rays from field, not including self. usage: rays[int][dir_t]
 const uint64_t rays[64][8] = {""")
     for idx in range(64):
@@ -260,6 +258,30 @@ const uint64_t rays_self[64][8] = {""")
         rays = [RAYS[direction][idx] | bitmap for direction in ALL_DIRS]
         numbers = [f"0x{ray:016x}ULL" for ray in rays]
         print("\t{", ", ".join(numbers), "},")
+    print("};")
+
+    print("""// knight moves from field. usage: knight_destinations[int]
+const uint64_t knight_destination[64] = {""")
+    numbers = []
+    for idx in range(64):
+        bitmap = 0
+        rank, file = idx // 8, idx % 8
+        for dr, df in (
+            (-2, -1),
+            (-2, 1),
+            (-1, -2),
+            (-1, 2),
+            (1, -2),
+            (1, 2),
+            (2, -1),
+            (2, 1),
+        ):
+            r, f = rank + dr, file + df
+            if 0 <= r < 8 and 0 <= f < 8:
+                bitmap |= index_to_bit(r * 8 + f)
+
+        numbers.append(f"0x{bitmap:016x}ULL")
+    print("\t", ", ".join(numbers), ",")
     print("};")
 
 
