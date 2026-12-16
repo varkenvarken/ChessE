@@ -82,8 +82,26 @@ bool in_check(const Board *board)
     return false;
 }
 
+void create_undo(const Board *board, const Move *move, Undo *undo){
+    // copy the move itself, even though we might not really need it
+    undo->move = *move;
+    // copy the core state
+    memcpy(undo->pieces, board->pieces, sizeof undo->pieces);
+    undo->ep_square = board->ep_square;
+    undo->moved = board->moved;
+    undo->fullmove_number = board->fullmove_number;
+    undo->halfmove_number = board->halfmove_number;
+    memcpy(undo->king_castling, board->king_castling, sizeof undo->king_castling);
+    memcpy(undo->queen_castling, board->queen_castling, sizeof undo->queen_castling);
+    undo->side_to_move = board->side_to_move;
+}
+
+// in this initial implementation undo tracking is really simple:
+// we copy all non-derived state over before executing the move
 void make_move(Board *board, const Move *move, Undo *undo)
 {
+    create_undo(board, move, undo);
+
     static uint64_t queenside_rook_from[2] = {a1, h1};
     static uint64_t kingside_rook_from[2] = {a8, h8};
     static uint64_t queenside_rook_to[2] = {d1, d8};
@@ -167,6 +185,9 @@ void make_move(Board *board, const Move *move, Undo *undo)
         }
     }
 
+    // update accumulated moved state. Only really relevant for rooks and kings as it affects their options to exercise their castling rights 
+    board->moved |= move->from;
+
     // update move count
     board->halfmove_number++;
     if (board->halfmove_number % 2 == 0)
@@ -180,4 +201,15 @@ void make_move(Board *board, const Move *move, Undo *undo)
 
 void undo_move(Board *board, const Undo *undo)
 {
+    // copy the core state
+    memcpy(board->pieces, undo->pieces, sizeof board->pieces);
+    board->ep_square = undo->ep_square;
+    board->moved = undo->moved;
+    board->fullmove_number = undo->fullmove_number;
+    board->halfmove_number = undo->halfmove_number;
+    memcpy(board->king_castling, undo->king_castling, sizeof board->king_castling);
+    memcpy(board->queen_castling, undo->queen_castling, sizeof board->queen_castling);
+    board->side_to_move = undo->side_to_move;
+
+    recompute_derived_state(board);
 }

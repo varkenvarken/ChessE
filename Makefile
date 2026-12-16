@@ -36,7 +36,7 @@ build/test_fen: src/engine/chess.c src/uci/fen.c src/engine/search.c tests/test_
 
 build/test_engine: $(ENGINE) src/uci/fen.c tests/test_engine.c
 	mkdir -p build
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $^ -o $@ $(LDLIBS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c tests/test_engine.c -o $@ $(LDLIBS)
 
 build/test_uci_protocol: tests/test_uci_protocol.c build/chessd
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $< -o $@
@@ -69,7 +69,7 @@ build/coverage/%.o: %.c
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) -O0 -g $(WARNINGS) --coverage -c $< -o $@
 
--include $(coverage_deps)
+-include $(DEPS) build/test_engine.d $(coverage_deps)
 
 build/test_engine_coverage: $(coverage_engine_objects) build/coverage/src/uci/fen.o build/coverage/tests/test_engine.o
 	mkdir -p build
@@ -82,6 +82,14 @@ build/chessd_coverage: $(coverage_engine_objects) $(coverage_uci_objects)
 test: build/chessd build/test_engine build/test_uci_protocol
 	./build/test_engine
 	./build/test_uci_protocol
+	@rebuild="$$( $(MAKE) --no-print-directory -n -W include/chess.h build/chessd )"; \
+	for source in $(ENGINE) $(UCI); do \
+		printf '%s\n' "$$rebuild" | grep -Fq -- "-c $$source " || \
+		{ echo "Header change did not rebuild $$source" >&2; exit 1; }; \
+	done; \
+	$(MAKE) --no-print-directory -n -W include/chess.h build/test_engine | \
+		grep -Fq -- "tests/test_engine.c -o build/test_engine" || \
+		{ echo "Header change did not rebuild engine tests" >&2; exit 1; }
 	printf 'uci\nisready\nposition startpos\ngo depth 1\nquit\n' | ./build/chessd | grep -q 'bestmove '
 
 ROUNDS ?= 500

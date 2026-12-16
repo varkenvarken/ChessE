@@ -23,7 +23,7 @@ static bool search_stopped(const SearchContext *context)
     return false;
 }
 
-// returns the value of a move. Initially this might be simply toe capture and promotion value
+// returns the value of a move. Initially this might be simply the sum of capture and promotion values
 static int move_score(const Board *board, Move move)
 {
     // TODO: implement

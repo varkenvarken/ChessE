@@ -20,6 +20,8 @@ The executable is `./chessd`. Build with GCC or Clang using the repository's
 C11 warning flags. `make coverage` records line coverage for the engine and
 runs the same engine and UCI smoke tests. `make clean` removes generated
 binaries and coverage artifacts.
+Normal engine and engine-test builds track header dependencies for incremental
+rebuilds.
 
 To profile a fixed-depth start-position search with Linux `perf`, run
 `make profile`. This builds an optimized, symbolized executable with frame

@@ -34,12 +34,18 @@ typedef struct {
     move_t type;
 } Move;
 
-// this will be extended later with additional bitmaps
 typedef struct{
-    uint64_t from, to;
-    piece_t promotion;
-    move_t type;
-    piece_t captured_piece;
+    // core board state
+    uint64_t pieces[2][7];
+    uint64_t ep_square;
+    uint64_t moved;
+    uint16_t fullmove_number;
+    uint16_t halfmove_number;
+    bool king_castling[2];
+    bool queen_castling[2];
+    side_t side_to_move;
+    // move
+    Move move;
 } Undo;
 
 typedef struct {
@@ -48,9 +54,12 @@ typedef struct {
 } MoveList;
 
 typedef struct {
-    uint64_t pieces[2][7];
+    // derived state
     uint64_t occupied[2];
+    // core data
+    uint64_t pieces[2][7];
     uint64_t ep_square;
+    uint64_t moved;
     uint16_t fullmove_number;
     uint16_t halfmove_number;
     bool king_castling[2];
