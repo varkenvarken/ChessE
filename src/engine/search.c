@@ -142,11 +142,13 @@ SearchResult search_position(Board *board, SearchLimits limits)
     return result;
 }
 
-bool index2fieldlabel(int index, char fieldlabel[3]){
+bool index2fieldlabel(int index, char fieldlabel[3])
+{
     fieldlabel[0] = '\0';
-    if(index < 0 || index > 63) return false;
-    fieldlabel[0] = 'a' + (index%8);
-    fieldlabel[1] = '1' + (index/8);
+    if (index < 0 || index > 63)
+        return false;
+    fieldlabel[0] = 'a' + (index % 8);
+    fieldlabel[1] = '1' + (index / 8);
     fieldlabel[2] = '\0';
     return true;
 }
@@ -156,12 +158,13 @@ void print_moves(const MoveList *moves, const char *label)
     printf("\ninfo %s\n", label);
 
     static char *pieces = "pbnrqk";
-    for(int i=0; i< moves->length; i++){
+    for (int i = 0; i < moves->length; i++)
+    {
         Move move = moves->moves[i];
         char from[3] = {}, to[3] = {};
         (void)index2fieldlabel(lsb_index(move.from), from);
         (void)index2fieldlabel(lsb_index(move.to), to);
-        printf("info move %2d %s%s%c\n", i+1, from, to, move.promotion != PIECE_NONE ? pieces[move.promotion] : ' ');
+        printf("info move %2d %s%s%c\n", i + 1, from, to, move.promotion != PIECE_NONE ? pieces[move.promotion] : ' ');
     }
 }
 
@@ -170,8 +173,69 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
     uint64_t pawns = board->pieces[board->side_to_move][PIECE_PAWN];
     uint64_t occupied = board->occupied[WHITE] | board->occupied[BLACK];
 
-    // TODO: refactor this so we check just a single time if (board->side_to_move == WHITE)
-    #pragma region single push
+// TODO: refactor all regions below this so we check just a single time if (board->side_to_move == WHITE)
+#pragma region captures
+    uint64_t capture_towards_h, capture_towards_a, from_h, from_a;
+    if (board->side_to_move == WHITE)
+    {
+        // determine what can be captured (occupied by opposite side, destination not outside board)
+        capture_towards_h = ((pawns & ~hfile) << 9) & board->occupied[BLACK];
+        capture_towards_a = ((pawns & ~afile) << 7) & board->occupied[BLACK];
+        // recalculate capture move origins
+        from_h = capture_towards_h >> 9;
+        from_a = capture_towards_a >> 7;
+        while (from_h)
+        {
+            int from_index = pop_lsb(&from_h);
+            uint64_t push_to = 1ULL << (from_index+9);
+            moves->moves[moves->length].from = 1ULL << from_index;
+            moves->moves[moves->length].to = push_to;
+            moves->moves[moves->length].promotion = PIECE_NONE;
+            moves->moves[moves->length].type = MOVE_CAPTURE;
+            moves->length++;
+        }
+        while (from_a)
+        {
+            int from_index = pop_lsb(&from_a);
+            uint64_t push_to = 1ULL << (from_index+7);
+            moves->moves[moves->length].from = 1ULL << from_index;
+            moves->moves[moves->length].to = push_to;
+            moves->moves[moves->length].promotion = PIECE_NONE;
+            moves->moves[moves->length].type = MOVE_CAPTURE;
+            moves->length++;
+        }
+    }
+    else
+    {
+        capture_towards_h = ((pawns & ~hfile) >> 7) & board->occupied[WHITE];
+        capture_towards_a = ((pawns & ~afile) >> 9) & board->occupied[WHITE];
+       // recalculate capture move origins
+        from_h = capture_towards_h << 7;
+        from_a = capture_towards_a << 9;
+        while (from_h)
+        {
+            int from_index = pop_lsb(&from_h);
+            uint64_t push_to = 1ULL << (from_index-7);
+            moves->moves[moves->length].from = 1ULL << from_index;
+            moves->moves[moves->length].to = push_to;
+            moves->moves[moves->length].promotion = PIECE_NONE;
+            moves->moves[moves->length].type = MOVE_CAPTURE;
+            moves->length++;
+        }
+        while (from_a)
+        {
+            int from_index = pop_lsb(&from_a);
+            uint64_t push_to = 1ULL << (from_index-9);
+            moves->moves[moves->length].from = 1ULL << from_index;
+            moves->moves[moves->length].to = push_to;
+            moves->moves[moves->length].promotion = PIECE_NONE;
+            moves->moves[moves->length].type = MOVE_CAPTURE;
+            moves->length++;
+        }
+    }
+#pragma endregion
+
+#pragma region single push
     // calculate possible destinations
     uint64_t push;
     if (board->side_to_move == WHITE)
@@ -215,7 +279,8 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
         int push_to_index = lsb_index(push_to);
         int push_to_rank = push_to_index / 8;
         // no need to check for black or white as the ranks themselves fully determine if this is a promotion
-        if(push_to_rank==0 || push_to_rank == 7){
+        if (push_to_rank == 0 || push_to_rank == 7)
+        {
             moves->moves[moves->length].from = 1ULL << push_from_index;
             moves->moves[moves->length].to = push_to;
             moves->moves[moves->length].promotion = PIECE_QUEEN;
@@ -236,19 +301,20 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
             moves->moves[moves->length].promotion = PIECE_KNIGHT;
             moves->moves[moves->length].type = MOVE_PROMOTION;
             moves->length++;
-        }else{ // promotions are mandatory under FIDE rules, so its either a promotion or a push
+        }
+        else
+        { // promotions are mandatory under FIDE rules, so its either a promotion or a push
             moves->moves[moves->length].from = 1ULL << push_from_index;
             moves->moves[moves->length].to = push_to;
             moves->moves[moves->length].promotion = PIECE_NONE;
             moves->moves[moves->length].type = MOVE_REGULAR;
             moves->length++;
         }
-
     }
 
-    #pragma endregion
- 
-    #pragma region double push
+#pragma endregion
+
+#pragma region double push
     // push the filtered destinations one rank further
     if (board->side_to_move == WHITE)
     {
@@ -291,14 +357,21 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
         moves->moves[moves->length].type = MOVE_REGULAR;
         moves->length++;
     }
-    #pragma endregion
+#pragma endregion
 }
 
 void generate_pseudo_legal_moves(const Board *board, MoveList *moves)
 {
     moves->length = 0;
     generate_pawn_moves(board, moves);
-    if(atomic_load_explicit(&loglevel, memory_order_relaxed) >= LOGLEVEL_DEBUG) print_moves(moves, "pseudo legal moves");
+    // TODO:
+    // generate_knight_moves(board, moves)
+    // generate_bishop_moves(board, moves)
+    // generate_rook_moves(board, moves)
+    // generate_queen_moves(board, moves)
+    // generate_king_moves(board, moves)
+    if (atomic_load_explicit(&loglevel, memory_order_relaxed) >= LOGLEVEL_DEBUG)
+        print_moves(moves, "pseudo legal moves");
 }
 
 void generate_legal_moves(Board *board, MoveList *moves)
@@ -318,5 +391,6 @@ void generate_legal_moves(Board *board, MoveList *moves)
         }
         undo_move(board, &undo);
     }
-    if(atomic_load_explicit(&loglevel, memory_order_relaxed) >= LOGLEVEL_DEBUG) print_moves(moves, "legal moves");
+    if (atomic_load_explicit(&loglevel, memory_order_relaxed) >= LOGLEVEL_DEBUG)
+        print_moves(moves, "legal moves");
 }
