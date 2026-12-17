@@ -22,7 +22,7 @@ on Ubuntu). `make coverage` records line coverage for the engine and
 runs the same engine and UCI smoke tests. `make clean` removes generated
 binaries and coverage artifacts.
 Normal engine and engine-test builds track header dependencies for incremental
-rebuilds.
+rebuilds. Targets that use search also link the shared UCI options definition.
 
 To profile a fixed-depth start-position search with Linux `perf`, run
 `make profile`. This builds an optimized, symbolized executable with frame

@@ -6,6 +6,7 @@ LDLIBS = -pthread
 READLINE_LIBS = -lreadline
 ENGINE = src/engine/bitmap.c src/engine/chess.c src/engine/eval.c src/engine/search.c
 UCI = src/uci/fen.c src/uci/display.c src/uci/command.c src/uci/main.c
+OPTIONS = src/uci/options.c
 GCOVR = gcovr
 PERF ?= perf
 PERF_DATA ?= build/perf.data
@@ -19,7 +20,7 @@ BENCHMARK_CSV ?= benchmarks/benchmarks.csv
 
 all: build/chessd
 
-SRCS = $(ENGINE) $(UCI)
+SRCS = $(ENGINE) $(UCI) $(OPTIONS)
 OBJS = $(patsubst %.c,build/%.o,$(SRCS))
 DEPS = $(OBJS:.o=.d)
 
@@ -31,24 +32,24 @@ build/%.o: %.c
 	mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) -c $< -o $@
 
-build/test_fen: src/engine/bitmap.c src/engine/chess.c src/uci/fen.c src/engine/search.c tests/test_fen.c
+build/test_fen: $(ENGINE) src/uci/fen.c $(OPTIONS) tests/test_fen.c include/options.h
 	mkdir -p build
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $^ -o $@ $(LDLIBS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(filter %.c,$^) -o $@ $(LDLIBS)
 
-build/test_engine: $(ENGINE) src/uci/fen.c tests/test_engine.c
+build/test_engine: $(ENGINE) src/uci/fen.c $(OPTIONS) tests/test_engine.c include/options.h
 	mkdir -p build
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c tests/test_engine.c -o $@ $(LDLIBS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c $(OPTIONS) tests/test_engine.c -o $@ $(LDLIBS)
 
 build/test_uci_protocol: tests/test_uci_protocol.c build/chessd
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $< -o $@
 
-build/test_perft_command: $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c tests/test_perft_command.c
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c tests/test_perft_command.c -o $@ $(LDLIBS) \
+build/test_perft_command: $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c $(OPTIONS) tests/test_perft_command.c include/options.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c $(OPTIONS) tests/test_perft_command.c -o $@ $(LDLIBS) \
 		-Wl,--wrap=chess_perft -Wl,--wrap=clock_gettime
 
-build/chessd_profile: $(ENGINE) $(UCI)
+build/chessd_profile: $(ENGINE) $(UCI) $(OPTIONS) include/options.h
 	mkdir -p build
-	$(CC) $(CPPFLAGS) $(PROFILE_CFLAGS) $(WARNINGS) $^ -o $@ $(LDLIBS) $(READLINE_LIBS)
+	$(CC) $(CPPFLAGS) $(PROFILE_CFLAGS) $(WARNINGS) $(filter %.c,$^) -o $@ $(LDLIBS) $(READLINE_LIBS)
 
 profile: build/chessd_profile
 	./scripts/record_profile.sh "$(PERF)" "$<" "$(PERF_DATA)" "$(PROFILE_DEPTH)"
@@ -65,7 +66,7 @@ coverage:
 	mkdir -p gcovr
 	$(GCOVR) --html-details gcovr/index.html
 
-coverage_sources = $(ENGINE)
+coverage_sources = $(ENGINE) $(OPTIONS)
 coverage_engine_objects = $(patsubst %.c,build/coverage/%.o,$(coverage_sources))
 coverage_uci_objects = $(patsubst %.c,build/coverage/%.o,$(UCI))
 coverage_deps = $(coverage_engine_objects:.o=.d) $(coverage_uci_objects:.o=.d) build/coverage/tests/test_engine.d
@@ -98,7 +99,14 @@ test: build/chessd build/test_engine build/test_uci_protocol build/test_perft_co
 		{ echo "Header change did not rebuild engine tests" >&2; exit 1; }; \
 	$(MAKE) --no-print-directory -n -W include/bitmap.h build/chessd | \
 		grep -Fq -- "-c src/engine/bitmap.c " || \
-		{ echo "Bitmap header change did not rebuild bitmap source" >&2; exit 1; }
+		{ echo "Bitmap header change did not rebuild bitmap source" >&2; exit 1; }; \
+	for target in build/test_engine build/test_perft_command; do \
+		for dependency in $(OPTIONS) include/options.h; do \
+			$(MAKE) --no-print-directory -n -W "$$dependency" "$$target" | \
+				grep -Fq -- " -o $$target " || \
+				{ echo "$$dependency change did not rebuild $$target" >&2; exit 1; }; \
+		done; \
+	done
 	printf 'uci\nisready\nposition startpos\ngo depth 1\nquit\n' | ./build/chessd | grep -q 'bestmove '
 
 ROUNDS ?= 500

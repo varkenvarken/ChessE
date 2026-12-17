@@ -2,6 +2,7 @@
 #include "chess.h"
 #include "eval.h"
 #include "bitmap.h"
+#include "options.h"
 
 #include <time.h>
 #include <string.h>
@@ -154,7 +155,7 @@ void print_moves(const MoveList *moves, const char *label)
 {
     printf("\ninfo %s\n", label);
 
-    static char *pieces = " pbnrqk";
+    static char *pieces = "pbnrqk";
     for(int i=0; i< moves->length; i++){
         Move move = moves->moves[i];
         char from[3] = {}, to[3] = {};
@@ -210,11 +211,39 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
             // printf("push_to: %ld   ",push_to);
         }
 
-        moves->moves[moves->length].from = 1ULL << push_from_index;
-        moves->moves[moves->length].to = push_to;
-        moves->moves[moves->length].promotion = PIECE_NONE;
-        moves->moves[moves->length].type = MOVE_REGULAR;
-        moves->length++;
+        // check for promotion
+        int push_to_index = lsb_index(push_to);
+        int push_to_rank = push_to_index / 8;
+        // no need to check for black or white as the ranks themselves fully determine if this is a promotion
+        if(push_to_rank==0 || push_to_rank == 7){
+            moves->moves[moves->length].from = 1ULL << push_from_index;
+            moves->moves[moves->length].to = push_to;
+            moves->moves[moves->length].promotion = PIECE_QUEEN;
+            moves->moves[moves->length].type = MOVE_PROMOTION;
+            moves->length++;
+            moves->moves[moves->length].from = 1ULL << push_from_index;
+            moves->moves[moves->length].to = push_to;
+            moves->moves[moves->length].promotion = PIECE_ROOK;
+            moves->moves[moves->length].type = MOVE_PROMOTION;
+            moves->length++;
+            moves->moves[moves->length].from = 1ULL << push_from_index;
+            moves->moves[moves->length].to = push_to;
+            moves->moves[moves->length].promotion = PIECE_BISHOP;
+            moves->moves[moves->length].type = MOVE_PROMOTION;
+            moves->length++;
+            moves->moves[moves->length].from = 1ULL << push_from_index;
+            moves->moves[moves->length].to = push_to;
+            moves->moves[moves->length].promotion = PIECE_KNIGHT;
+            moves->moves[moves->length].type = MOVE_PROMOTION;
+            moves->length++;
+        }else{ // promotions are mandatory under FIDE rules, so its either a promotion or a push
+            moves->moves[moves->length].from = 1ULL << push_from_index;
+            moves->moves[moves->length].to = push_to;
+            moves->moves[moves->length].promotion = PIECE_NONE;
+            moves->moves[moves->length].type = MOVE_REGULAR;
+            moves->length++;
+        }
+
     }
 
     #pragma endregion
@@ -269,7 +298,7 @@ void generate_pseudo_legal_moves(const Board *board, MoveList *moves)
 {
     moves->length = 0;
     generate_pawn_moves(board, moves);
-    // print_moves(moves, "pseudo legal moves");
+    if(loglevel >= LOGLEVEL_DEBUG) print_moves(moves, "pseudo legal moves");
 }
 
 void generate_legal_moves(Board *board, MoveList *moves)
@@ -289,5 +318,5 @@ void generate_legal_moves(Board *board, MoveList *moves)
         }
         undo_move(board, &undo);
     }
-    // print_moves(moves, "legal moves");
+    if(loglevel >= LOGLEVEL_DEBUG) print_moves(moves, "legal moves");
 }
