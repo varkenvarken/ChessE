@@ -244,7 +244,8 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
         else
             neighbors &= rank4;
         neighbors &= pawns;
-        while(neighbors){
+        while (neighbors)
+        {
             int from_index = pop_lsb(&neighbors);
             moves->moves[moves->length].from = 1ULL << from_index;
             moves->moves[moves->length].to = board->ep_square;
@@ -380,18 +381,90 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
 #pragma endregion
 }
 
+void generate_knight_moves(const Board *board, MoveList *moves)
+{
+    uint64_t knights = board->pieces[board->side_to_move][PIECE_KNIGHT];
+    uint64_t occupied = board->occupied[WHITE] | board->occupied[BLACK];
+    uint64_t occupied_opposition = board->occupied[board->side_to_move ^ 1];
+
+    while (knights)
+    {
+        int from_index = pop_lsb(&knights);
+        uint64_t destinations = knight_destination[from_index] & ~board->occupied[board->side_to_move]; // not occupied by own side
+        uint64_t captures = destinations & occupied_opposition;
+        uint64_t silent = destinations & ~occupied_opposition;
+
+        while (captures)
+        {
+            int to_index = pop_lsb(&captures);
+            moves->moves[moves->length].from = 1ULL << from_index;
+            moves->moves[moves->length].to = 1ULL << to_index;
+            moves->moves[moves->length].promotion = PIECE_NONE;
+            moves->moves[moves->length].type = MOVE_CAPTURE;
+            moves->length++;
+        }
+        while (silent)
+        {
+            int to_index = pop_lsb(&silent);
+            moves->moves[moves->length].from = 1ULL << from_index;
+            moves->moves[moves->length].to = 1ULL << to_index;
+            moves->moves[moves->length].promotion = PIECE_NONE;
+            moves->moves[moves->length].type = MOVE_REGULAR;
+            moves->length++;
+        }
+    }
+}
+
+void generate_bishop_moves(const Board *board, MoveList *moves)
+{
+    uint64_t pieces = board->pieces[board->side_to_move][PIECE_BISHOP];
+    uint64_t occupied_opposition = board->occupied[board->side_to_move ^ 1];
+    uint64_t occupied_our_side = board->occupied[board->side_to_move];
+    uint64_t attacks = 0ULL;
+    while (pieces)
+    {
+        int from_index = pop_lsb(&pieces);
+        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_NE);
+        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_SE);
+        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_SW);
+        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_NW);
+
+        uint64_t captures = attacks & occupied_opposition;
+        uint64_t silent = attacks & ~occupied_opposition;
+
+        while (captures)
+        {
+            int to_index = pop_lsb(&captures);
+            moves->moves[moves->length].from = 1ULL << from_index;
+            moves->moves[moves->length].to = 1ULL << to_index;
+            moves->moves[moves->length].promotion = PIECE_NONE;
+            moves->moves[moves->length].type = MOVE_CAPTURE;
+            moves->length++;
+        }
+        while (silent)
+        {
+            int to_index = pop_lsb(&silent);
+            moves->moves[moves->length].from = 1ULL << from_index;
+            moves->moves[moves->length].to = 1ULL << to_index;
+            moves->moves[moves->length].promotion = PIECE_NONE;
+            moves->moves[moves->length].type = MOVE_REGULAR;
+            moves->length++;
+        }
+    }
+}
+
 void generate_pseudo_legal_moves(const Board *board, MoveList *moves)
 {
     moves->length = 0;
     generate_pawn_moves(board, moves);
-    // TODO:
-    // generate_knight_moves(board, moves)
-    // generate_bishop_moves(board, moves)
-    // generate_rook_moves(board, moves)
-    // generate_queen_moves(board, moves)
-    // generate_king_moves(board, moves)
-    if (atomic_load_explicit(&loglevel, memory_order_relaxed) >= LOGLEVEL_DEBUG)
-        print_moves(moves, "pseudo legal moves");
+    generate_knight_moves(board, moves);
+    generate_bishop_moves(board, moves);
+        // TODO:
+        // generate_rook_moves(board, moves)
+        // generate_queen_moves(board, moves)
+        // generate_king_moves(board, moves)
+        if (atomic_load_explicit(&loglevel, memory_order_relaxed) >= LOGLEVEL_DEBUG)
+            print_moves(moves, "pseudo legal moves");
 }
 
 void generate_legal_moves(Board *board, MoveList *moves)

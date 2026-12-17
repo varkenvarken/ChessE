@@ -202,6 +202,7 @@ void make_move(Board *board, const Move *move, Undo *undo)
     piece_t piece = get_piece(board, move_from >> 3, move_from & 7, &piece_side);
     piece_t capture = get_piece(board, move_to >> 3, move_to & 7, &capture_side);
 
+    // printf("info %d -> %d piece: %d\n", move_from, move_to, piece);
 
     if (piece == PIECE_KING && ((move->from == e1 && move->to == c1) || (move->from == e8 && move->to == c8)))
     { // queen side castling
