@@ -187,7 +187,7 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
         while (from_h)
         {
             int from_index = pop_lsb(&from_h);
-            uint64_t push_to = 1ULL << (from_index+9);
+            uint64_t push_to = 1ULL << (from_index + 9);
             moves->moves[moves->length].from = 1ULL << from_index;
             moves->moves[moves->length].to = push_to;
             moves->moves[moves->length].promotion = PIECE_NONE;
@@ -197,7 +197,7 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
         while (from_a)
         {
             int from_index = pop_lsb(&from_a);
-            uint64_t push_to = 1ULL << (from_index+7);
+            uint64_t push_to = 1ULL << (from_index + 7);
             moves->moves[moves->length].from = 1ULL << from_index;
             moves->moves[moves->length].to = push_to;
             moves->moves[moves->length].promotion = PIECE_NONE;
@@ -209,13 +209,13 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
     {
         capture_towards_h = ((pawns & ~hfile) >> 7) & board->occupied[WHITE];
         capture_towards_a = ((pawns & ~afile) >> 9) & board->occupied[WHITE];
-       // recalculate capture move origins
+        // recalculate capture move origins
         from_h = capture_towards_h << 7;
         from_a = capture_towards_a << 9;
         while (from_h)
         {
             int from_index = pop_lsb(&from_h);
-            uint64_t push_to = 1ULL << (from_index-7);
+            uint64_t push_to = 1ULL << (from_index - 7);
             moves->moves[moves->length].from = 1ULL << from_index;
             moves->moves[moves->length].to = push_to;
             moves->moves[moves->length].promotion = PIECE_NONE;
@@ -225,11 +225,31 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
         while (from_a)
         {
             int from_index = pop_lsb(&from_a);
-            uint64_t push_to = 1ULL << (from_index-9);
+            uint64_t push_to = 1ULL << (from_index - 9);
             moves->moves[moves->length].from = 1ULL << from_index;
             moves->moves[moves->length].to = push_to;
             moves->moves[moves->length].promotion = PIECE_NONE;
             moves->moves[moves->length].type = MOVE_CAPTURE;
+            moves->length++;
+        }
+    }
+#pragma endregion
+
+#pragma region en passant
+    if (board->ep_square)
+    {
+        uint64_t neighbors = king_destination[lsb_index(board->ep_square)];
+        if (board->side_to_move == WHITE)
+            neighbors &= rank5;
+        else
+            neighbors &= rank4;
+        neighbors &= pawns;
+        while(neighbors){
+            int from_index = pop_lsb(&neighbors);
+            moves->moves[moves->length].from = 1ULL << from_index;
+            moves->moves[moves->length].to = board->ep_square;
+            moves->moves[moves->length].promotion = PIECE_NONE;
+            moves->moves[moves->length].type = MOVE_EN_PASSANT;
             moves->length++;
         }
     }

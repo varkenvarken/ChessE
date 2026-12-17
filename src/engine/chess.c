@@ -248,7 +248,7 @@ void make_move(Board *board, const Move *move, Undo *undo)
         
         if(piece == PIECE_PAWN){
             if(move->to == board->ep_square){ // en passant capture
-                uint64_t ep_pawn = piece_side ? board->ep_square >> 8 : board->ep_square << 8;
+                uint64_t ep_pawn = piece_side ? board->ep_square << 8 : board->ep_square >> 8;
                 board->pieces[piece_side ^1][PIECE_PAWN] &= ~ ep_pawn;
                 board->ep_square = 0ULL;
             }else{
