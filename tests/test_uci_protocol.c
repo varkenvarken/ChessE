@@ -71,7 +71,7 @@ static int read_line(int fd, char *line, size_t capacity) {
         struct pollfd descriptor = { .fd = fd, .events = POLLIN };
         int ready;
         do {
-            ready = poll(&descriptor, 1, 1000);
+            ready = poll(&descriptor, 1, 8000);
         } while (ready < 0 && errno == EINTR);
         if (ready <= 0) return 0;
 

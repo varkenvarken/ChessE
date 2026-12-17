@@ -533,6 +533,100 @@ void generate_queen_moves(const Board *board, MoveList *moves)
     }
 }
 
+void generate_king_moves(const Board *board, MoveList *moves)
+{
+    uint64_t kings = board->pieces[board->side_to_move][PIECE_KING];
+    uint64_t occupied = board->occupied[WHITE] | board->occupied[BLACK];
+    uint64_t occupied_opposition = board->occupied[board->side_to_move ^ 1];
+
+    if (kings)
+    {
+#pragma region regular moves and captures
+
+        int from_index = pop_lsb(&kings);
+        uint64_t destinations = king_destination[from_index] & ~board->occupied[board->side_to_move]; // not occupied by own side
+        uint64_t captures = destinations & occupied_opposition;
+        uint64_t silent = destinations & ~occupied_opposition;
+
+        while (captures)
+        {
+            int to_index = pop_lsb(&captures);
+            moves->moves[moves->length].from = 1ULL << from_index;
+            moves->moves[moves->length].to = 1ULL << to_index;
+            moves->moves[moves->length].promotion = PIECE_NONE;
+            moves->moves[moves->length].type = MOVE_CAPTURE;
+            moves->length++;
+        }
+        while (silent)
+        {
+            int to_index = pop_lsb(&silent);
+            moves->moves[moves->length].from = 1ULL << from_index;
+            moves->moves[moves->length].to = 1ULL << to_index;
+            moves->moves[moves->length].promotion = PIECE_NONE;
+            moves->moves[moves->length].type = MOVE_REGULAR;
+            moves->length++;
+        }
+
+#pragma endregion
+
+#pragma region castling
+
+        // TODO: no need to check if king or rook has moved because otherwise we would have castling right anyway?
+        if (board->king_castling[board->side_to_move]) // if we still have king castling rights ...
+        {
+            if (board->side_to_move == WHITE)
+            { // ... and neither rook not king moved, nor is the path blocked are the in in check ...
+                if (!((board->moved & (e1 | h1)) || (occupied & (f1 | g1)) || (board->attacked_by[board->side_to_move ^ 1] & (e1 | f1 | g1))))
+                { // ... then we may castle.
+                    moves->moves[moves->length].from = e1;
+                    moves->moves[moves->length].to = g1;
+                    moves->moves[moves->length].promotion = PIECE_NONE;
+                    moves->moves[moves->length].type = MOVE_KING_CASTLE;
+                    moves->length++;
+                }
+            }
+            else
+            { // ... and neither rook not king moved, nor is the path blocked are the in in check ...
+                if (!((board->moved & (e8 | h8)) || (occupied & (f8 | g8)) || (board->attacked_by[board->side_to_move ^ 1] & (e8 | f8 | g8))))
+                { // ... then we may castle.
+                    moves->moves[moves->length].from = e8;
+                    moves->moves[moves->length].to = g8;
+                    moves->moves[moves->length].promotion = PIECE_NONE;
+                    moves->moves[moves->length].type = MOVE_KING_CASTLE;
+                    moves->length++;
+                }
+            }
+        }
+        if (board->queen_castling[board->side_to_move]) // if we still have queen castling rights ...
+        {
+            if (board->side_to_move == WHITE)
+            { // ... and neither rook not king moved, nor is the path blocked are the in in check ...
+                if (!((board->moved & (e1 | a1)) || (occupied & (b1 | c1 | d1)) || (board->attacked_by[board->side_to_move ^ 1] & (e1 | d1 | c1))))
+                { // ... then we may castle.
+                    moves->moves[moves->length].from = e1;
+                    moves->moves[moves->length].to = c1;
+                    moves->moves[moves->length].promotion = PIECE_NONE;
+                    moves->moves[moves->length].type = MOVE_QUEEN_CASTLE;
+                    moves->length++;
+                }
+            }
+            else
+            { // ... and neither rook not king moved, nor is the path blocked are the in in check ...
+                if (!((board->moved & (e8 | a8)) || (occupied & (b8 | c8 | d8)) || (board->attacked_by[board->side_to_move ^ 1] & (e8 | d8 | c8))))
+                { // ... then we may castle.
+                    moves->moves[moves->length].from = e1;
+                    moves->moves[moves->length].to = c1;
+                    moves->moves[moves->length].promotion = PIECE_NONE;
+                    moves->moves[moves->length].type = MOVE_QUEEN_CASTLE;
+                    moves->length++;
+                }
+            }
+        }
+
+#pragma endregion
+    }
+}
+
 void generate_pseudo_legal_moves(const Board *board, MoveList *moves)
 {
     moves->length = 0;
@@ -541,8 +635,8 @@ void generate_pseudo_legal_moves(const Board *board, MoveList *moves)
     generate_bishop_moves(board, moves);
     generate_rook_moves(board, moves);
     generate_queen_moves(board, moves);
-    // TODO:
-    // generate_king_moves(board, moves)
+    generate_king_moves(board, moves);
+
     if (atomic_load_explicit(&loglevel, memory_order_relaxed) >= LOGLEVEL_DEBUG)
         print_moves(moves, "pseudo legal moves");
 }

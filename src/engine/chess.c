@@ -188,8 +188,8 @@ void make_move(Board *board, const Move *move, Undo *undo)
 {
     create_undo(board, move, undo);
 
-    static uint64_t queenside_rook_from[2] = {a1, h1};
-    static uint64_t kingside_rook_from[2] = {a8, h8};
+    static uint64_t queenside_rook_from[2] = {a1, a8};
+    static uint64_t kingside_rook_from[2] = {h1, h8};
     static uint64_t queenside_rook_to[2] = {d1, d8};
     static uint64_t kingside_rook_to[2] = {f1, f8};
 
