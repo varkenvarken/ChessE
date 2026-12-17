@@ -8,6 +8,18 @@ ChessE is a C11 UCI chess engine for 64-bit Linux heavily focused on bitmap mani
 The source separates the board/search core (`src/engine/`) from the protocol and opening-book I/O
 (`src/uci/`). Squares use rank-major indexing: `a1` is bit/square 0 and `h8` is 63.
 
+## Project
+
+the project is different than my previous projects because I do most of the work myself I do use an AI to analyze problems and to help me with fixing bugs but the idea is to develop the core functionality myself. 
+
+The core mechanics of the engine are copied from my previous project [ChessD](https://github.com/varkenvarken/ChessD) and includes things like the negamax algorithm and the uci protocol, but my focus is on the following:
+
+- (legal) move generation
+- make/undo move
+- evaluate (both board analysis and move ordering)
+
+Because everything is bitboard based, compiling for/on a modern architecture (explicit, or with -march=native) should turn c23 bit manipulation intrinsics into efficient native 64 bit oriented operations.
+
 ## Build and tests
 
 ```sh
