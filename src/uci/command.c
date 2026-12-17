@@ -2,6 +2,7 @@
 
 #include "display.h"
 #include "fen.h"
+#include "options.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -11,6 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <time.h>
 
 #define GET_MAX_TOKENS 6
@@ -92,6 +94,49 @@ static bool split_whitespace_inplace(char *line, char **tokens,
 
     *token_count = count;
     return true;
+}
+
+static void handle_set(char *line)
+{
+    char *tokens[3];
+    size_t count = 0;
+    if (!split_whitespace_inplace(line, tokens, 3, &count) || count < 2)
+    {
+        puts("info string usage: set loglevel <level>");
+        return;
+    }
+    if (strcmp(tokens[1], "loglevel") != 0)
+    {
+        printf("info string unknown set option: %s\n", tokens[1]);
+        return;
+    }
+    if (count != 3)
+    {
+        puts("info string usage: set loglevel <level>");
+        return;
+    }
+
+    static const struct {
+        const char *name;
+        loglevel_t level;
+    } levels[] = {
+        {"NONE", LOGLEVEL_NONE},
+        {"CRITICAL", LOGLEVEL_CRITICAL},
+        {"ERROR", LOGLEVEL_ERROR},
+        {"WARNING", LOGLEVEL_WARNING},
+        {"INFO", LOGLEVEL_INFO},
+        {"DEBUG", LOGLEVEL_DEBUG},
+        {"TRACE", LOGLEVEL_TRACE},
+    };
+    for (size_t i = 0; i < sizeof(levels) / sizeof(levels[0]); ++i)
+    {
+        if (strcasecmp(tokens[2], levels[i].name) == 0)
+        {
+            atomic_store_explicit(&loglevel, levels[i].level, memory_order_relaxed);
+            return;
+        }
+    }
+    printf("info string invalid loglevel: %s\n", tokens[2]);
 }
 
 static const bitmap_kind *find_bitmap_kind(const char *name)
@@ -421,6 +466,8 @@ bool handle_command(Board *board, char *line, command_stop_fn stop_worker)
     {
         ; // we simply ignore all setoption commands
     }
+    else if (strcmp(command, "set") == 0)
+        handle_set(line);
     else if (strcmp(command, "get") == 0)
     {
         stop_worker();

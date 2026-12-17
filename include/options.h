@@ -1,6 +1,8 @@
 #ifndef OPTIONS_H
 #define OPTIONS_H
 
+#include <stdatomic.h>
+
 typedef enum {
     LOGLEVEL_NONE = 0,
     LOGLEVEL_CRITICAL = 1,
@@ -11,6 +13,7 @@ typedef enum {
     LOGLEVEL_TRACE = 6,
 }loglevel_t;
 
-extern loglevel_t loglevel;
+/* Shared by the command and search threads; it does not synchronize other state. */
+extern _Atomic(loglevel_t) loglevel;
 
 #endif

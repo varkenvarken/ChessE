@@ -1,5 +1,8 @@
 #define _XOPEN_SOURCE 700
 
+#include "command.h"
+#include "options.h"
+
 #include <errno.h>
 #include <fcntl.h>
 #include <inttypes.h>
@@ -17,6 +20,38 @@
 
 #define TEST_FILE_BUFFER_SIZE 8192
 #define TEST_PATH_BUFFER_SIZE 4096
+
+static unsigned set_stop_calls;
+
+static void set_stop_worker(void) {
+    ++set_stop_calls;
+}
+
+static int test_set_loglevel(void) {
+    const struct {
+        const char *command;
+        loglevel_t expected;
+    } cases[] = {
+        {"set loglevel NONE", LOGLEVEL_NONE},
+        {"set loglevel critical", LOGLEVEL_CRITICAL},
+        {"set loglevel ErRoR", LOGLEVEL_ERROR},
+        {"set loglevel warning", LOGLEVEL_WARNING},
+        {"set loglevel INFO", LOGLEVEL_INFO},
+        {"set loglevel debug", LOGLEVEL_DEBUG},
+        {" \tset\tloglevel\tTrAcE \t", LOGLEVEL_TRACE},
+    };
+    Board board = {0};
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        char command[64];
+        snprintf(command, sizeof(command), "%s", cases[i].command);
+        if (!handle_command(&board, command, set_stop_worker) ||
+            loglevel != cases[i].expected || set_stop_calls != 0) {
+            fprintf(stderr, "set loglevel failed: %s\n", cases[i].command);
+            return 0;
+        }
+    }
+    return 1;
+}
 
 static int send_command(int fd, const char *command) {
     size_t remaining = strlen(command);
@@ -253,6 +288,8 @@ static int test_terminal_history(const char *engine_path,
 }
 
 int main(void) {
+    if (!test_set_loglevel()) return 1;
+
     int input_pipe[2];
     int output_pipe[2];
     if (pipe(input_pipe) != 0 || pipe(output_pipe) != 0) {
@@ -304,6 +341,31 @@ int main(void) {
     if (passed) {
         passed = send_command(input_pipe[1], "isready\n") &&
                  expect_line(output_pipe[0], "readyok");
+    }
+    if (passed) {
+        const struct {
+            const char *command;
+            const char *error;
+        } invalid[] = {
+            {"set\n", "info string usage: set loglevel <level>"},
+            {"set unknown value\n", "info string unknown set option: unknown"},
+            {"set loglevel\n", "info string usage: set loglevel <level>"},
+            {"set loglevel verbose\n", "info string invalid loglevel: verbose"},
+            {"set loglevel NONE extra\n", "info string usage: set loglevel <level>"},
+        };
+        passed = send_command(input_pipe[1], "set loglevel DeBuG\n");
+        for (size_t i = 0; passed && i < sizeof(invalid) / sizeof(invalid[0]); ++i)
+            passed = send_command(input_pipe[1], invalid[i].command) &&
+                     expect_line(output_pipe[0], invalid[i].error);
+        if (passed)
+            passed = send_command(input_pipe[1], "perft 1\n") &&
+                     expect_line(output_pipe[0], "info pseudo legal moves") &&
+                     expect_line(output_pipe[0], "info legal moves") &&
+                     expect_line_contains(output_pipe[0], "info perft depth 1 nodes ") &&
+                     expect_line_contains(output_pipe[0], "info perft NPS ") &&
+                     send_command(input_pipe[1], "set loglevel NONE\n") &&
+                     send_command(input_pipe[1], "perft 1\n") &&
+                     expect_perft(output_pipe[0], 1);
     }
     if (passed) {
         passed = send_command(input_pipe[1], "get bitmap attacked_by\n") &&

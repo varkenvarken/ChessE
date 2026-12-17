@@ -93,6 +93,12 @@ Successful SVG file writes report `info wrote <filename> ok` on the UCI stream.
 Invalid targets, map names, options, or file/output errors are reported as
 `info string` messages.
 
+The non-standard `set loglevel <level>` command changes the logging level.
+Levels are `NONE`, `CRITICAL`, `ERROR` (the default), `WARNING`, `INFO`,
+`DEBUG`, and `TRACE`, matched case-insensitively. It can be used during a
+search without stopping it. Invalid commands report an `info string` error
+and leave the level unchanged.
+
 These commands are intended for debugging and are not part of the UCI protocol.
 
 ### Perft

@@ -1,3 +1,3 @@
 #include "options.h"
 
-loglevel_t loglevel = LOGLEVEL_ERROR;
+_Atomic(loglevel_t) loglevel = LOGLEVEL_ERROR;

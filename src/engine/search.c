@@ -298,7 +298,7 @@ void generate_pseudo_legal_moves(const Board *board, MoveList *moves)
 {
     moves->length = 0;
     generate_pawn_moves(board, moves);
-    if(loglevel >= LOGLEVEL_DEBUG) print_moves(moves, "pseudo legal moves");
+    if(atomic_load_explicit(&loglevel, memory_order_relaxed) >= LOGLEVEL_DEBUG) print_moves(moves, "pseudo legal moves");
 }
 
 void generate_legal_moves(Board *board, MoveList *moves)
@@ -318,5 +318,5 @@ void generate_legal_moves(Board *board, MoveList *moves)
         }
         undo_move(board, &undo);
     }
-    if(loglevel >= LOGLEVEL_DEBUG) print_moves(moves, "legal moves");
+    if(atomic_load_explicit(&loglevel, memory_order_relaxed) >= LOGLEVEL_DEBUG) print_moves(moves, "legal moves");
 }

@@ -40,8 +40,8 @@ build/test_engine: $(ENGINE) src/uci/fen.c $(OPTIONS) tests/test_engine.c includ
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c $(OPTIONS) tests/test_engine.c -o $@ $(LDLIBS)
 
-build/test_uci_protocol: tests/test_uci_protocol.c build/chessd
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $< -o $@
+build/test_uci_protocol: $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c $(OPTIONS) tests/test_uci_protocol.c include/options.h build/chessd
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c $(OPTIONS) tests/test_uci_protocol.c -o $@ $(LDLIBS)
 
 build/test_perft_command: $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c $(OPTIONS) tests/test_perft_command.c include/options.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c $(OPTIONS) tests/test_perft_command.c -o $@ $(LDLIBS) \
@@ -75,7 +75,7 @@ build/coverage/%.o: %.c
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) -O0 -g $(WARNINGS) --coverage -c $< -o $@
 
--include $(DEPS) build/test_engine.d build/test_perft_command.d $(coverage_deps)
+-include $(DEPS) build/test_engine.d build/test_uci_protocol.d build/test_perft_command.d $(coverage_deps)
 
 build/test_engine_coverage: $(coverage_engine_objects) build/coverage/src/uci/fen.o build/coverage/tests/test_engine.o
 	mkdir -p build
