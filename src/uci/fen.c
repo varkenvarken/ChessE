@@ -143,11 +143,12 @@ bool parse_fen(Board *board, const Fen *fen)
         if ((parsed.side_to_move == WHITE && p[1] != '6') ||
             (parsed.side_to_move == BLACK && p[1] != '3'))
             return false;
-        // verify the ep square is empty and the captured square has a pawn on it
+        // Verify the target is empty and the opposing pawn is on the captured square.
         uint64_t captured_pawn_square = (parsed.side_to_move == WHITE) ? parsed.ep_square >> 8 : parsed.ep_square << 8;
 
+        recompute_derived_state(&parsed);
         if ((parsed.ep_square & (parsed.occupied[WHITE] | parsed.occupied[BLACK])) != 0 ||
-            ((parsed.pieces[parsed.side_to_move][PIECE_PAWN] & captured_pawn_square) != 0))
+            ((parsed.pieces[parsed.side_to_move ^ 1][PIECE_PAWN] & captured_pawn_square) == 0))
             return false;
         p += 2;
     }
@@ -340,9 +341,14 @@ void Move_to_Text(Board *board, Move *move, int capacity, char *out)
     }
 }
 
-// parse a move in uci notation to a Move; assumes move is initialized to a null move
+// Parse coordinate notation; the board determines the final move type.
 bool parse_uci_move(const char *text, Move *move)
 {
+    if (text == NULL || move == NULL)
+        return false;
+    size_t length = strlen(text);
+    if (length != 4 && length != 5)
+        return false;
     move->from = move->to = 0ULL;
     move->promotion = PIECE_NONE;
     move->type = MOVE_NULL;
@@ -385,19 +391,17 @@ bool parse_uci_move(const char *text, Move *move)
         move->from = set_bit(INDEX(text[0], text[1]));
         move->to = set_bit(INDEX(text[2], text[3]));
 
-        if (strlen(text) == 5)
+        if (length == 5)
         {
-            static const char chars[] = "pnbrqk";
+            static const char chars[] = "nbrq";
             const char *p = strchr(chars, text[4]);
-            if (p != NULL)
-            {
-                piece_t piece = (size_t)(p - chars);
-                move->promotion = piece;
-            }
+            if (p == NULL)
+                return false;
+            move->promotion = (piece_t)(PIECE_KNIGHT + (p - chars));
         }
         return true;
     }
-    return false;
+    return true;
 }
 
 // return false if it was not a legal move; move would still contain the parsed fields
@@ -409,13 +413,15 @@ bool Text_to_Move(Board *board, const char *text, Move *move)
     MoveList list;
     generate_legal_moves(board, &list);
 
-    parse_uci_move(text, move);
+    if (!parse_uci_move(text, move))
+        return false;
 
     // printf("%s:%d move %s not checked to see if it is illegal\n", __FILE__,__LINE__, text);
     for (size_t i = 0; i < list.length; ++i)
     {
         if (MovesAreEqual(list.moves + i, move))
         {
+            *move = list.moves[i];
             printf("info %s:%d move %s is legal\n", __FILE__, __LINE__, text);
             return true;
         }

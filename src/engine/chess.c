@@ -186,6 +186,9 @@ void create_undo(const Board *board, const Move *move, Undo *undo){
 // we copy all non-derived state over before executing the move
 void make_move(Board *board, const Move *move, Undo *undo)
 {
+    assert(board && move && undo);
+    assert(move->from && !(move->from & (move->from - 1)));
+    assert(move->to && !(move->to & (move->to - 1)));
     create_undo(board, move, undo);
 
     static uint64_t queenside_rook_from[2] = {a1, a8};
@@ -201,10 +204,12 @@ void make_move(Board *board, const Move *move, Undo *undo)
 
     piece_t piece = get_piece(board, move_from >> 3, move_from & 7, &piece_side);
     piece_t capture = get_piece(board, move_to >> 3, move_to & 7, &capture_side);
+    assert(piece != PIECE_NONE && piece_side == board->side_to_move);
+    assert(capture == PIECE_NONE || capture_side != piece_side);
 
     // printf("info %d -> %d piece: %d\n", move_from, move_to, piece);
 
-    if (piece == PIECE_KING && ((move->from == e1 && move->to == c1) || (move->from == e8 && move->to == c8)))
+    if (move->type == MOVE_QUEEN_CASTLE)
     { // queen side castling
         // move the king (no need to check for a capture as a castling never is)
         board->pieces[piece_side][piece] |= move->to;
@@ -218,7 +223,7 @@ void make_move(Board *board, const Move *move, Undo *undo)
         // reset en passant square
         board->ep_square = 0ULL;
     }
-    else if (piece == PIECE_KING && ((move->from == e1 && move->to == g1) || (move->from == e8 && move->to == g8)))
+    else if (move->type == MOVE_KING_CASTLE)
     { // king side castling
         // move the king (no need to check for a capture as a castling never is)
         board->pieces[piece_side][piece] |= move->to;
@@ -248,7 +253,7 @@ void make_move(Board *board, const Move *move, Undo *undo)
             board->pieces[capture_side][capture] &= ~move->to;
         
         if(piece == PIECE_PAWN){
-            if(move->to == board->ep_square){ // en passant capture
+            if(move->type == MOVE_EN_PASSANT){
                 uint64_t ep_pawn = piece_side ? board->ep_square << 8 : board->ep_square >> 8;
                 board->pieces[piece_side ^1][PIECE_PAWN] &= ~ ep_pawn;
                 board->ep_square = 0ULL;
@@ -258,11 +263,11 @@ void make_move(Board *board, const Move *move, Undo *undo)
                 int from_rank = lsb_index(move->from) >> 3;
                 int to_rank = lsb_index(move->to) >> 3;
                 if(piece_side == WHITE){
-                    if(to_rank - from_rank > 1){
+                    if(from_rank == 1 && to_rank == 3){
                         board->ep_square = move->from << 8;
                     }
                 }else{
-                    if(from_rank - to_rank > 1){
+                    if(from_rank == 6 && to_rank == 4){
                         board->ep_square = move->from >> 8;
                     }
                 }
@@ -272,12 +277,31 @@ void make_move(Board *board, const Move *move, Undo *undo)
         }
     }
 
-    // update accumulated moved state. Only really relevant for rooks and kings as it affects their options to exercise their castling rights 
+    if (piece == PIECE_KING)
+        board->king_castling[piece_side] = board->queen_castling[piece_side] = false;
+    if (piece == PIECE_ROOK)
+    {
+        if (move->from == queenside_rook_from[piece_side])
+            board->queen_castling[piece_side] = false;
+        if (move->from == kingside_rook_from[piece_side])
+            board->king_castling[piece_side] = false;
+    }
+    if (capture == PIECE_ROOK)
+    {
+        if (move->to == queenside_rook_from[capture_side])
+            board->queen_castling[capture_side] = false;
+        if (move->to == kingside_rook_from[capture_side])
+            board->king_castling[capture_side] = false;
+    }
+
+    // update accumulated moved state. Only really relevant for rooks and kings as it affects their options to exercise their castling rights
     board->moved |= move->from;
 
-    // update move count
-    board->halfmove_number++;
-    if (board->halfmove_number % 2 == 0)
+    if (piece == PIECE_PAWN || capture != PIECE_NONE)
+        board->halfmove_number = 0;
+    else
+        board->halfmove_number++;
+    if (piece_side == BLACK)
         board->fullmove_number++;
 
     // invert side to move

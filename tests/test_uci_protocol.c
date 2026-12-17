@@ -394,12 +394,12 @@ int main(void) {
         passed = send_command(input_pipe[1], "position startpos moves e2e4\n") &&
                  send_command(input_pipe[1], "get fen\n") &&
                  expect_line(output_pipe[0],
-                             "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 1 1");
+                             "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1");
     }
     if (passed) {
         passed = send_command(input_pipe[1], "get fen pawn\n") &&
                  expect_line(output_pipe[0],
-                             "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 1 1");
+                             "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1");
     }
     if (passed) {
         passed = send_command(input_pipe[1], "perft\n") &&
@@ -421,14 +421,24 @@ int main(void) {
     if (passed) {
         passed = send_command(input_pipe[1], "get fen\n") &&
                  expect_line(output_pipe[0],
-                             "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 1 1");
+                             "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1");
     }
     if (passed) {
         passed = send_command(input_pipe[1], "position fen invalid\n") &&
                  expect_line(output_pipe[0], "info string invalid FEN") &&
                  send_command(input_pipe[1], "get fen\n") &&
                  expect_line(output_pipe[0],
-                             "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 1 1");
+                             "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1");
+    }
+    if (passed) {
+        passed = send_command(input_pipe[1],
+                              "position fen 7k/8/8/4P3/8/8/8/K7 w - d6 0 1\n") &&
+                 expect_line(output_pipe[0], "info string invalid FEN") &&
+                 send_command(input_pipe[1], "position startpos moves e2e5\n") &&
+                 expect_line(output_pipe[0], "info string illegal move") &&
+                 send_command(input_pipe[1], "get fen\n") &&
+                 expect_line(output_pipe[0],
+                             "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1");
     }
     if (passed) {
         passed = send_command(input_pipe[1], "get bitmap pawn\n") &&
@@ -488,7 +498,7 @@ int main(void) {
                  send_command(input_pipe[1], "isready\n") &&
                  expect_line(output_pipe[0], "readyok") &&
                  file_contains_strings(default_text_path, "rnbqkbnr",
-                                       "e3 1 1");
+                                       "e3 0 1");
     }
 
     char output_path[] = "/tmp/chessd-get-output-XXXXXX";
@@ -535,6 +545,20 @@ int main(void) {
                  expect_line(output_pipe[0], "readyok") &&
                  file_contains_strings(output_path, "<svg", "Black to move") &&
                  file_has_svg_timestamp_footer(output_path);
+    }
+    if (passed) {
+        passed = send_command(input_pipe[1],
+                              "position fen 4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1 moves e5d6\n") &&
+                 send_command(input_pipe[1], "get fen\n") &&
+                 expect_line(output_pipe[0], "4k3/8/3P4/8/8/8/8/4K3 b - - 0 1") &&
+                 send_command(input_pipe[1],
+                              "position fen r3k2r/8/8/8/8/8/8/4K3 b kq - 0 1 moves e8c8\n") &&
+                 send_command(input_pipe[1], "get fen\n") &&
+                 expect_line(output_pipe[0], "2kr3r/8/8/8/8/8/8/4K3 w - - 1 2") &&
+                 send_command(input_pipe[1],
+                              "position fen 1r5k/P7/8/8/8/8/8/4K3 w - - 0 1 moves a7b8n\n") &&
+                 send_command(input_pipe[1], "get fen\n") &&
+                 expect_line(output_pipe[0], "1N5k/8/8/8/8/8/8/4K3 b - - 0 1");
     }
     if (!passed) {
         fprintf(stderr, "UCI protocol test failed: command response was missing or incorrect\n");

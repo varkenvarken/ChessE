@@ -1,6 +1,7 @@
 #include "chess.h"
 #include "bitmap.h"
 #include "fen.h"
+#include "search.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -212,6 +213,152 @@ static void test_undo_restores_board(void)
     assert_board_restored(&board, &original);
 }
 
+static bool has_move(const MoveList *moves, uint64_t from, uint64_t to,
+                     piece_t promotion)
+{
+    for (size_t i = 0; i < moves->length; ++i)
+        if (moves->moves[i].from == from && moves->moves[i].to == to &&
+            moves->moves[i].promotion == promotion)
+            return true;
+    return false;
+}
+
+static void test_special_move_generation(void)
+{
+    Board board;
+    MoveList moves;
+    Fen fen = {.state = "7k/8/8/8/4P3/8/8/K7 w - - 0 1"};
+    assert(parse_fen(&board, &fen));
+    generate_legal_moves(&board, &moves);
+    assert(has_move(&moves, e4, e5, PIECE_NONE));
+    assert(!has_move(&moves, e4, e6, PIECE_NONE));
+    assert(moves.length == 4);
+
+    fen = (Fen){.state = "7k/8/8/8/8/8/BB6/K7 w - - 0 1"};
+    assert(parse_fen(&board, &fen));
+    generate_legal_moves(&board, &moves);
+    assert(!has_move(&moves, b2, b3, PIECE_NONE));
+    assert(moves.length == 16);
+
+    fen = (Fen){.state = "1r5k/P7/8/8/8/8/8/4K3 w - - 0 1"};
+    assert(parse_fen(&board, &fen));
+    generate_legal_moves(&board, &moves);
+    assert(!has_move(&moves, a7, b8, PIECE_NONE));
+    assert(has_move(&moves, a7, b8, PIECE_QUEEN));
+    assert(has_move(&moves, a7, b8, PIECE_ROOK));
+    assert(has_move(&moves, a7, b8, PIECE_BISHOP));
+    assert(has_move(&moves, a7, b8, PIECE_KNIGHT));
+    assert(moves.length == 13);
+
+    fen = (Fen){.state = "7k/8/8/8/8/8/1p6/R3K3 b - - 0 1"};
+    assert(parse_fen(&board, &fen));
+    generate_legal_moves(&board, &moves);
+    assert(!has_move(&moves, b2, a1, PIECE_NONE));
+    assert(has_move(&moves, b2, a1, PIECE_QUEEN));
+    assert(has_move(&moves, b2, a1, PIECE_ROOK));
+    assert(has_move(&moves, b2, a1, PIECE_BISHOP));
+    assert(has_move(&moves, b2, a1, PIECE_KNIGHT));
+
+    fen = (Fen){.state = "r3k2r/8/8/8/8/8/8/4K3 b kq - 0 1"};
+    assert(parse_fen(&board, &fen));
+    generate_legal_moves(&board, &moves);
+    assert(has_move(&moves, e8, c8, PIECE_NONE));
+    assert(has_move(&moves, e8, g8, PIECE_NONE));
+    assert(!has_move(&moves, e1, c1, PIECE_NONE));
+
+    fen = (Fen){.state = "4kr2/8/8/8/8/8/8/4K2R w K - 0 1"};
+    assert(parse_fen(&board, &fen));
+    generate_legal_moves(&board, &moves);
+    assert(!has_move(&moves, e1, g1, PIECE_NONE));
+
+    fen = (Fen){.state = "4k3/8/8/8/8/8/8/4K3 w K - 0 1"};
+    assert(parse_fen(&board, &fen));
+    generate_legal_moves(&board, &moves);
+    assert(!has_move(&moves, e1, g1, PIECE_NONE));
+
+    fen = (Fen){.state = "k7/8/8/r4pPK/8/8/8/8 w - f6 0 1"};
+    assert(parse_fen(&board, &fen));
+    generate_legal_moves(&board, &moves);
+    assert(!has_move(&moves, g5, f6, PIECE_NONE));
+
+    fen = (Fen){.state = "4k3/8/8/8/3Pp3/8/8/4K3 b - d3 0 1"};
+    assert(parse_fen(&board, &fen));
+    generate_legal_moves(&board, &moves);
+    assert(has_move(&moves, e4, d3, PIECE_NONE));
+
+    fen = (Fen){.state = "7k/8/8/4P3/8/8/8/K7 w - d6 0 1"};
+    assert(!parse_fen(&board, &fen));
+    fen = (Fen){.state = "7k/8/3N4/3pP3/8/8/8/K7 w - d6 0 1"};
+    assert(!parse_fen(&board, &fen));
+}
+
+static void test_move_state_updates(void)
+{
+    Board board;
+    set_start_position(&board);
+    Move white = {.from = e2, .to = e4, .promotion = PIECE_NONE, .type = MOVE_REGULAR};
+    Move black = {.from = g8, .to = f6, .promotion = PIECE_NONE, .type = MOVE_REGULAR};
+    Undo undo;
+    make_move(&board, &white, &undo);
+    assert(board.halfmove_number == 0 && board.fullmove_number == 1);
+    make_move(&board, &black, &undo);
+    assert(board.halfmove_number == 1 && board.fullmove_number == 2);
+
+    Fen fen = {.state = "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 7 10"};
+    assert(parse_fen(&board, &fen));
+    Move capture = {.from = a1, .to = a8, .promotion = PIECE_NONE, .type = MOVE_CAPTURE};
+    make_move(&board, &capture, &undo);
+    assert(!board.queen_castling[WHITE] && board.king_castling[WHITE]);
+    assert(!board.queen_castling[BLACK] && board.king_castling[BLACK]);
+    assert(board.halfmove_number == 0 && board.fullmove_number == 10);
+}
+
+static void test_perft_positions(void)
+{
+    const struct {
+        const char *fen;
+        uint64_t nodes[4];
+        unsigned depth;
+    } cases[] = {
+        {"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+         {20, 400, 8902, 197281}, 4},
+        {"r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+         {48, 2039, 97862}, 3},
+        {"8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+         {14, 191, 2812}, 3},
+        {"1r5k/P7/8/8/8/8/8/4K3 w - - 0 1", {13, 140, 1466}, 3},
+        {"4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", {7, 38, 276}, 3},
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        Fen fen;
+        snprintf(fen.state, sizeof(fen.state), "%s", cases[i].fen);
+        Board board;
+        assert(parse_fen(&board, &fen));
+        Board original = board;
+        MoveList moves;
+        generate_legal_moves(&board, &moves);
+        assert_board_restored(&board, &original);
+        for (size_t j = 0; j < moves.length; ++j)
+        {
+            Undo undo;
+            make_move(&board, &moves.moves[j], &undo);
+            undo_move(&board, &undo);
+            assert_board_restored(&board, &original);
+        }
+        for (unsigned depth = 1; depth <= cases[i].depth; ++depth)
+        {
+            uint64_t actual = chess_perft(&board, depth);
+            if (actual != cases[i].nodes[depth - 1])
+                fprintf(stderr, "perft case %zu depth %u: got %llu, expected %llu\n",
+                        i, depth, (unsigned long long)actual,
+                        (unsigned long long)cases[i].nodes[depth - 1]);
+            assert(actual == cases[i].nodes[depth - 1]);
+            assert_board_restored(&board, &original);
+        }
+    }
+}
+
 int main(void)
 {
     test_start_position();
@@ -224,6 +371,9 @@ int main(void)
     test_invalid_fen_preserves_position();
     test_pawn_attacks_after_undo();
     test_undo_restores_board();
+    test_special_move_generation();
+    test_move_state_updates();
+    test_perft_positions();
     puts("all current engine tests passed");
     return 0;
 }

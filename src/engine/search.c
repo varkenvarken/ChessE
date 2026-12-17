@@ -157,7 +157,7 @@ void print_moves(const MoveList *moves, const char *label)
 {
     printf("\ninfo %s\n", label);
 
-    static char *pieces = "pbnrqk";
+    static char *pieces = "pnbrqk";
     for (int i = 0; i < moves->length; i++)
     {
         Move move = moves->moves[i];
@@ -166,6 +166,25 @@ void print_moves(const MoveList *moves, const char *label)
         (void)index2fieldlabel(lsb_index(move.to), to);
         printf("info move %2d %s%s%c\n", i + 1, from, to, move.promotion != PIECE_NONE ? pieces[move.promotion] : ' ');
     }
+}
+
+static void add_pawn_move(MoveList *moves, uint64_t from, uint64_t to, bool capture)
+{
+    if (to & (rank1 | rank8))
+    {
+        const piece_t promotions[] = {
+            PIECE_QUEEN, PIECE_ROOK, PIECE_BISHOP, PIECE_KNIGHT
+        };
+        for (size_t i = 0; i < sizeof(promotions) / sizeof(promotions[0]); ++i)
+            moves->moves[moves->length++] = (Move){
+                .from = from, .to = to, .promotion = promotions[i], .type = MOVE_PROMOTION
+            };
+    }
+    else
+        moves->moves[moves->length++] = (Move){
+            .from = from, .to = to, .promotion = PIECE_NONE,
+            .type = capture ? MOVE_CAPTURE : MOVE_REGULAR
+        };
 }
 
 void generate_pawn_moves(const Board *board, MoveList *moves)
@@ -188,21 +207,13 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
         {
             int from_index = pop_lsb(&from_h);
             uint64_t push_to = 1ULL << (from_index + 9);
-            moves->moves[moves->length].from = 1ULL << from_index;
-            moves->moves[moves->length].to = push_to;
-            moves->moves[moves->length].promotion = PIECE_NONE;
-            moves->moves[moves->length].type = MOVE_CAPTURE;
-            moves->length++;
+            add_pawn_move(moves, 1ULL << from_index, push_to, true);
         }
         while (from_a)
         {
             int from_index = pop_lsb(&from_a);
             uint64_t push_to = 1ULL << (from_index + 7);
-            moves->moves[moves->length].from = 1ULL << from_index;
-            moves->moves[moves->length].to = push_to;
-            moves->moves[moves->length].promotion = PIECE_NONE;
-            moves->moves[moves->length].type = MOVE_CAPTURE;
-            moves->length++;
+            add_pawn_move(moves, 1ULL << from_index, push_to, true);
         }
     }
     else
@@ -216,34 +227,28 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
         {
             int from_index = pop_lsb(&from_h);
             uint64_t push_to = 1ULL << (from_index - 7);
-            moves->moves[moves->length].from = 1ULL << from_index;
-            moves->moves[moves->length].to = push_to;
-            moves->moves[moves->length].promotion = PIECE_NONE;
-            moves->moves[moves->length].type = MOVE_CAPTURE;
-            moves->length++;
+            add_pawn_move(moves, 1ULL << from_index, push_to, true);
         }
         while (from_a)
         {
             int from_index = pop_lsb(&from_a);
             uint64_t push_to = 1ULL << (from_index - 9);
-            moves->moves[moves->length].from = 1ULL << from_index;
-            moves->moves[moves->length].to = push_to;
-            moves->moves[moves->length].promotion = PIECE_NONE;
-            moves->moves[moves->length].type = MOVE_CAPTURE;
-            moves->length++;
+            add_pawn_move(moves, 1ULL << from_index, push_to, true);
         }
     }
 #pragma endregion
 
 #pragma region en passant
-    if (board->ep_square)
+    if (board->ep_square && !(board->ep_square & occupied))
     {
-        uint64_t neighbors = king_destination[lsb_index(board->ep_square)];
-        if (board->side_to_move == WHITE)
-            neighbors &= rank5;
-        else
-            neighbors &= rank4;
+        uint64_t captured = board->side_to_move == WHITE ?
+                            board->ep_square >> 8 : board->ep_square << 8;
+        uint64_t neighbors = board->side_to_move == WHITE ?
+            ((board->ep_square & ~afile) >> 9) | ((board->ep_square & ~hfile) >> 7) :
+            ((board->ep_square & ~afile) << 7) | ((board->ep_square & ~hfile) << 9);
         neighbors &= pawns;
+        if (!(captured & board->pieces[board->side_to_move ^ 1][PIECE_PAWN]))
+            neighbors = 0;
         while (neighbors)
         {
             int from_index = pop_lsb(&neighbors);
@@ -296,47 +301,14 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
             // printf("push_to: %ld   ",push_to);
         }
 
-        // check for promotion
-        int push_to_index = lsb_index(push_to);
-        int push_to_rank = push_to_index / 8;
-        // no need to check for black or white as the ranks themselves fully determine if this is a promotion
-        if (push_to_rank == 0 || push_to_rank == 7)
-        {
-            moves->moves[moves->length].from = 1ULL << push_from_index;
-            moves->moves[moves->length].to = push_to;
-            moves->moves[moves->length].promotion = PIECE_QUEEN;
-            moves->moves[moves->length].type = MOVE_PROMOTION;
-            moves->length++;
-            moves->moves[moves->length].from = 1ULL << push_from_index;
-            moves->moves[moves->length].to = push_to;
-            moves->moves[moves->length].promotion = PIECE_ROOK;
-            moves->moves[moves->length].type = MOVE_PROMOTION;
-            moves->length++;
-            moves->moves[moves->length].from = 1ULL << push_from_index;
-            moves->moves[moves->length].to = push_to;
-            moves->moves[moves->length].promotion = PIECE_BISHOP;
-            moves->moves[moves->length].type = MOVE_PROMOTION;
-            moves->length++;
-            moves->moves[moves->length].from = 1ULL << push_from_index;
-            moves->moves[moves->length].to = push_to;
-            moves->moves[moves->length].promotion = PIECE_KNIGHT;
-            moves->moves[moves->length].type = MOVE_PROMOTION;
-            moves->length++;
-        }
-        else
-        { // promotions are mandatory under FIDE rules, so its either a promotion or a push
-            moves->moves[moves->length].from = 1ULL << push_from_index;
-            moves->moves[moves->length].to = push_to;
-            moves->moves[moves->length].promotion = PIECE_NONE;
-            moves->moves[moves->length].type = MOVE_REGULAR;
-            moves->length++;
-        }
+        add_pawn_move(moves, 1ULL << push_from_index, push_to, false);
     }
 
 #pragma endregion
 
 #pragma region double push
-    // push the filtered destinations one rank further
+    // Only pawns on their starting rank can advance two squares.
+    destinations &= board->side_to_move == WHITE ? rank3 : rank6;
     if (board->side_to_move == WHITE)
     {
         push = destinations << 8;
@@ -384,7 +356,6 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
 void generate_knight_moves(const Board *board, MoveList *moves)
 {
     uint64_t knights = board->pieces[board->side_to_move][PIECE_KNIGHT];
-    uint64_t occupied = board->occupied[WHITE] | board->occupied[BLACK];
     uint64_t occupied_opposition = board->occupied[board->side_to_move ^ 1];
 
     while (knights)
@@ -420,10 +391,10 @@ void generate_bishop_moves(const Board *board, MoveList *moves)
     uint64_t pieces = board->pieces[board->side_to_move][PIECE_BISHOP];
     uint64_t occupied_opposition = board->occupied[board->side_to_move ^ 1];
     uint64_t occupied_our_side = board->occupied[board->side_to_move];
-    uint64_t attacks = 0ULL;
     while (pieces)
     {
         int from_index = pop_lsb(&pieces);
+        uint64_t attacks = 0ULL;
         attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_NE);
         attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_SE);
         attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_SW);
@@ -458,10 +429,10 @@ void generate_rook_moves(const Board *board, MoveList *moves)
     uint64_t pieces = board->pieces[board->side_to_move][PIECE_ROOK];
     uint64_t occupied_opposition = board->occupied[board->side_to_move ^ 1];
     uint64_t occupied_our_side = board->occupied[board->side_to_move];
-    uint64_t attacks = 0ULL;
     while (pieces)
     {
         int from_index = pop_lsb(&pieces);
+        uint64_t attacks = 0ULL;
         attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_N);
         attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_S);
         attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_W);
@@ -496,10 +467,10 @@ void generate_queen_moves(const Board *board, MoveList *moves)
     uint64_t pieces = board->pieces[board->side_to_move][PIECE_QUEEN];
     uint64_t occupied_opposition = board->occupied[board->side_to_move ^ 1];
     uint64_t occupied_our_side = board->occupied[board->side_to_move];
-    uint64_t attacks = 0ULL;
     while (pieces)
     {
         int from_index = pop_lsb(&pieces);
+        uint64_t attacks = 0ULL;
         attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_NE);
         attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_SE);
         attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_SW);
@@ -576,7 +547,8 @@ void generate_king_moves(const Board *board, MoveList *moves)
         {
             if (board->side_to_move == WHITE)
             { // ... and neither rook not king moved, nor is the path blocked are the in in check ...
-                if (!((board->moved & (e1 | h1)) || (occupied & (f1 | g1)) || (board->attacked_by[board->side_to_move ^ 1] & (e1 | f1 | g1))))
+                if (from_index == 4 && (board->pieces[WHITE][PIECE_ROOK] & h1) &&
+                    !((board->moved & (e1 | h1)) || (occupied & (f1 | g1)) || (board->attacked_by[board->side_to_move ^ 1] & (e1 | f1 | g1))))
                 { // ... then we may castle.
                     moves->moves[moves->length].from = e1;
                     moves->moves[moves->length].to = g1;
@@ -587,7 +559,8 @@ void generate_king_moves(const Board *board, MoveList *moves)
             }
             else
             { // ... and neither rook not king moved, nor is the path blocked are the in in check ...
-                if (!((board->moved & (e8 | h8)) || (occupied & (f8 | g8)) || (board->attacked_by[board->side_to_move ^ 1] & (e8 | f8 | g8))))
+                if (from_index == 60 && (board->pieces[BLACK][PIECE_ROOK] & h8) &&
+                    !((board->moved & (e8 | h8)) || (occupied & (f8 | g8)) || (board->attacked_by[board->side_to_move ^ 1] & (e8 | f8 | g8))))
                 { // ... then we may castle.
                     moves->moves[moves->length].from = e8;
                     moves->moves[moves->length].to = g8;
@@ -601,7 +574,8 @@ void generate_king_moves(const Board *board, MoveList *moves)
         {
             if (board->side_to_move == WHITE)
             { // ... and neither rook not king moved, nor is the path blocked are the in in check ...
-                if (!((board->moved & (e1 | a1)) || (occupied & (b1 | c1 | d1)) || (board->attacked_by[board->side_to_move ^ 1] & (e1 | d1 | c1))))
+                if (from_index == 4 && (board->pieces[WHITE][PIECE_ROOK] & a1) &&
+                    !((board->moved & (e1 | a1)) || (occupied & (b1 | c1 | d1)) || (board->attacked_by[board->side_to_move ^ 1] & (e1 | d1 | c1))))
                 { // ... then we may castle.
                     moves->moves[moves->length].from = e1;
                     moves->moves[moves->length].to = c1;
@@ -612,10 +586,11 @@ void generate_king_moves(const Board *board, MoveList *moves)
             }
             else
             { // ... and neither rook not king moved, nor is the path blocked are the in in check ...
-                if (!((board->moved & (e8 | a8)) || (occupied & (b8 | c8 | d8)) || (board->attacked_by[board->side_to_move ^ 1] & (e8 | d8 | c8))))
+                if (from_index == 60 && (board->pieces[BLACK][PIECE_ROOK] & a8) &&
+                    !((board->moved & (e8 | a8)) || (occupied & (b8 | c8 | d8)) || (board->attacked_by[board->side_to_move ^ 1] & (e8 | d8 | c8))))
                 { // ... then we may castle.
-                    moves->moves[moves->length].from = e1;
-                    moves->moves[moves->length].to = c1;
+                    moves->moves[moves->length].from = e8;
+                    moves->moves[moves->length].to = c8;
                     moves->moves[moves->length].promotion = PIECE_NONE;
                     moves->moves[moves->length].type = MOVE_QUEEN_CASTLE;
                     moves->length++;

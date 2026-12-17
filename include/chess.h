@@ -68,7 +68,9 @@ typedef struct {
     side_t side_to_move;
 } Board;
 
-void make_move(Board *, const Move *, Undo *);
+/* Apply a generated legal move to board, saving all reversible state in undo.
+ * The move type must identify castling and en passant; no legality check is made. */
+void make_move(Board *board, const Move *move, Undo *undo);
 void undo_move(Board *, const Undo *);
 piece_t get_piece(const Board *, int rank, int file, side_t *);
 void set_piece(Board *, piece_t, side_t, int rank, int file);

@@ -363,8 +363,8 @@ static void handle_position(Board *board, char *line)
             Move move;
             if (!Text_to_Move(&next, token, &move))
             {
-                puts("info error illegal move. Ignored for now.");
-                // return;
+                puts("info string illegal move");
+                return;
             }
             Undo undo;
             make_move(&next, &move, &undo);

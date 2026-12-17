@@ -415,26 +415,22 @@ static void test_parse_uci_move_regular_and_invalid(void) {
 static void test_parse_uci_move_castling(void) {
     Move m;
 
-    /*
-     * Note: In fen.c, parse_uci_move() sets from/to/type for e1g1, e8g8, e1c1, e8c8,
-     * and then falls through to `return false;`.
-     */
-    (void)parse_uci_move("e1g1", &m);
+    ASSERT_TRUE(parse_uci_move("e1g1", &m));
     ASSERT_EQ_U64(m.from, set_bit(INDEX('e', '1')));
     ASSERT_EQ_U64(m.to, set_bit(INDEX('g', '1')));
     ASSERT_EQ_INT(m.type, MOVE_KING_CASTLE);
 
-    (void)parse_uci_move("e8g8", &m);
+    ASSERT_TRUE(parse_uci_move("e8g8", &m));
     ASSERT_EQ_U64(m.from, set_bit(INDEX('e', '8')));
     ASSERT_EQ_U64(m.to, set_bit(INDEX('g', '8')));
     ASSERT_EQ_INT(m.type, MOVE_KING_CASTLE);
 
-    (void)parse_uci_move("e1c1", &m);
+    ASSERT_TRUE(parse_uci_move("e1c1", &m));
     ASSERT_EQ_U64(m.from, set_bit(INDEX('e', '1')));
     ASSERT_EQ_U64(m.to, set_bit(INDEX('c', '1')));
     ASSERT_EQ_INT(m.type, MOVE_QUEEN_CASTLE);
 
-    (void)parse_uci_move("e8c8", &m);
+    ASSERT_TRUE(parse_uci_move("e8c8", &m));
     ASSERT_EQ_U64(m.from, set_bit(INDEX('e', '8')));
     ASSERT_EQ_U64(m.to, set_bit(INDEX('c', '8')));
     ASSERT_EQ_INT(m.type, MOVE_QUEEN_CASTLE);

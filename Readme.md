@@ -59,8 +59,8 @@ quit
 | --- | --- |
 | `uci` | Reports the engine name and author, then responds with `uciok`. |
 | `isready` | Responds with `readyok`. |
-| `position startpos [moves <move> ...]` | Sets the standard starting position and optionally applies UCI moves. |
-| `position fen <FEN> [moves <move> ...]` | Sets a position from all six FEN fields and optionally applies UCI moves. Move legality is not checked. Invalid positions leave the current board unchanged. |
+| `position startpos [moves <move> ...]` | Sets the standard starting position and optionally applies legal UCI moves. Invalid moves leave the current board unchanged. |
+| `position fen <FEN> [moves <move> ...]` | Sets a position from all six FEN fields and optionally applies legal UCI moves. Invalid positions or moves leave the current board unchanged. |
 | `go [depth N] [nodes N] [movetime MS] [wtime MS] [btime MS] [winc MS] [binc MS]` | Starts a search in a worker thread. Side-to-move clock and increment values determine an approximate time budget when `movetime` is absent. |
 | `stop` | Requests the active search to stop and waits for its worker. |
 | `ucinewgame` | Stops any active search and resets the board to the starting position. |
@@ -108,7 +108,7 @@ at each depth from 1 through `depth` (default 5), followed by an `info perft NPS
 line. NPS is the sum of those node counts divided by the time spent in the
 `chess_perft` calls, in seconds. Depth 0 reports the root as one node. The
 command stops any search and runs synchronously; it does not change the current
-position. Move generation is not yet implemented, so counts are not yet correct.
+position. Counts are verified against standard perft positions in the engine tests.
 
 ## Layout
 
