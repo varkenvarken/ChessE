@@ -93,8 +93,7 @@ explicitly requested.
 - Document board-state and search invariants near the structures or functions
   that enforce them.
 - Keep protocol examples and command names accurate.
-- Update generated documentation only through the repository's established
-  workflow; never edit generated HTML as a source change.
+- Update the docs/ folder upon significant performance changes and/or changes in architecture or algorithms used.
 
 ## Workflow
 
