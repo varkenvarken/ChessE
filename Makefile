@@ -61,6 +61,7 @@ benchmark: build/chessd
 		--depth "$(BENCHMARK_DEPTH)"
 
 coverage:
+	rm -f $(coverage_data)
 	$(MAKE) build/chessd_coverage build/test_engine_coverage build/test_uci_protocol_coverage build/test_perft_command_coverage
 	./build/test_engine_coverage
 	./build/test_uci_protocol_coverage
@@ -72,6 +73,8 @@ coverage:
 coverage_sources = $(ENGINE) $(OPTIONS)
 coverage_engine_objects = $(patsubst %.c,build/coverage/%.o,$(coverage_sources))
 coverage_uci_objects = $(patsubst %.c,build/coverage/%.o,$(UCI))
+coverage_test_objects = build/coverage/tests/test_engine.o build/coverage/tests/test_uci_protocol.o build/coverage/tests/test_perft_command.o
+coverage_data = $(coverage_engine_objects:.o=.gcda) $(coverage_uci_objects:.o=.gcda) $(coverage_test_objects:.o=.gcda)
 coverage_deps = $(coverage_engine_objects:.o=.d) $(coverage_uci_objects:.o=.d) build/coverage/tests/test_engine.d build/coverage/tests/test_uci_protocol.d build/coverage/tests/test_perft_command.d
 
 build/coverage/tests/test_uci_protocol.o: CPPFLAGS += -DTEST_ENGINE_BINARY=\"chessd_coverage\" -DTEST_TIMEOUT_MS=120000
@@ -101,6 +104,7 @@ test: build/chessd build/test_engine build/test_uci_protocol build/test_perft_co
 	./build/test_uci_protocol
 	./build/test_perft_command
 	bash ./tests/test_post_commit_hook.sh
+	bash ./tests/test_coverage_reset.sh
 	python3 -m unittest discover -s tests -p test_profile.py
 	python3 -m unittest discover -s tests -p test_benchmark.py
 	@rebuild="$$( $(MAKE) --no-print-directory -n -W include/chess.h build/chessd )"; \

@@ -1,5 +1,6 @@
 #include "chess.h"
 #include "bitmap.h"
+#include "eval.h"
 #include "fen.h"
 #include "search.h"
 
@@ -341,6 +342,127 @@ static bool has_move(const MoveList *moves, uint64_t from, uint64_t to,
     return false;
 }
 
+static int reference_search(Board *board, unsigned depth, int ply)
+{
+    bool checked = in_check(board, board->side_to_move);
+    MoveList moves;
+    generate_legal_moves(board, &moves);
+    if (!moves.length)
+        return checked ? -MATE_SCORE + ply : 0;
+    if (depth == 0)
+        return eval_position(board);
+
+    int best = -MATE_SCORE;
+    for (size_t i = 0; i < moves.length; ++i)
+    {
+        Undo undo;
+        make_move(board, &moves.moves[i], &undo);
+        int score = -reference_search(board, depth - 1, ply + 1);
+        undo_move(board, &undo);
+        if (score > best)
+            best = score;
+    }
+    return best;
+}
+
+static void test_search_against_reference(void)
+{
+    const struct { Fen fen; unsigned depth; } cases[] = {
+        {{.state = "7k/8/8/8/8/q7/8/R3K3 w - - 0 1"}, 2},
+        {{.state = "4k3/8/8/3p4/4P3/8/8/4K3 b - - 5 10"}, 3},
+        {{.state = "8/8/8/8/8/4k3/8/4K2R b K - 8 20"}, 2},
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        Board board;
+        assert(parse_fen(&board, &cases[i].fen));
+        Board original = board;
+        int expected = reference_search(&board, cases[i].depth, 0);
+        assert_board_restored(&board, &original);
+        MoveList legal;
+        generate_legal_moves(&board, &legal);
+        SearchResult result = search_position(&board, (SearchLimits){.depth = cases[i].depth});
+        assert(result.score == expected);
+        if (i == 0)
+        {
+            assert(expected == 500);
+            assert(result.best_move.from == a1 && result.best_move.to == a3);
+        }
+        assert(result.depth == cases[i].depth);
+        assert(result.nodes > 0);
+        assert(has_move(&legal, result.best_move.from, result.best_move.to,
+                        result.best_move.promotion));
+        assert_board_restored(&board, &original);
+        Undo undo;
+        make_move(&board, &result.best_move, &undo);
+        assert(-reference_search(&board, cases[i].depth - 1, 1) == expected);
+        undo_move(&board, &undo);
+        assert_board_restored(&board, &original);
+    }
+}
+
+static void test_search_terminal_positions(void)
+{
+    const struct { Fen fen; int score; } cases[] = {
+        {{.state = "7k/6Q1/6K1/8/8/8/8/8 b - - 0 1"}, -MATE_SCORE},
+        {{.state = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1"}, 0},
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        Board board;
+        assert(parse_fen(&board, &cases[i].fen));
+        Board original = board;
+        SearchResult result = search_position(&board, (SearchLimits){.depth = 2});
+        assert(result.score == cases[i].score);
+        assert(result.best_move.type == MOVE_NULL);
+        assert(result.nodes == 0);
+        assert_board_restored(&board, &original);
+    }
+
+    Fen fen = {.state = "7k/8/5KQ1/8/8/8/8/8 w - - 0 1"};
+    Board board;
+    assert(parse_fen(&board, &fen));
+    Board original = board;
+    for (unsigned depth = 1; depth <= 2; ++depth)
+    {
+        SearchResult result = search_position(&board, (SearchLimits){.depth = depth});
+        assert(result.score >= MATE_SCORE - 1);
+        Undo undo;
+        make_move(&board, &result.best_move, &undo);
+        MoveList replies;
+        generate_legal_moves(&board, &replies);
+        assert(in_check(&board, board.side_to_move));
+        assert(replies.length == 0);
+        undo_move(&board, &undo);
+        assert_board_restored(&board, &original);
+    }
+}
+
+static void test_search_cancellation(void)
+{
+    Board board;
+    set_start_position(&board);
+    Board original = board;
+    MoveList legal;
+    generate_legal_moves(&board, &legal);
+
+    atomic_bool stop = false;
+    SearchResult result = search_position(&board, (SearchLimits){
+        .depth = 4, .nodes = 5, .movetime_ms = 100000, .stop = &stop
+    });
+    assert(result.nodes == 5);
+    assert(has_move(&legal, result.best_move.from, result.best_move.to,
+                    result.best_move.promotion));
+    assert_board_restored(&board, &original);
+
+    atomic_store(&stop, true);
+    result = search_position(&board, (SearchLimits){.depth = 0, .stop = &stop});
+    assert(result.nodes == 1);
+    assert(has_move(&legal, result.best_move.from, result.best_move.to,
+                    result.best_move.promotion));
+    assert_board_restored(&board, &original);
+}
+
 static void test_special_move_generation(void)
 {
     Board board;
@@ -493,6 +615,9 @@ int main(void)
     test_undo_restores_board();
     test_special_move_generation();
     test_move_state_updates();
+    test_search_against_reference();
+    test_search_terminal_positions();
+    test_search_cancellation();
     test_perft_positions();
     puts("all current engine tests passed");
     return 0;
