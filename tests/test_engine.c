@@ -132,6 +132,8 @@ static void test_whole_slider_attacks(void)
                     uint64_t us = subset & (pattern ? UINT64_C(0x55aa55aa55aa55aa)
                                                     : UINT64_C(0xaa55aa55aa55aa55));
                     uint64_t them = subset & ~us;
+                    if (pattern)
+                        us |= UINT64_C(0x8421421884214218) & ~ray & ~(UINT64_C(1) << square);
                     uint64_t expected = 0;
                     for (int d = diagonal; d < 8; d += 2)
                         expected |= sliding_attacks(square, us, them, d);
