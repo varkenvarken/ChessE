@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import argparse
 import csv
+import ctypes
+import os
 import subprocess
 import time
 from datetime import datetime, timezone
@@ -11,10 +13,10 @@ CSV_HEADER = [
     "timestamp",
     "commit hash",
     "depth",
-    "nps opening",
-    "nps middlegame",
-    "nps endgame",
-    "nps average",
+    "cpu nps opening",
+    "cpu nps middlegame",
+    "cpu nps endgame",
+    "cpu nps average",
 ]
 PHASES = ("opening", "middlegame", "endgame")
 
@@ -81,9 +83,21 @@ def info_value(tokens, field):
         return None
 
 
+def process_cpu_clock_id(pid):
+    clock_id = ctypes.c_int()
+    clock_getcpuclockid = ctypes.CDLL(None).clock_getcpuclockid
+    clock_getcpuclockid.argtypes = [ctypes.c_int, ctypes.POINTER(ctypes.c_int)]
+    clock_getcpuclockid.restype = ctypes.c_int
+    error = clock_getcpuclockid(pid, ctypes.byref(clock_id))
+    if error:
+        raise OSError(error, f"cannot read engine CPU clock: {os.strerror(error)}")
+    return clock_id.value
+
+
 def search_position(engine, fen, depth):
     send_command(engine, f"position fen {fen}")
-    started_ns = time.monotonic_ns()
+    clock_id = process_cpu_clock_id(engine.pid)
+    started_ns = time.clock_gettime_ns(clock_id)
     send_command(engine, f"go depth {depth}")
     nodes = None
     while True:
@@ -96,10 +110,12 @@ def search_position(engine, fen, depth):
             if reported_nodes is not None:
                 nodes = reported_nodes
         elif line.startswith("bestmove "):
-            elapsed_ns = time.monotonic_ns() - started_ns
+            elapsed_ns = time.clock_gettime_ns(clock_id) - started_ns
             if nodes is None:
                 raise RuntimeError(f"engine returned no node count for FEN: {fen}")
-            return nodes, max(elapsed_ns, 1)
+            if elapsed_ns <= 0:
+                raise RuntimeError(f"engine CPU time did not advance for FEN: {fen}")
+            return nodes, elapsed_ns
 
 
 def append_csv(path, row):
@@ -139,7 +155,7 @@ def run(args):
             nps = nodes * 1_000_000_000 // elapsed_ns
             print(
                 f"{index}/{len(positions)} {phase}: "
-                f"nodes={nodes} elapsed_ms={elapsed_ns / 1_000_000:.1f} nps={nps}"
+                f"nodes={nodes} cpu_ms={elapsed_ns / 1_000_000:.1f} cpu_nps={nps}"
             )
         send_command(engine, "quit")
         engine.stdin.close()

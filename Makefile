@@ -14,7 +14,7 @@ PROFILE_DEPTH ?= 7
 PROFILE_CFLAGS ?= $(CFLAGS) -fno-omit-frame-pointer
 BENCHMARK_DEPTH ?= 7
 BENCHMARK_POSITIONS ?= scripts/benchmark_positions.fen
-BENCHMARK_CSV ?= benchmarks/benchmarks.csv
+BENCHMARK_CSV ?= benchmarks/benchmarks-cpu.csv
 
 .PHONY: all clean realclean test coverage profile benchmark
 
@@ -92,6 +92,7 @@ test: build/chessd build/test_engine build/test_uci_protocol build/test_perft_co
 	./build/test_perft_command
 	bash ./tests/test_post_commit_hook.sh
 	python3 -m unittest discover -s tests -p test_profile.py
+	python3 -m unittest discover -s tests -p test_benchmark.py
 	@rebuild="$$( $(MAKE) --no-print-directory -n -W include/chess.h build/chessd )"; \
 	for source in $(filter-out src/engine/bitmap.c,$(ENGINE)) $(UCI); do \
 		printf '%s\n' "$$rebuild" | grep -Fq -- "-c $$source " || \

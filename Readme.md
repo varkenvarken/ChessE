@@ -55,9 +55,14 @@ permission to use perf's user-space hardware cycle event; permission failures
 are reported rather than silently switching events.
 
 Run the position-suite throughput benchmark with `make benchmark`. It searches
-each position in `scripts/benchmark_postions.fen` to depth 7 by default and
-appends the per-phase and overall nodes-per-second results to
-`benchmarks/benchmarks.csv`. Override the depth with `BENCHMARK_DEPTH`.
+each position in `scripts/benchmark_positions.fen` to depth 7 by default.
+Per-phase and overall nodes per second use the engine process's user plus
+kernel CPU time, measured from just before `go` until `bestmove`; this can
+include engine command-handling overhead and CPU time from all engine threads.
+Results are appended to `benchmarks/benchmarks-cpu.csv`, separate from older
+wall-clock results; an existing CSV with the old header is rejected rather than
+mixing metrics. Override the depth with `BENCHMARK_DEPTH` and the output path
+with `BENCHMARK_CSV`. UCI search time limits still use wall-clock time.
 
 ## UCI commands
 
