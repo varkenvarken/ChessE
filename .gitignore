@@ -69,3 +69,6 @@ tournaments/*.pgn
 out.svg
 fen.svg
 .uci_history
+
+# python artefacts
+*.pyc
