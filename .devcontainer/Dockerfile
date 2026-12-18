@@ -19,5 +19,6 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
 
 COPY ./dev-requirements.txt /tmp/
 # we do not use a virtual environment because we are in a dev container
-RUN python3 -m pip install --break-system-packages -r /tmp/dev-requirements.txt
+RUN python3 -m pip install --break-system-packages -r /tmp/dev-requirements.txt \
+    && python3 -m playwright install --with-deps chromium
 

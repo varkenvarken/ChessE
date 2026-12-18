@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An illustrated guide to ChessE's negamax search and alpha-beta pruning.">
+  <title>The engine — ChessE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar"><div class="topbar-inner">
+    <a class="brand" href="index.html"><img src="ChessE-logo.svg" alt=""><span class="brand-name">ChessE</span><span class="brand-subtitle">A chess engine, explored.</span></a>
+    <span class="topbar-note">An engine in progress <span aria-hidden="true">✦</span> Open source</span>
+    <details class="mobile-menu"><summary><span class="hamburger" aria-hidden="true"></span> Menu</summary><nav aria-label="Mobile navigation"><ul class="nav-list">
+      <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li><li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li><li><a href="engine.html" aria-current="page"><span class="nav-number">03</span> The engine</a></li><li><a href="state-of-play.html"><span class="nav-number">04</span> State of play</a></li>
+    </ul></nav></details>
+  </div></header>
+  <div class="layout">
+    <main class="content" id="main">
+      <section class="hero"><p class="eyebrow">03 / The engine</p><h1>Think in moves.<br><span>Think in replies.</span></h1><p class="lead">Negamax is a compact way to search a game of opposing interests. Alpha–beta pruning helps it avoid exploring branches that cannot change the decision.</p></section>
+      <section class="content-section">
+        <div class="section-heading"><span class="section-number">01 /</span><h2>One idea, two perspectives.</h2></div>
+        <div class="prose"><p>In a zero-sum game, a good position for one player is equally bad for the other. Negamax uses this symmetry: evaluate every position from the point of view of the side to move, then negate the opponent’s reply. At each node, choose the move with the highest returned score.</p><p>Imagine two candidate moves. If the opponent’s best replies are worth −3 and +1 to them, those moves are worth +3 and −1 to us. We prefer the first.</p></div>
+        <figure class="diagram" tabindex="0" aria-label="Negamax example diagram; scroll horizontally if needed">
+          <svg viewBox="0 0 720 230" role="img" aria-labelledby="tree-title tree-desc" xmlns="http://www.w3.org/2000/svg">
+            <title id="tree-title">Negamax changes perspective at each move</title>
+            <desc id="tree-desc">From the current position, move A gives the opponent a score of minus three, so it scores plus three for us. Move B gives the opponent plus one, so it scores minus one for us. Move A is preferred.</desc>
+            <path d="M360 65 L180 152 M360 65 L540 152" fill="none" stroke="#bfa9b7" stroke-width="2"/>
+            <rect x="260" y="12" width="200" height="56" rx="10" fill="#502344"/>
+            <text x="360" y="45" text-anchor="middle" style="fill:#fff;font-weight:700">Our turn · choose +3</text>
+            <rect x="55" y="150" width="250" height="62" rx="10" fill="#f3e7ed" stroke="#dbc8d2"/>
+            <rect x="415" y="150" width="250" height="62" rx="10" fill="#f8f6f5" stroke="#dbc8d2"/>
+            <text x="180" y="176" text-anchor="middle" style="font-weight:700">Move A → opponent: −3</text>
+            <text x="180" y="197" text-anchor="middle" class="diagram-small">Negate → our score: +3</text>
+            <text x="540" y="176" text-anchor="middle" style="font-weight:700">Move B → opponent: +1</text>
+            <text x="540" y="197" text-anchor="middle" class="diagram-small">Negate → our score: −1</text>
+          </svg>
+          <figcaption>A small illustrative tree, not a particular chess position. Scores are always shown from the side to move’s perspective.</figcaption>
+        </figure>
+      </section>
+
+      <section class="content-section">
+        <div class="section-heading"><span class="section-number">02 /</span><h2>Make, search, undo.</h2></div>
+        <div class="prose"><p>At each node, ChessE generates legal moves. For each one it saves the board, makes the move, searches the resulting position from the other side’s perspective, negates that score, and restores the board. At the depth limit, the current static evaluator uses material balance; check and terminal positions need special handling.</p><p>Here is the central idea in simplified pseudocode. It omits stop handling and the implementation’s horizon details; see the <a href="https://github.com/varkenvarken/ChessE/blob/main/src/engine/search.c">search source</a> for the exact behavior.</p></div>
+        <pre><code>negamax(position, depth, alpha, beta):
+    if depth == 0:
+        return evaluate(position)     // side to move
+    moves = legal_moves(position)
+    if moves is empty:
+        return mate_or_stalemate(position)
+
+    for move in moves:
+        undo = make(position, move)
+        score = -negamax(position, depth - 1, -beta, -alpha)
+        unmake(position, undo)
+        alpha = max(alpha, score)
+        if alpha &gt;= beta:
+            break                     // remaining moves cannot help
+    return alpha</code></pre>
+        <div class="callout"><p><strong>Why restore?</strong> Each sibling must start from the same parent position. Undo restores the whole board snapshot, including the cached occupancy and attack maps.</p></div>
+      </section>
+
+      <section class="content-section">
+        <div class="section-heading"><span class="section-number">03 /</span><h2>Pruning the tree.</h2></div>
+        <div class="intro-grid"><p class="section-kicker">Alpha and beta describe the window of scores that still matter to the current search.</p><div><p><span class="inline-label">Alpha</span> is the best lower bound found so far for the side to move; <span class="inline-label">beta</span> is the upper bound imposed by the other side’s alternatives. A child is searched with the negated, reversed window <code>[-beta, -alpha]</code>.</p><p>When alpha reaches or exceeds beta, the opponent already has an option that makes the remaining siblings irrelevant to that decision. The search can stop examining them without changing the full-width result. Good move ordering can make these cutoffs happen earlier.</p></div></div>
+      </section>
+
+      <section class="content-section">
+        <div class="section-heading"><span class="section-number">04 /</span><h2>Still a work in progress.</h2></div>
+        <div class="prose"><p>Move scoring is currently a placeholder, and the search does not yet use iterative deepening. The root search can report a best move inconsistent with its score; horizon and draw handling are also incomplete. These are correctness limitations, not just speed opportunities.</p><p>The <a href="https://github.com/varkenvarken/ChessE/blob/main/notes/negamax-search.md">search notes</a> describe the root issue and a proposed sequence for improving it. Performance numbers should not be taken as a claim of playing strength.</p></div>
+        <a class="text-link" href="state-of-play.html">See the measurements <span aria-hidden="true">→</span></a>
+      </section>
+      <footer class="page-footer"><p>ChessE · The engine</p><p><a href="https://github.com/varkenvarken/ChessE">View on GitHub ↗</a></p></footer>
+    </main>
+    <aside class="sidebar" aria-label="Site sidebar"><div class="sidebar-inner"><p class="sidebar-heading meta">Explore the project</p><nav aria-label="Main navigation"><ul class="nav-list">
+      <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li><li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li><li><a href="engine.html" aria-current="page"><span class="nav-number">03</span> The engine</a></li><li><a href="state-of-play.html"><span class="nav-number">04</span> State of play</a></li>
+    </ul></nav><div class="sidebar-foot">A little more about the bits behind the board.<br><br><a href="https://github.com/varkenvarken/ChessE">Source on GitHub ↗</a></div></div></aside>
+  </div>
+</body>
+</html>

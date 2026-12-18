@@ -22,12 +22,35 @@ The core mechanics of the engine are copied from my previous project [ChessD](ht
 
 Because everything is bitboard based, compiling for/on a modern architecture (explicit, or with -march=native) should turn c23 bit manipulation intrinsics into efficient native 64 bit oriented operations.
 
+The [project website](docs/index.html) introduces the architecture, search
+algorithm, and recorded benchmark results. Its copy of the logo is kept in
+`docs/` so the site can be hosted independently; update it if the root logo
+changes.
+
 ## Build and tests
 
 ```sh
 make
 make test
 make coverage
+```
+
+The dev container includes Python Playwright and Chromium for browser-based
+documentation checks. After changing the container configuration, rebuild the
+container to install them. To check the installation from the repository root:
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch()
+    page = browser.new_page()
+    page.goto(Path("docs/index.html").resolve().as_uri())
+    print(page.title())
+    browser.close()
+PY
 ```
 
 To enable the repository's Git hooks in a clone, run

@@ -1,1 +1,2 @@
 gcovr
+playwright==1.66.0
