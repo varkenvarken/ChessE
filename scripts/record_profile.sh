@@ -18,7 +18,7 @@ fi
 
 coproc PROFILED_ENGINE {
     "$perf_command" record -e cycles:u --all-user --user-callchains \
-        -F 99 --call-graph fp -o "$perf_data" -- "$engine"
+        -F 999 --call-graph fp -o "$perf_data" -- "$engine"
 }
 engine_pid=$PROFILED_ENGINE_PID
 engine_in=${PROFILED_ENGINE[1]}

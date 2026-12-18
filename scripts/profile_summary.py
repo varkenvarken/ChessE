@@ -77,7 +77,7 @@ def main():
         f"- Git HEAD at recording: `{revision}`{' (source/build files modified)' if dirty else ''}",
         f"- Profiled executable: `{engine}` (SHA-256 `{binary_hash}`)",
         f"- Workload: start position, search depth {depth}",
-        f"- Recording: `{data}`; user-space cycles, 99 Hz, frame-pointer call chains",
+        f"- Recording: `{data}`; user-space cycles, 999 Hz, frame-pointer call chains",
         f"- {samples.group(1).strip() if samples else 'Sample count not reported by perf'}",
         "",
         "Percentages are perf's self overhead, weighted by sampled cycles, across",

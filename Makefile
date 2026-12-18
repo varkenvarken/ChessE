@@ -12,7 +12,7 @@ PERF ?= perf
 PERF_DATA ?= build/perf.data
 PROFILE_DEPTH ?= 7
 PROFILE_CFLAGS ?= $(CFLAGS) -fno-omit-frame-pointer
-BENCHMARK_DEPTH ?= 7
+BENCHMARK_DEPTH ?= 8
 BENCHMARK_POSITIONS ?= scripts/benchmark_positions.fen
 BENCHMARK_CSV ?= benchmarks/benchmarks-cpu.csv
 
