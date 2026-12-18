@@ -61,8 +61,10 @@ benchmark: build/chessd
 		--depth "$(BENCHMARK_DEPTH)"
 
 coverage:
-	$(MAKE) build/chessd_coverage build/test_engine_coverage
+	$(MAKE) build/chessd_coverage build/test_engine_coverage build/test_uci_protocol_coverage build/test_perft_command_coverage
 	./build/test_engine_coverage
+	./build/test_uci_protocol_coverage
+	./build/test_perft_command_coverage
 	printf 'uci\nisready\nposition startpos\ngo depth 1\nquit\n' | ./build/chessd_coverage | grep -q 'bestmove '
 	mkdir -p gcovr
 	$(GCOVR) --html-details gcovr/index.html
@@ -70,7 +72,9 @@ coverage:
 coverage_sources = $(ENGINE) $(OPTIONS)
 coverage_engine_objects = $(patsubst %.c,build/coverage/%.o,$(coverage_sources))
 coverage_uci_objects = $(patsubst %.c,build/coverage/%.o,$(UCI))
-coverage_deps = $(coverage_engine_objects:.o=.d) $(coverage_uci_objects:.o=.d) build/coverage/tests/test_engine.d
+coverage_deps = $(coverage_engine_objects:.o=.d) $(coverage_uci_objects:.o=.d) build/coverage/tests/test_engine.d build/coverage/tests/test_uci_protocol.d build/coverage/tests/test_perft_command.d
+
+build/coverage/tests/test_uci_protocol.o: CPPFLAGS += -DTEST_ENGINE_BINARY=\"chessd_coverage\" -DTEST_TIMEOUT_MS=120000
 
 build/coverage/%.o: %.c
 	mkdir -p $(@D)
@@ -81,6 +85,12 @@ build/coverage/%.o: %.c
 build/test_engine_coverage: $(coverage_engine_objects) build/coverage/src/uci/fen.o build/coverage/tests/test_engine.o
 	mkdir -p build
 	$(CC) --coverage $^ -o $@ $(LDLIBS)
+
+build/test_uci_protocol_coverage: $(coverage_engine_objects) $(filter-out build/coverage/src/uci/main.o,$(coverage_uci_objects)) build/coverage/tests/test_uci_protocol.o build/chessd_coverage
+	$(CC) --coverage $(filter %.o,$^) -o $@ $(LDLIBS)
+
+build/test_perft_command_coverage: $(coverage_engine_objects) $(filter-out build/coverage/src/uci/main.o,$(coverage_uci_objects)) build/coverage/tests/test_perft_command.o
+	$(CC) --coverage $^ -o $@ $(LDLIBS) -Wl,--wrap=chess_perft -Wl,--wrap=clock_gettime
 
 build/chessd_coverage: $(coverage_engine_objects) $(coverage_uci_objects)
 	mkdir -p build
@@ -126,7 +136,7 @@ reference:
 		./scripts/run_tournament.sh reference
 
 clean:
-	rm -f build/chessd_coverage build/test_engine build/test_engine_coverage build/test_uci_protocol build/test_perft_command
+	rm -f build/chessd_coverage build/test_engine build/test_engine_coverage build/test_uci_protocol build/test_uci_protocol_coverage build/test_perft_command build/test_perft_command_coverage
 	rm -rf build/src build/coverage gcovr/*
 
 realclean: clean

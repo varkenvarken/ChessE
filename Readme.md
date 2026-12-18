@@ -35,9 +35,10 @@ modification time is newer than the latest archived engine.
 
 The executable is `./chessd`. Build with GCC or Clang using the repository's
 C11 warning flags and the GNU Readline development library (`libreadline-dev`
-on Ubuntu). `make coverage` records line coverage for the engine and
-runs the same engine and UCI smoke tests. `make clean` removes generated
-binaries and coverage artifacts.
+on Ubuntu). `make coverage` records line coverage from the engine, UCI
+protocol and perft command tests, and a UCI smoke test. Coverage counts
+accumulate across runs; `make clean` removes generated binaries and coverage
+artifacts before a fresh measurement.
 Normal engine and engine-test builds track header dependencies for incremental
 rebuilds. Targets that use search also link the shared UCI options definition.
 

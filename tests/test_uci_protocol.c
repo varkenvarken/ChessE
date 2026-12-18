@@ -20,6 +20,12 @@
 
 #define TEST_FILE_BUFFER_SIZE 8192
 #define TEST_PATH_BUFFER_SIZE 4096
+#ifndef TEST_ENGINE_BINARY
+#define TEST_ENGINE_BINARY "chessd"
+#endif
+#ifndef TEST_TIMEOUT_MS
+#define TEST_TIMEOUT_MS 8000
+#endif
 
 static unsigned set_stop_calls;
 
@@ -71,7 +77,7 @@ static int read_line(int fd, char *line, size_t capacity) {
         struct pollfd descriptor = { .fd = fd, .events = POLLIN };
         int ready;
         do {
-            ready = poll(&descriptor, 1, 8000);
+            ready = poll(&descriptor, 1, TEST_TIMEOUT_MS);
         } while (ready < 0 && errno == EINTR);
         if (ready <= 0) return 0;
 
@@ -300,8 +306,8 @@ int main(void) {
     char engine_path[TEST_PATH_BUFFER_SIZE];
     char current_directory[TEST_PATH_BUFFER_SIZE];
     int engine_path_length = getcwd(current_directory, sizeof(current_directory)) == NULL ?
-        -1 : snprintf(engine_path, sizeof(engine_path), "%s/build/chessd",
-                      current_directory);
+        -1 : snprintf(engine_path, sizeof(engine_path), "%s/build/%s",
+                      current_directory, TEST_ENGINE_BINARY);
     if (engine_path_length <= 0 ||
         (size_t)engine_path_length >= sizeof(engine_path)) {
         perror("resolve engine path");
@@ -341,6 +347,37 @@ int main(void) {
     if (passed) {
         passed = send_command(input_pipe[1], "isready\n") &&
                  expect_line(output_pipe[0], "readyok");
+    }
+    if (passed) {
+        const struct {
+            const char *command;
+            const char *error;
+        } invalid[] = {
+            {"position\n", "info error invalid position command"},
+            {"position unknown\n", "info error invalid position command"},
+            {"position startpos invalid\n", "info error invalid position command"},
+            {"position fen 4k3/8/8/8/8/8/8/4K3 w - - 0 0\n", "info string invalid FEN"},
+            {"get\n", "info string usage: get <board|bitmap|bitboard|fen>"},
+            {"get missing\n", "info string unknown get target: missing"},
+            {"get fen --svg extra\n", "info string invalid get command options"},
+            {"get bitmap pawn a b c d e\n", "info string too many arguments to get command"},
+            {"get fen > /dev/full\n", "info string failed to write get output"},
+        };
+        for (size_t i = 0; passed && i < sizeof(invalid) / sizeof(invalid[0]); ++i)
+            passed = send_command(input_pipe[1], invalid[i].command) &&
+                     expect_line_contains(output_pipe[0], invalid[i].error);
+        if (passed)
+            passed = send_command(input_pipe[1], "get fen\n") &&
+                     expect_line(output_pipe[0],
+                         "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+        if (passed) {
+            char oversized[320];
+            memcpy(oversized, "position fen ", sizeof("position fen ") - 1);
+            memset(oversized + sizeof("position fen ") - 1, '8', 280);
+            strcpy(oversized + sizeof("position fen ") - 1 + 280, " w - - 0 1\n");
+            passed = send_command(input_pipe[1], oversized) &&
+                     expect_line(output_pipe[0], "info string invalid FEN");
+        }
     }
     if (passed) {
         const struct {
@@ -558,7 +595,11 @@ int main(void) {
                  send_command(input_pipe[1],
                               "position fen 1r5k/P7/8/8/8/8/8/4K3 w - - 0 1 moves a7b8n\n") &&
                  send_command(input_pipe[1], "get fen\n") &&
-                 expect_line(output_pipe[0], "1N5k/8/8/8/8/8/8/4K3 b - - 0 1");
+                 expect_line(output_pipe[0], "1N5k/8/8/8/8/8/8/4K3 b - - 0 1") &&
+                 send_command(input_pipe[1], "ucinewgame\n") &&
+                 send_command(input_pipe[1], "get fen\n") &&
+                 expect_line(output_pipe[0],
+                             "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
     }
     if (!passed) {
         fprintf(stderr, "UCI protocol test failed: command response was missing or incorrect\n");

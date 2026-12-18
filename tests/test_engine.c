@@ -153,6 +153,122 @@ static void assert_board_restored(const Board *actual, const Board *expected)
     assert(actual->side_to_move == expected->side_to_move);
 }
 
+static void test_fen_input_boundaries(void)
+{
+    const char *invalid[] = {
+        "4k2/8/8/8/8/8/8/4K3 w - - 0 1",
+        "4k3/8/8/8/8/8/8/4K2 w - - 0 1",
+        "8/8/8/8/8/8/8/8/4K2k w - - 0 1",
+        "9/8/8/8/8/8/8/4K2k w - - 0 1",
+        "4x3/8/8/8/8/8/8/4K2k w - - 0 1",
+        "8k/8/8/8/8/8/8/4K3 w - - 0 1",
+        "4k3/8/8/8/8/8/8/4K3 x - - 0 1",
+        "4k3/8/8/8/8/8/8/4K3 ww - - 0 1",
+        "4k3/8/8/8/8/8/8/4K3 w  - - 0 1",
+        "4k3/8/8/8/8/8/8/4K3 w KK - 0 1",
+        "4k3/8/8/8/8/8/8/4K3 w QQ - 0 1",
+        "4k3/8/8/8/8/8/8/4K3 w kk - 0 1",
+        "4k3/8/8/8/8/8/8/4K3 w qq - 0 1",
+        "4k3/8/8/8/8/8/8/4K3 w X - 0 1",
+        "4k3/8/8/8/8/8/8/4K3 w -  - 0 1",
+        "4k3/8/8/8/8/8/8/4K3 w - ",
+        "4k3/8/8/8/8/8/8/4K3 w - -0 1",
+        "4k3/8/8/8/8/8/8/4K3 w - i6 0 1",
+        "4k3/8/8/8/8/8/8/4K3 w - e3 0 1",
+        "4k3/8/8/8/8/8/8/4K3 w - e6 0 1",
+        "4k3/8/3N4/3p4/8/8/8/4K3 w - d6 0 1",
+        "4k3/8/8/8/8/8/8/4K3 w - - -1 1",
+        "4k3/8/8/8/8/8/8/4K3 w - - 65536 1",
+        "4k3/8/8/8/8/8/8/4K3 w - - 0 x",
+        "4k3/8/8/8/8/8/8/4K3 w - - 0 0",
+        "4k3/8/8/8/8/8/8/4K3 w - - 0 65536",
+        "4k3/8/8/8/8/8/8/4K3 w - - 0 1 extra",
+        "8/8/8/8/8/8/8/4K3 w - - 0 1",
+    };
+    Board board;
+    set_start_position(&board);
+    Board original = board;
+    assert(!parse_fen(NULL, &(Fen){0}));
+    assert(!parse_fen(&board, NULL));
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i)
+    {
+        Fen fen;
+        snprintf(fen.state, sizeof(fen.state), "%s", invalid[i]);
+        assert(!parse_fen(&board, &fen));
+        assert_board_restored(&board, &original);
+    }
+
+    Fen fen = {.state = "4k3/8/8/8/4P3/8/8/4K3 b - e3 65535 65535"};
+    assert(parse_fen(&board, &fen));
+    char output[256];
+    size_t length = strlen(fen.state);
+    assert(!write_fen(NULL, output, sizeof(output)));
+    assert(!write_fen(&board, NULL, sizeof(output)));
+    for (size_t capacity = 0; capacity <= length; ++capacity)
+        assert(!write_fen(&board, output, capacity));
+    assert(write_fen(&board, output, length + 1));
+    assert(strcmp(output, fen.state) == 0);
+}
+
+static void test_uci_move_conversion(void)
+{
+    char square[3];
+    assert(!field(-1, sizeof(square), square));
+    assert(!field(64, sizeof(square), square));
+    assert(!field(0, 2, square));
+    assert(field(63, sizeof(square), square));
+    assert(strcmp(square, "h8") == 0);
+    const struct { const char *text; move_t type; } castles[] = {
+        {"e1g1", MOVE_KING_CASTLE}, {"e8g8", MOVE_KING_CASTLE},
+        {"e1c1", MOVE_QUEEN_CASTLE}, {"e8c8", MOVE_QUEEN_CASTLE},
+    };
+    Move move;
+    for (size_t i = 0; i < sizeof(castles) / sizeof(castles[0]); ++i)
+    {
+        assert(parse_uci_move(castles[i].text, &move));
+        assert(move.type == castles[i].type);
+        Board board = {.side_to_move = castles[i].text[1] == '1' ? WHITE : BLACK};
+        char text[8];
+        Move_to_Text(&board, &move, sizeof(text), text);
+        assert(strcmp(text, castles[i].text) == 0);
+    }
+    const char *promotions[] = {"a7a8n", "a7a8b", "a7a8r", "a7a8q"};
+    for (size_t i = 0; i < sizeof(promotions) / sizeof(promotions[0]); ++i)
+    {
+        assert(parse_uci_move(promotions[i], &move));
+        assert(move.promotion == PIECE_KNIGHT + i);
+        move.type = MOVE_PROMOTION;
+        char text[8];
+        Board board = {0};
+        Move_to_Text(&board, &move, sizeof(text), text);
+        assert(strcmp(text, promotions[i]) == 0);
+    }
+    const char *invalid[] = {"", "e2e", "e2e4qq", "i2e4", "e0e4",
+                             "e2i4", "e2e9", "e7e8k"};
+    assert(!parse_uci_move(NULL, &move));
+    assert(!parse_uci_move("e2e4", NULL));
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i)
+        assert(!parse_uci_move(invalid[i], &move));
+
+    Board board;
+    set_start_position(&board);
+    Board original = board;
+    assert(!Text_to_Move(&board, NULL, &move));
+    assert(!Text_to_Move(&board, "i2e4", &move));
+    assert(!Text_to_Move(&board, "e2e5", &move));
+    assert(Text_to_Move(&board, "e2e4", &move));
+    assert(move.type == MOVE_REGULAR);
+    assert_board_restored(&board, &original);
+
+    char text[8];
+    move.type = MOVE_NULL;
+    Move_to_Text(&board, &move, sizeof(text), text);
+    assert(strcmp(text, "0000") == 0);
+    move.type = (move_t)0x80;
+    Move_to_Text(&board, &move, sizeof(text), text);
+    assert(strcmp(text, "????") == 0);
+}
+
 static void test_pawn_attacks_after_undo(void)
 {
     Board board = {0};
@@ -371,6 +487,8 @@ int main(void)
     test_rank_masks();
     test_fen_round_trip();
     test_invalid_fen_preserves_position();
+    test_fen_input_boundaries();
+    test_uci_move_conversion();
     test_pawn_attacks_after_undo();
     test_undo_restores_board();
     test_special_move_generation();
