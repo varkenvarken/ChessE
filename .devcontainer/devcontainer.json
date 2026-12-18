@@ -25,7 +25,9 @@
 			"extensions": [
 				"ms-vscode.makefile-tools",
 				"bierner.markdown-checkbox",
-				"SimonSiefke.svg-preview"
+				"SimonSiefke.svg-preview",
+				"ms-python.vscode-pylance",
+				"ms-python.python"
 			]
 		}
 	},
