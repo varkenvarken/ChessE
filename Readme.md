@@ -1,3 +1,5 @@
+<img src="ChessE-logo.svg">
+
 # ChessE
 
 [![Tests](https://github.com/varkenvarken/ChessE/actions/workflows/coverage.yml/badge.svg)](https://github.com/varkenvarken/ChessD/actions/workflows/coverage.yml)
