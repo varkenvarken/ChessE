@@ -22,17 +22,16 @@ archives=("$repo"/history/*-chessd)
 [[ ${#archives[@]} -eq 1 ]]
 grep -Fxq 'binary-v1' "${archives[0]}"
 
-printf 'unrelated\n' > "$repo/unrelated"
-git -C "$repo" add unrelated
-git -C "$repo" commit -qm "unrelated change"
+touch -t 203001010000 "$repo/build/chessd"
+git -C "$repo" add history
+git -C "$repo" commit -qm "track history archive"
 archives=("$repo"/history/*-chessd)
 [[ ${#archives[@]} -eq 1 ]]
 
 sleep 1
 printf 'binary-v2\n' > "$repo/build/chessd"
 chmod +x "$repo/build/chessd"
-printf 'another unrelated change\n' > "$repo/unrelated"
-git -C "$repo" add unrelated
+git -C "$repo" add build/chessd
 git -C "$repo" commit -qm "commit newer binary"
 archives=("$repo"/history/*-chessd)
 [[ ${#archives[@]} -eq 2 ]]

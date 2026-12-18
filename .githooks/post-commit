@@ -5,6 +5,11 @@ repo_root=$(git rev-parse --show-toplevel)
 cd "$repo_root"
 
 commit=$(git rev-parse HEAD)
+if ! git diff-tree --root -m --no-commit-id --name-only -r "$commit" -- build/chessd |
+    grep -Fxq 'build/chessd'; then
+    exit 0
+fi
+
 binary="$repo_root/build/chessd"
 if [[ ! -f "$binary" || ! -x "$binary" ]]; then
     printf 'post-commit: build/chessd is missing or not executable: %s\n' "$binary" >&2
