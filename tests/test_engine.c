@@ -115,6 +115,41 @@ static void test_sliding_attacks(void)
     }
 }
 
+static void test_whole_slider_attacks(void)
+{
+    for (int square = 0; square < 64; ++square)
+    {
+        for (int diagonal = 0; diagonal < 2; ++diagonal)
+        {
+            uint64_t ray = 0;
+            for (int d = diagonal; d < 8; d += 2)
+                ray |= rays[square][d];
+            uint64_t subset = 0;
+            do
+            {
+                for (int pattern = 0; pattern < 2; ++pattern)
+                {
+                    uint64_t us = subset & (pattern ? UINT64_C(0x55aa55aa55aa55aa)
+                                                    : UINT64_C(0xaa55aa55aa55aa55));
+                    uint64_t them = subset & ~us;
+                    uint64_t expected = 0;
+                    for (int d = diagonal; d < 8; d += 2)
+                        expected |= sliding_attacks(square, us, them, d);
+                    uint64_t actual = diagonal ? bishop_attacks(square, us, them)
+                                               : rook_attacks(square, us, them);
+                    if (actual != expected)
+                    {
+                        fprintf(stderr, "whole slider square=%d diagonal=%d occupancy=%llx pattern=%d\n",
+                                square, diagonal, (unsigned long long)subset, pattern);
+                        assert(actual == expected);
+                    }
+                }
+                subset = (subset - ray) & ray;
+            } while (subset);
+        }
+    }
+}
+
 static void test_pawn_attacks(void)
 {
     const struct {
@@ -649,6 +684,7 @@ int main(void)
     test_ray_tables();
     test_pop_lsb();
     test_sliding_attacks();
+    test_whole_slider_attacks();
     test_pawn_attacks();
     test_rank_masks();
     test_fen_round_trip();

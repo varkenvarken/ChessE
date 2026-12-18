@@ -394,11 +394,7 @@ void generate_bishop_moves(const Board *board, MoveList *moves)
     while (pieces)
     {
         int from_index = pop_lsb(&pieces);
-        uint64_t attacks = 0ULL;
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_NE);
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_SE);
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_SW);
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_NW);
+        uint64_t attacks = bishop_attacks(from_index, occupied_our_side, occupied_opposition);
 
         uint64_t captures = attacks & occupied_opposition;
         uint64_t silent = attacks & ~occupied_opposition;
@@ -432,11 +428,7 @@ void generate_rook_moves(const Board *board, MoveList *moves)
     while (pieces)
     {
         int from_index = pop_lsb(&pieces);
-        uint64_t attacks = 0ULL;
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_N);
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_S);
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_W);
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_E);
+        uint64_t attacks = rook_attacks(from_index, occupied_our_side, occupied_opposition);
 
         uint64_t captures = attacks & occupied_opposition;
         uint64_t silent = attacks & ~occupied_opposition;
@@ -470,15 +462,8 @@ void generate_queen_moves(const Board *board, MoveList *moves)
     while (pieces)
     {
         int from_index = pop_lsb(&pieces);
-        uint64_t attacks = 0ULL;
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_NE);
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_SE);
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_SW);
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_NW);
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_N);
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_S);
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_W);
-        attacks |= sliding_attacks(from_index, occupied_our_side, occupied_opposition, DIR_E);
+        uint64_t attacks = bishop_attacks(from_index, occupied_our_side, occupied_opposition) |
+                           rook_attacks(from_index, occupied_our_side, occupied_opposition);
 
         uint64_t captures = attacks & occupied_opposition;
         uint64_t silent = attacks & ~occupied_opposition;

@@ -135,4 +135,10 @@ extern const uint64_t king_destination[64];
 
 uint64_t sliding_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them, int direction);
 
+/* Squares reachable by a rook or bishop, excluding friendly blockers and
+ * including the first enemy blocker. square must be in [0, 63]; occupancies
+ * are disjoint bitboards. These functions have no side effects. */
+uint64_t rook_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them);
+uint64_t bishop_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them);
+
 #endif

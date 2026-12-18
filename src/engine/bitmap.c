@@ -1,4 +1,7 @@
 #include "bitmap.h"
+#include <immintrin.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 // rays from field, not including self. usage: rays[int][dir_t]
 const uint64_t rays[64][8] = {
@@ -297,4 +300,81 @@ uint64_t sliding_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_t
     }
 
     return attack_mask;
+}
+
+typedef struct {
+    uint64_t mask;
+    unsigned offset;
+} SliderIndex;
+
+static SliderIndex rook_index[64], bishop_index[64];
+static uint64_t slider_table[107648];
+
+/* Terminal squares need not be indexed: they are attacked whether occupied
+ * or empty. The stored attacks include the first blocker of either color. */
+static uint64_t walk_slider(int square, uint64_t occupied, bool diagonal, bool mask)
+{
+    static const int df[8] = {0, 1, 0, -1, 1, 1, -1, -1};
+    static const int dr[8] = {1, 0, -1, 0, 1, -1, -1, 1};
+    uint64_t result = 0;
+    int start = diagonal ? 4 : 0;
+    for (int d = start; d < start + 4; ++d)
+    {
+        int f = square % 8 + df[d], r = square / 8 + dr[d];
+        while (f >= 0 && f < 8 && r >= 0 && r < 8)
+        {
+            int next_f = f + df[d], next_r = r + dr[d];
+            uint64_t bit = UINT64_C(1) << (r * 8 + f);
+            if (!mask || (next_f >= 0 && next_f < 8 && next_r >= 0 && next_r < 8))
+                result |= bit;
+            if (occupied & bit)
+                break;
+            f = next_f;
+            r = next_r;
+        }
+    }
+    return result;
+}
+
+/* GCC/Clang constructor runs before main and before search threads start.
+ * The table is read-only after initialization, with no hot-path locking. */
+static void init_slider_table(void) __attribute__((constructor));
+static void init_slider_table(void)
+{
+    unsigned offset = 0;
+    for (int diagonal = 0; diagonal < 2; ++diagonal)
+    {
+        SliderIndex *indices = diagonal ? bishop_index : rook_index;
+        for (int square = 0; square < 64; ++square)
+        {
+            uint64_t mask = walk_slider(square, 0, diagonal, true);
+            unsigned size = 1u << count(mask);
+            if (offset > sizeof(slider_table) / sizeof(slider_table[0]) - size)
+            {
+                fputs("slider table capacity exceeded\n", stderr);
+                abort();
+            }
+            indices[square] = (SliderIndex){mask, offset};
+            uint64_t subset = 0;
+            do
+            {
+                unsigned index = (unsigned)_pext_u64(subset, mask);
+                slider_table[offset + index] = walk_slider(square, subset, diagonal, false);
+                subset = (subset - mask) & mask;
+            } while (subset);
+            offset += size;
+        }
+    }
+}
+
+uint64_t rook_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them)
+{
+    SliderIndex entry = rook_index[square];
+    return slider_table[entry.offset + _pext_u64(occupancy_us | occupancy_them, entry.mask)] & ~occupancy_us;
+}
+
+uint64_t bishop_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them)
+{
+    SliderIndex entry = bishop_index[square];
+    return slider_table[entry.offset + _pext_u64(occupancy_us | occupancy_them, entry.mask)] & ~occupancy_us;
 }

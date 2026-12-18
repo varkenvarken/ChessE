@@ -90,35 +90,23 @@ void recompute_derived_state(Board *board)
     pieces = board->pieces[WHITE][PIECE_BISHOP] | board->pieces[WHITE][PIECE_QUEEN];
     while(pieces){
         int piece = pop_lsb(&pieces);
-        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_NE);
-        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_SE);
-        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_SW);
-        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_NW);
+        board->attacked_by[WHITE] |= bishop_attacks(piece, board->occupied[WHITE], board->occupied[BLACK]);
     }    
     pieces = board->pieces[BLACK][PIECE_BISHOP] | board->pieces[BLACK][PIECE_QUEEN];
     while(pieces){
         int piece = pop_lsb(&pieces);
-        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_NE);
-        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_SE);
-        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_SW);
-        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_NW);
+        board->attacked_by[BLACK] |= bishop_attacks(piece, board->occupied[BLACK], board->occupied[WHITE]);
     }    
     // orthogonal directions
     pieces = board->pieces[WHITE][PIECE_ROOK] | board->pieces[WHITE][PIECE_QUEEN];
     while(pieces){
         int piece = pop_lsb(&pieces);
-        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_N);
-        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_S);
-        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_W);
-        board->attacked_by[WHITE] |= sliding_attacks(piece, board-> occupied[WHITE], board->occupied[BLACK],DIR_E);
+        board->attacked_by[WHITE] |= rook_attacks(piece, board->occupied[WHITE], board->occupied[BLACK]);
     }    
     pieces = board->pieces[BLACK][PIECE_ROOK] | board->pieces[BLACK][PIECE_QUEEN];
     while(pieces){
         int piece = pop_lsb(&pieces);
-        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_N);
-        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_S);
-        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_W);
-        board->attacked_by[BLACK] |= sliding_attacks(piece, board-> occupied[BLACK], board->occupied[WHITE],DIR_E);
+        board->attacked_by[BLACK] |= rook_attacks(piece, board->occupied[BLACK], board->occupied[WHITE]);
     }    
 
     #pragma endregion
