@@ -34,23 +34,6 @@ typedef struct {
     move_t type;
 } Move;
 
-typedef struct{
-    // core board state
-    uint64_t pieces[2][7];
-    uint64_t ep_square;
-    uint64_t moved;
-    uint16_t fullmove_number;
-    uint16_t halfmove_number;
-    bool king_castling[2];
-    bool queen_castling[2];
-    side_t side_to_move;
-    // derived state
-    uint64_t occupied[2];
-    uint64_t attacked_by[2];
-    // move
-    Move move;
-} Undo;
-
 typedef struct {
     uint16_t length;
     Move moves[MAXMOVES];
@@ -70,6 +53,8 @@ typedef struct {
     bool queen_castling[2];
     side_t side_to_move;
 } Board;
+
+typedef Board Undo;
 
 /* Apply a generated legal move to board, saving all reversible state in undo.
  * The move type must identify castling and en passant; no legality check is made. */

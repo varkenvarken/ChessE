@@ -168,21 +168,9 @@ bool in_check(const Board *board, side_t king_to_check)
     return (king & attack_map);
 }
 
-void create_undo(const Board *board, const Move *move, Undo *undo){
-    // copy the move itself, even though we might not really need it
-    undo->move = *move;
-    // copy the core state
-    memcpy(undo->pieces, board->pieces, sizeof undo->pieces);
-    undo->ep_square = board->ep_square;
-    undo->moved = board->moved;
-    undo->fullmove_number = board->fullmove_number;
-    undo->halfmove_number = board->halfmove_number;
-    memcpy(undo->king_castling, board->king_castling, sizeof undo->king_castling);
-    memcpy(undo->queen_castling, board->queen_castling, sizeof undo->queen_castling);
-    undo->side_to_move = board->side_to_move;
-    // copy derived state so undo does not have to recompute the full board maps
-    memcpy(undo->occupied, board->occupied, sizeof undo->occupied);
-    memcpy(undo->attacked_by, board->attacked_by, sizeof undo->attacked_by);
+static void create_undo(const Board *board, Undo *undo)
+{
+    memcpy(undo, board, sizeof *undo);
 }
 
 // in this initial implementation undo tracking is really simple:
@@ -192,7 +180,7 @@ void make_move(Board *board, const Move *move, Undo *undo)
     assert(board && move && undo);
     assert(move->from && !(move->from & (move->from - 1)));
     assert(move->to && !(move->to & (move->to - 1)));
-    create_undo(board, move, undo);
+    create_undo(board, undo);
 
     static uint64_t queenside_rook_from[2] = {a1, a8};
     static uint64_t kingside_rook_from[2] = {h1, h8};
@@ -315,16 +303,5 @@ void make_move(Board *board, const Move *move, Undo *undo)
 
 void undo_move(Board *board, const Undo *undo)
 {
-    // copy the core state
-    memcpy(board->pieces, undo->pieces, sizeof board->pieces);
-    board->ep_square = undo->ep_square;
-    board->moved = undo->moved;
-    board->fullmove_number = undo->fullmove_number;
-    board->halfmove_number = undo->halfmove_number;
-    memcpy(board->king_castling, undo->king_castling, sizeof board->king_castling);
-    memcpy(board->queen_castling, undo->queen_castling, sizeof board->queen_castling);
-    board->side_to_move = undo->side_to_move;
-    // restore derived state directly; make_move recomputes it before each child
-    memcpy(board->occupied, undo->occupied, sizeof board->occupied);
-    memcpy(board->attacked_by, undo->attacked_by, sizeof board->attacked_by);
+    memcpy(board, undo, sizeof *board);
 }

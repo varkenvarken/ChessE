@@ -141,3 +141,18 @@ The three post-change runs measured 4.8e+06 to 5.1e+06 NPS, versus the
 2.9e+06 NPS baseline: approximately 1.7x to 1.8x faster in this single
 machine/process comparison. NPS timing is sensitive to load and run variation;
 the node counts remained unchanged and `make test` passed.
+
+## Undo/Board alias experiment
+
+`Undo` is now a typedef alias for `Board`. The snapshot no longer stores the
+unused `Move`; `create_undo` copies the complete board into the snapshot, and
+`undo_move` restores it with one `memcpy`. This keeps all core and derived
+state in lockstep by construction.
+
+For a direct comparison, three start-position `perft 5` runs using the
+step-1 implementation before the alias change reported `5.0e+06` NPS each.
+Three runs after the alias change reported `4.8e+06`, `5.2e+06`, and
+`5.2e+06` NPS. The post-change median is about 4% higher, but its range
+overlaps the baseline and the displayed precision is coarse; this does not
+show a dependable NPS change. This is a microbenchmark result from one
+environment, not evidence of a general speedup or slowdown.
