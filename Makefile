@@ -1,5 +1,5 @@
 CC ?= cc
-CFLAGS ?= -O2 -g
+CFLAGS ?= -O2 -g -march=native
 WARNINGS = -std=c23 -Wall -Wextra -Wpedantic
 CPPFLAGS = -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/uci -MMD -MP
 LDLIBS = -pthread
