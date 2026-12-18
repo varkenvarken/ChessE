@@ -22,6 +22,12 @@ The core mechanics of the engine are copied from my previous project [ChessD](ht
 
 Because everything is bitboard based, compiling for/on a modern architecture (explicit, or with -march=native) should turn c23 bit manipulation intrinsics into efficient native 64 bit oriented operations.
 
+Slider attack lookups require x86-64 BMI2. The default `-march=native` enables
+BMI2 when the build CPU supports it; if overriding `CFLAGS`, select a BMI2
+target (for example `-mbmi2`). The executable must run on a BMI2-capable CPU.
+GCC or Clang initializes the lookup tables before `main` and search threads
+start; there is no per-lookup initialization or locking.
+
 The [project website](docs/index.html) introduces the architecture, search
 algorithm, and recorded benchmark results. Its copy of the logo is kept in
 `docs/` so the site can be hosted independently; update it if the root logo
