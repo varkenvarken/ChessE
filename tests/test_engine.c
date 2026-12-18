@@ -69,6 +69,50 @@ static void test_sliding_attacks(void)
     assert(sliding_attacks(27, 0, d6 | d7, DIR_N) == (d5 | d6));
     assert(sliding_attacks(8, a1, 0, DIR_S) == 0);
     assert(sliding_attacks(8, 0, a1, DIR_S) == a1);
+
+    static const int df[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+    static const int dr[8] = {1, 1, 0, -1, -1, -1, 0, 1};
+    for (int square = 0; square < 64; ++square)
+    {
+        for (int direction = 0; direction < 8; ++direction)
+        {
+            int squares[7], length = 0;
+            int file = square % 8 + df[direction];
+            int rank = square / 8 + dr[direction];
+            while (file >= 0 && file < 8 && rank >= 0 && rank < 8)
+            {
+                squares[length++] = rank * 8 + file;
+                file += df[direction];
+                rank += dr[direction];
+            }
+            int combinations = 1;
+            for (int i = 0; i < length; ++i)
+                combinations *= 3;
+            for (int combination = 0; combination < combinations; ++combination)
+            {
+                int colors = combination;
+                uint64_t us = 0, them = 0, expected = 0;
+                bool blocked = false;
+                for (int i = 0; i < length; ++i)
+                {
+                    uint64_t bit = UINT64_C(1) << squares[i];
+                    int color = colors % 3;
+                    colors /= 3;
+                    if (color == 1) us |= bit;
+                    if (color == 2) them |= bit;
+                    if (!blocked && color != 1) expected |= bit;
+                    if (color != 0) blocked = true;
+                }
+                uint64_t actual = sliding_attacks(square, us, them, direction);
+                if (actual != expected)
+                {
+                    fprintf(stderr, "slider square=%d direction=%d case=%d\n",
+                            square, direction, combination);
+                    assert(actual == expected);
+                }
+            }
+        }
+    }
 }
 
 static void test_pawn_attacks(void)
