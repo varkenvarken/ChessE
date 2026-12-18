@@ -28,6 +28,11 @@ make test
 make coverage
 ```
 
+To enable the repository's Git hooks in a clone, run
+`git config core.hooksPath .githooks`. The post-commit hook archives
+`build/chessd` under `history/` only when its modification time is newer than
+the latest archived engine.
+
 The executable is `./chessd`. Build with GCC or Clang using the repository's
 C11 warning flags and the GNU Readline development library (`libreadline-dev`
 on Ubuntu). `make coverage` records line coverage for the engine and
