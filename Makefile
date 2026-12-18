@@ -47,12 +47,13 @@ build/test_perft_command: $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/comm
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c $(OPTIONS) tests/test_perft_command.c -o $@ $(LDLIBS) \
 		-Wl,--wrap=chess_perft -Wl,--wrap=clock_gettime
 
-build/chessd_profile: $(ENGINE) $(UCI) $(OPTIONS) include/options.h
+build/chessd_profile: $(ENGINE) $(UCI) $(OPTIONS) $(wildcard include/*.h)
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(PROFILE_CFLAGS) $(WARNINGS) $(filter %.c,$^) -o $@ $(LDLIBS) $(READLINE_LIBS)
 
 profile: build/chessd_profile
 	./scripts/record_profile.sh "$(PERF)" "$<" "$(PERF_DATA)" "$(PROFILE_DEPTH)"
+	python3 scripts/profile_summary.py "$(PERF)" "$(PERF_DATA)" "$<" "$(PROFILE_DEPTH)"
 
 benchmark: build/chessd
 	python3 scripts/run_benchmark.py --engine "$<" \
@@ -90,6 +91,7 @@ test: build/chessd build/test_engine build/test_uci_protocol build/test_perft_co
 	./build/test_uci_protocol
 	./build/test_perft_command
 	bash ./tests/test_post_commit_hook.sh
+	python3 -m unittest discover -s tests -p test_profile.py
 	@rebuild="$$( $(MAKE) --no-print-directory -n -W include/chess.h build/chessd )"; \
 	for source in $(filter-out src/engine/bitmap.c,$(ENGINE)) $(UCI); do \
 		printf '%s\n' "$$rebuild" | grep -Fq -- "-c $$source " || \

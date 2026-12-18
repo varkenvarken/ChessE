@@ -17,7 +17,8 @@ if [[ ! "$depth" =~ ^[1-9][0-9]*$ ]]; then
 fi
 
 coproc PROFILED_ENGINE {
-    "$perf_command" record -F 99 --call-graph fp -o "$perf_data" -- "$engine"
+    "$perf_command" record -e cycles:u --all-user --user-callchains \
+        -F 99 --call-graph fp -o "$perf_data" -- "$engine"
 }
 engine_pid=$PROFILED_ENGINE_PID
 engine_in=${PROFILED_ENGINE[1]}

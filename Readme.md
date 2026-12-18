@@ -43,9 +43,16 @@ rebuilds. Targets that use search also link the shared UCI options definition.
 
 To profile a fixed-depth start-position search with Linux `perf`, run
 `make profile`. This builds an optimized, symbolized executable with frame
-pointers and records samples in `build/perf.data`; inspect them with
-`perf report -i build/perf.data`. Set `PROFILE_DEPTH` or `PERF_DATA` to
-override the defaults.
+pointers and records **user-space cycles and user call chains only** in
+`build/perf.data`; it does not collect kernel-call samples or kernel call
+chains. A summary of function and source-line self overhead is written to
+`benchmarks/<commit-hash>[-dirty]-chessd-profile-summary.md`. The report
+includes the executable's SHA-256 and links to the current source tree.
+Percentages describe the sampled search, not perft or a speed benchmark.
+Inspect the recording with `perf report -i build/perf.data`. Set
+`PROFILE_DEPTH` or `PERF_DATA` to override the defaults. Recording requires
+permission to use perf's user-space hardware cycle event; permission failures
+are reported rather than silently switching events.
 
 Run the position-suite throughput benchmark with `make benchmark`. It searches
 each position in `scripts/benchmark_postions.fen` to depth 7 by default and
