@@ -107,3 +107,37 @@ squares from slider, knight and king maps, while pawn attacks include them.
 These are not uniformly “all defended squares.” Do not silently substitute
 these maps for a general hypothetical-square attack predicate, and preserve
 the observable `get bitmap attacked_by` behavior unless deliberately changed.
+
+## Step 1 implementation notes
+
+Implemented the cached derived-state restoration described in item 1:
+
+- `Undo` now stores `occupied[2]` and `attacked_by[2]` in addition to the
+  existing core board state.
+- `make_move` still recomputes all derived state after applying the move.
+- `undo_move` restores the four saved bitboards directly with `memcpy` instead
+  of calling `recompute_derived_state`.
+- This removes one full occupancy and attack-map rebuild on every undo while
+  retaining the existing recomputation contract after every make.
+
+The undo test coverage now verifies that each `Undo` contains the original
+derived caches and that nested make/undo restores both core state and caches
+exactly. It also keeps the published perft counts as the node-count oracle.
+
+### Perft NPS comparison
+
+Both measurements use the start position, `perft 5`, the optimized
+`build/chessd` executable, and the NPS line reported directly by the engine.
+`perft 5` summed depth 1 through 5, totaling 5,072,212 nodes for this run.
+
+| State | NPS |
+| --- | ---: |
+| Before step 1 | 2.9e+06 |
+| After step 1, run 1 | 4.8e+06 |
+| After step 1, run 2 | 5.0e+06 |
+| After step 1, run 3 | 5.1e+06 |
+
+The three post-change runs measured 4.8e+06 to 5.1e+06 NPS, versus the
+2.9e+06 NPS baseline: approximately 1.7x to 1.8x faster in this single
+machine/process comparison. NPS timing is sensitive to load and run variation;
+the node counts remained unchanged and `make test` passed.

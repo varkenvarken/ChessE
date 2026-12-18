@@ -44,6 +44,9 @@ typedef struct{
     bool king_castling[2];
     bool queen_castling[2];
     side_t side_to_move;
+    // derived state
+    uint64_t occupied[2];
+    uint64_t attacked_by[2];
     // move
     Move move;
 } Undo;

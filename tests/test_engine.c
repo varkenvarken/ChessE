@@ -194,6 +194,8 @@ static void test_undo_restores_board(void)
         Board original = board;
         Undo undo;
         make_move(&board, &cases[i].move, &undo);
+        assert(memcmp(undo.occupied, original.occupied, sizeof undo.occupied) == 0);
+        assert(memcmp(undo.attacked_by, original.attacked_by, sizeof undo.attacked_by) == 0);
         undo_move(&board, &undo);
         assert_board_restored(&board, &original);
     }

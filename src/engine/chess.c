@@ -180,6 +180,9 @@ void create_undo(const Board *board, const Move *move, Undo *undo){
     memcpy(undo->king_castling, board->king_castling, sizeof undo->king_castling);
     memcpy(undo->queen_castling, board->queen_castling, sizeof undo->queen_castling);
     undo->side_to_move = board->side_to_move;
+    // copy derived state so undo does not have to recompute the full board maps
+    memcpy(undo->occupied, board->occupied, sizeof undo->occupied);
+    memcpy(undo->attacked_by, board->attacked_by, sizeof undo->attacked_by);
 }
 
 // in this initial implementation undo tracking is really simple:
@@ -321,6 +324,7 @@ void undo_move(Board *board, const Undo *undo)
     memcpy(board->king_castling, undo->king_castling, sizeof board->king_castling);
     memcpy(board->queen_castling, undo->queen_castling, sizeof board->queen_castling);
     board->side_to_move = undo->side_to_move;
-
-    recompute_derived_state(board);
+    // restore derived state directly; make_move recomputes it before each child
+    memcpy(board->occupied, undo->occupied, sizeof board->occupied);
+    memcpy(board->attacked_by, undo->attacked_by, sizeof board->attacked_by);
 }
