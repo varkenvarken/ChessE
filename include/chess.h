@@ -57,7 +57,10 @@ typedef struct {
 typedef Board Undo;
 
 /* Apply a generated legal move to board, saving all reversible state in undo.
- * The move type must identify castling and en passant; no legality check is made. */
+ * The board's occupancy must match its piece bitboards on entry; call
+ * recompute_derived_state after setup with set_piece. Both occupancy and attack
+ * maps are current on return. The move type must identify castling and en
+ * passant; no legality check is made. */
 void make_move(Board *board, const Move *move, Undo *undo);
 void undo_move(Board *, const Undo *);
 piece_t get_piece(const Board *, int rank, int file, side_t *);

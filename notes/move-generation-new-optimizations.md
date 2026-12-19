@@ -1,8 +1,8 @@
 # Make-move and derived-state optimization plan
 
-Initial analysis of `476a202870c55eafb1d78873897009ca24956cc9`; step 1 has
-since been implemented and measured as described below. Steps 2-5 remain
-experiments. The baseline profile was recorded at `fde84ab` with no
+Initial analysis of `476a202870c55eafb1d78873897009ca24956cc9`; steps 1 and
+2 have since been implemented and measured as described below. Steps 3-5
+remain experiments. The baseline profile was recorded at `fde84ab` with no
 subsequent changes to the relevant engine files or build settings.
 The older `move-generation.md` describes an earlier implementation: undo
 now copies a complete `Board`, and slider attacks already use BMI2 PEXT
@@ -51,7 +51,7 @@ Behavior at the analyzed baseline:
 
 ## Ordered implementation experiments
 
-Each item is an independent, reviewable change. Step 1 is complete. For
+Each item is an independent, reviewable change. Steps 1 and 2 are complete. For
 subsequent changes, add the tests first, measure baseline and variant, and
 retain an optimization only if correctness and timing results support it.
 
@@ -88,7 +88,7 @@ local arithmetic rewrite. If a probe must mutate state instead, make its
 temporary state private, restore every changed field on every path, and never
 expose stale attack maps to `in_check`, generation, or other consumers.
 
-### 2. Maintain occupancy during public make (moderate risk)
+### 2. Maintain occupancy during public make (implemented)
 
 Split occupancy construction from attack-map construction internally.
 Keep `recompute_derived_state` as the full rebuild for FEN, setup, and the
@@ -301,3 +301,89 @@ The earlier baseline profile used the same depth and event, but its relative
 percentages and sample count are not absolute-time comparisons. The
 remaining make/recompute work merits remeasurement before choosing step 2
 or changing undo.
+
+## Step 2 implementation and measurements
+
+`make_move` now updates moving-side occupancy for the piece and, for castling,
+the rook. It clears captured pieces from opposing occupancy, including the
+separate en-passant pawn square, and rebuilds both attack maps from those
+updated occupancies. Full `recompute_derived_state` still rebuilds occupancy
+and attacks for FEN, setup, and test comparisons. `Undo` remains a complete
+board snapshot. `make_move` now requires occupancy consistent with piece
+bitboards on entry: callers that use `set_piece` to construct a board must
+first call `recompute_derived_state`. Existing search, FEN and UCI paths
+already satisfy that condition.
+
+### Correctness
+
+Focused cases check both colors' normal captures, double pushes, en passant,
+all four castling directions, rook-corner captures, and quiet and capture
+promotions. For each, the test independently asserts the changed occupancy
+squares, compares both occupancy and attack maps against a fully recomputed
+copy, and checks complete undo restoration. The existing deterministic
+playouts also compare caches after each move; all legal first moves in the
+existing perft positions now receive the same full-recomputation check.
+Nested undo and published perft counts remain covered. There are currently
+no transposition-table or repetition hash fields in the move state.
+
+`make test` and the engine tests compiled with AddressSanitizer and
+UndefinedBehaviorSanitizer passed. All search position-suite node counts
+matched in every run; a separate depth-6 comparison also matched each
+position's reported score and best move. These checks do not establish
+independent correctness of the search algorithm.
+
+### Throughput
+
+Ten paired runs on 19 December 2026 used the same 32-position suite and
+depth 6 as step 1. The first five ran baseline then variant; the remaining
+five reversed that order. Both binaries were compiled from the same
+`c071abff3e22721419afd4dbffc6a2b35dc7dc46` baseline, with the variant
+including the uncommitted step 2 source change, using GCC 15.2.0 and
+`-O2 -g -march=native -std=c23 -Wall -Wextra -Wpedantic` with the
+Makefile's POSIX, include, and link options. Baseline SHA-256:
+`13f9e5f7c3b430140e5307ba622aeb50d0314c75c1a3a642b2646a973f3d94c0`;
+variant SHA-256:
+`922f35d65d2f07900385b27e5acc3ff9a4b1273cb2c7ed4f8116c9f7cb093f1d`.
+
+The host was Linux 7.0.0-48-generic x86-64 on an AMD Ryzen 7 7700X with
+BMI2; benchmark and engine were pinned to logical CPU 7. The `powersave`
+governor was active, frequency was not fixed, and the host was shared.
+Search NPS is reported nodes divided by engine process user plus kernel CPU
+time from `go` to `bestmove`, including command/thread overhead.
+
+| Phase | Baseline median NPS | Variant median NPS | Median paired ratio (range) |
+| --- | ---: | ---: | ---: |
+| Opening | 16,102,341 | 17,008,216 | 1.057x (1.048-1.170x) |
+| Middlegame | 15,474,828 | 16,329,806 | 1.053x (1.041-1.162x) |
+| Endgame | 18,444,783 | 19,093,204 | 1.034x (1.001-1.065x) |
+| Overall | 15,796,996 | 16,691,967 | 1.054x (1.046-1.167x) |
+
+Overall baseline NPS: 15,851,560; 15,942,248; 15,742,431; 14,089,036;
+15,379,196; 15,650,581; 15,959,025; 16,002,553; 15,737,433; 15,891,038.
+Variant NPS: 16,689,387; 16,760,718; 16,557,201; 16,435,343; 16,368,661;
+16,521,903; 16,694,546; 16,854,168; 16,885,794; 16,810,560. The median
+paired overall increase was 5.4%; the baseline-first and variant-first
+halves had median ratios of 1.053x and 1.056x respectively. One notably
+slow baseline contributes the high end of the range. Per-position median
+ratios ranged from 0.995x to 1.085x, with two short endgame positions
+slightly below 1.0x; their low node counts and command overhead make these
+particular results noisy. This is not a general speed guarantee.
+
+The 32 positions produced 256,615,481 search nodes per suite in every run.
+Five paired perft runs also matched all per-depth counts. With rounded
+engine-reported wall-time NPS, start position depth 5 was 24M vs 26M,
+Kiwipete depth 4 was 24M vs 26M, and the en-passant position from step 1
+at depth 5 was 31M vs 32M (baseline vs variant medians). The en-passant
+workload is very short, and perft's two-significant-digit wall-time NPS
+is not directly comparable to search CPU NPS.
+
+### Profile
+
+Separate frame-pointer builds recorded depth-8 start-position search with
+`cycles:u`, 999 Hz and logical CPU 7: baseline 3,128 samples, variant 2,925.
+Both returned 57,677,760 nodes, score -100 and best move `a2a3`. Baseline
+self overhead included 47.87% `recompute_derived_state` and 15.53%
+`make_move`; variant included 10.55% `recompute_attacks` and 6.29%
+`make_move`. Compiler inlining, attribution, sampling skid and the changed
+relative distribution make these values unsuitable as an isolated speedup
+estimate. The paired CPU-time suite above is the throughput comparison.

@@ -66,18 +66,8 @@ void set_piece(Board *board, piece_t piece, side_t side, int rank, int file)
     // printf("set_piece %d %d %d %d\n",rank, file, piece, side);
 }
 
-void recompute_derived_state(Board *board)
+static void recompute_attacks(Board *board)
 {
-    #pragma region occupancy
-    board->occupied[WHITE] = 0ULL;
-    board->occupied[BLACK] = 0ULL;
-    for (piece_t piece = PIECE_PAWN; piece <= PIECE_KING; piece++)
-    {
-        board->occupied[WHITE] |= board->pieces[WHITE][piece];
-        board->occupied[BLACK] |= board->pieces[BLACK][piece];
-    }
-    #pragma endregion
-
     // TODO: (when our evaluation gets more sophisticated,) calculate defended_by (pieces 'attacked' by own color)
 
     #pragma region attacks
@@ -149,6 +139,18 @@ void recompute_derived_state(Board *board)
     #pragma endregion
 }
 
+void recompute_derived_state(Board *board)
+{
+    board->occupied[WHITE] = 0ULL;
+    board->occupied[BLACK] = 0ULL;
+    for (piece_t piece = PIECE_PAWN; piece <= PIECE_KING; piece++)
+    {
+        board->occupied[WHITE] |= board->pieces[WHITE][piece];
+        board->occupied[BLACK] |= board->pieces[BLACK][piece];
+    }
+    recompute_attacks(board);
+}
+
 bool in_check(const Board *board, side_t king_to_check)
 {
     uint64_t king = board->pieces[king_to_check][PIECE_KING];
@@ -161,8 +163,7 @@ static void create_undo(const Board *board, Undo *undo)
     memcpy(undo, board, sizeof *undo);
 }
 
-// in this initial implementation undo tracking is really simple:
-// we copy all non-derived state over before executing the move
+// Undo saves the complete board, including its derived state.
 void make_move(Board *board, const Move *move, Undo *undo)
 {
     assert(board && move && undo);
@@ -186,6 +187,9 @@ void make_move(Board *board, const Move *move, Undo *undo)
     assert(piece != PIECE_NONE && piece_side == board->side_to_move);
     assert(capture == PIECE_NONE || capture_side != piece_side);
 
+    // Occupancy is valid on entry and follows the piece changes below.
+    board->occupied[piece_side] = (board->occupied[piece_side] & ~move->from) | move->to;
+
     // printf("info %d -> %d piece: %d\n", move_from, move_to, piece);
 
     if (move->type == MOVE_QUEEN_CASTLE)
@@ -196,6 +200,9 @@ void make_move(Board *board, const Move *move, Undo *undo)
         // move the rook
         board->pieces[piece_side][PIECE_ROOK] |= queenside_rook_to[piece_side];
         board->pieces[piece_side][PIECE_ROOK] &= ~queenside_rook_from[piece_side];
+        board->occupied[piece_side] =
+            (board->occupied[piece_side] & ~queenside_rook_from[piece_side]) |
+            queenside_rook_to[piece_side];
         // remove castling rights
         board->queen_castling[piece_side] = false;
         board->king_castling[piece_side] = false;
@@ -210,6 +217,9 @@ void make_move(Board *board, const Move *move, Undo *undo)
         // move the rook
         board->pieces[piece_side][PIECE_ROOK] |= kingside_rook_to[piece_side];
         board->pieces[piece_side][PIECE_ROOK] &= ~kingside_rook_from[piece_side];
+        board->occupied[piece_side] =
+            (board->occupied[piece_side] & ~kingside_rook_from[piece_side]) |
+            kingside_rook_to[piece_side];
         // remove castling rights
         board->queen_castling[piece_side] = false;
         board->king_castling[piece_side] = false;
@@ -229,12 +239,16 @@ void make_move(Board *board, const Move *move, Undo *undo)
 
         // remove any captured piece
         if (capture != PIECE_NONE)
+        {
             board->pieces[capture_side][capture] &= ~move->to;
+            board->occupied[capture_side] &= ~move->to;
+        }
         
         if(piece == PIECE_PAWN){
             if(move->type == MOVE_EN_PASSANT){
                 uint64_t ep_pawn = piece_side ? board->ep_square << 8 : board->ep_square >> 8;
                 board->pieces[piece_side ^1][PIECE_PAWN] &= ~ ep_pawn;
+                board->occupied[piece_side ^ 1] &= ~ep_pawn;
                 board->ep_square = 0ULL;
             }else{
                 board->ep_square = 0ULL;
@@ -286,7 +300,7 @@ void make_move(Board *board, const Move *move, Undo *undo)
     // invert side to move
     board->side_to_move ^= 1;
 
-    recompute_derived_state(board);
+    recompute_attacks(board);
 }
 
 void undo_move(Board *board, const Undo *undo)

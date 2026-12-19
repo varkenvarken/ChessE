@@ -425,6 +425,68 @@ static bool has_move(const MoveList *moves, uint64_t from, uint64_t to,
     return false;
 }
 
+static void test_move_occupancy_and_attacks(void)
+{
+    const struct {
+        const char *fen;
+        uint64_t from, to, removed, rook_from, rook_to;
+        piece_t promotion;
+    } cases[] = {
+        {"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", e2, e4, 0, 0, 0, PIECE_NONE},
+        {"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1", e7, e5, 0, 0, 0, PIECE_NONE},
+        {"4k3/8/8/3p4/4P3/8/8/4K3 w - - 5 10", e4, d5, d5, 0, 0, PIECE_NONE},
+        {"4k3/8/8/8/4p3/3P4/8/4K3 b - - 5 10", e4, d3, d3, 0, 0, PIECE_NONE},
+        {"4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2", e5, d6, d5, 0, 0, PIECE_NONE},
+        {"4k3/8/8/8/3Pp3/8/8/4K3 b - d3 0 2", e4, d3, d4, 0, 0, PIECE_NONE},
+        {"r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", e1, g1, 0, h1, f1, PIECE_NONE},
+        {"r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", e1, c1, 0, a1, d1, PIECE_NONE},
+        {"r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1", e8, g8, 0, h8, f8, PIECE_NONE},
+        {"r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1", e8, c8, 0, a8, d8, PIECE_NONE},
+        {"r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", a1, a8, a8, 0, 0, PIECE_NONE},
+        {"1r5k/P7/8/8/8/8/8/4K3 w - - 0 1", a7, a8, 0, 0, 0, PIECE_KNIGHT},
+        {"1r5k/P7/8/8/8/8/8/4K3 w - - 0 1", a7, b8, b8, 0, 0, PIECE_QUEEN},
+        {"7k/8/8/8/8/8/1p6/R3K3 b - - 0 1", b2, b1, 0, 0, 0, PIECE_ROOK},
+        {"7k/8/8/8/8/8/1p6/R3K3 b - - 0 1", b2, a1, a1, 0, 0, PIECE_BISHOP},
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        Fen fen;
+        snprintf(fen.state, sizeof(fen.state), "%s", cases[i].fen);
+        Board board;
+        assert(parse_fen(&board, &fen));
+        Board original = board;
+        MoveList moves;
+        generate_legal_moves(&board, &moves);
+        size_t promotions = cases[i].promotion == PIECE_NONE ? 1 : 4;
+        for (size_t p = 0; p < promotions; ++p)
+        {
+            piece_t promotion = promotions == 1 ? PIECE_NONE : PIECE_KNIGHT + p;
+            size_t j = 0;
+            while (j < moves.length &&
+                   (moves.moves[j].from != cases[i].from || moves.moves[j].to != cases[i].to ||
+                    moves.moves[j].promotion != promotion))
+                ++j;
+            if (j == moves.length)
+                fprintf(stderr, "missing occupancy test move %zu promotion %d: %s\n",
+                        i, promotion, cases[i].fen);
+            assert(j < moves.length);
+            side_t us = board.side_to_move, them = us ^ 1;
+            uint64_t expected_us = (board.occupied[us] & ~(cases[i].from | cases[i].rook_from)) |
+                                   cases[i].to | cases[i].rook_to;
+            uint64_t expected_them = board.occupied[them] & ~cases[i].removed;
+            Undo undo;
+            make_move(&board, &moves.moves[j], &undo);
+            assert(board.occupied[us] == expected_us);
+            assert(board.occupied[them] == expected_them);
+            Board rebuilt = board;
+            recompute_derived_state(&rebuilt);
+            assert_board_restored(&board, &rebuilt);
+            undo_move(&board, &undo);
+            assert_board_restored(&board, &original);
+        }
+    }
+}
+
 static void reference_legal_moves(Board *board, MoveList *legal)
 {
     MoveList pseudo;
@@ -781,6 +843,9 @@ static void test_perft_positions(void)
         {
             Undo undo;
             make_move(&board, &moves.moves[j], &undo);
+            Board rebuilt = board;
+            recompute_derived_state(&rebuilt);
+            assert_board_restored(&board, &rebuilt);
             undo_move(&board, &undo);
             assert_board_restored(&board, &original);
         }
@@ -812,6 +877,7 @@ int main(void)
     test_uci_move_conversion();
     test_pawn_attacks_after_undo();
     test_undo_restores_board();
+    test_move_occupancy_and_attacks();
     test_special_move_generation();
     test_post_move_king_safety();
     test_legality_probe_against_reference();
