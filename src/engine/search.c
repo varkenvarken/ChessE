@@ -601,22 +601,71 @@ void generate_pseudo_legal_moves(const Board *board, MoveList *moves)
         print_moves(moves, "pseudo legal moves");
 }
 
+static bool king_safe_after_move(const Board *board, const Move *move)
+{
+    side_t us = board->side_to_move;
+    side_t them = us ^ 1;
+    uint64_t occupied = (board->occupied[WHITE] | board->occupied[BLACK]) & ~move->from;
+    uint64_t removed = move->to;
+    occupied |= move->to;
+
+    if (move->type == MOVE_EN_PASSANT)
+    {
+        uint64_t pawn = us == WHITE ? move->to >> 8 : move->to << 8;
+        occupied &= ~pawn;
+        removed |= pawn;
+    }
+    else if (move->type == MOVE_KING_CASTLE)
+    {
+        occupied &= ~(us == WHITE ? h1 : h8);
+        occupied |= us == WHITE ? f1 : f8;
+    }
+    else if (move->type == MOVE_QUEEN_CASTLE)
+    {
+        occupied &= ~(us == WHITE ? a1 : a8);
+        occupied |= us == WHITE ? d1 : d8;
+    }
+
+    uint64_t kings = board->pieces[us][PIECE_KING];
+    if (kings & move->from)
+        kings = (kings & ~move->from) | move->to;
+
+    const uint64_t *enemy = board->pieces[them];
+    while (kings)
+    {
+        int square = pop_lsb(&kings);
+        uint64_t king = UINT64_C(1) << square;
+        // Reverse pawn attacks locate attackers rather than pawn destinations.
+        uint64_t pawn_origins = them == WHITE ?
+            ((king & ~afile) >> 9) | ((king & ~hfile) >> 7) :
+            ((king & ~afile) << 7) | ((king & ~hfile) << 9);
+        if ((pawn_origins & enemy[PIECE_PAWN] & ~removed) ||
+            (knight_destination[square] & enemy[PIECE_KNIGHT] & ~removed) ||
+            (king_destination[square] & enemy[PIECE_KING] & ~removed))
+            return false;
+
+        // Passing all occupancy as opposing retains the first blocker.
+        uint64_t diagonal = (enemy[PIECE_BISHOP] | enemy[PIECE_QUEEN]) & ~removed;
+        uint64_t straight = (enemy[PIECE_ROOK] | enemy[PIECE_QUEEN]) & ~removed;
+        if ((diagonal && (bishop_attacks(square, 0, occupied) & diagonal)) ||
+            (straight && (rook_attacks(square, 0, occupied) & straight)))
+            return false;
+    }
+    return true;
+}
+
 void generate_legal_moves(Board *board, MoveList *moves)
 {
     MoveList pseudo = {.length = 0};
     generate_pseudo_legal_moves(board, &pseudo);
 
     moves->length = 0;
-    Undo undo;
-    side_t side_attempting_the_move = board->side_to_move;
     for (int i = 0; i < pseudo.length; i++)
     {
-        make_move(board, pseudo.moves + i, &undo);
-        if (!in_check(board, side_attempting_the_move))
+        if (king_safe_after_move(board, pseudo.moves + i))
         {
             moves->moves[moves->length++] = pseudo.moves[i];
         }
-        undo_move(board, &undo);
     }
     if (atomic_load_explicit(&loglevel, memory_order_relaxed) >= LOGLEVEL_DEBUG)
         print_moves(moves, "legal moves");

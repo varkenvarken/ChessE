@@ -8,6 +8,8 @@
 #include <stdio.h>
 #include <string.h>
 
+void generate_pseudo_legal_moves(const Board *board, MoveList *moves);
+
 static void test_start_position(void)
 {
     Board board;
@@ -423,6 +425,83 @@ static bool has_move(const MoveList *moves, uint64_t from, uint64_t to,
     return false;
 }
 
+static void reference_legal_moves(Board *board, MoveList *legal)
+{
+    MoveList pseudo;
+    generate_pseudo_legal_moves(board, &pseudo);
+    legal->length = 0;
+    side_t side = board->side_to_move;
+    for (size_t i = 0; i < pseudo.length; ++i)
+    {
+        Undo undo;
+        make_move(board, &pseudo.moves[i], &undo);
+        if (!in_check(board, side))
+            legal->moves[legal->length++] = pseudo.moves[i];
+        undo_move(board, &undo);
+    }
+}
+
+static void test_legality_probe_against_reference(void)
+{
+    static const char *starts[] = {
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+        "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+        "1r5k/P7/8/8/8/8/8/4K3 w - - 0 1",
+        "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1",
+        "k7/8/8/r4pPK/8/8/8/8 w - f6 0 1",
+        "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1",
+    };
+    const uint32_t seed = UINT32_C(0x619c7a2d);
+    uint32_t random = seed;
+    for (size_t start = 0; start < sizeof(starts) / sizeof(starts[0]); ++start)
+    {
+        Fen fen;
+        snprintf(fen.state, sizeof(fen.state), "%s", starts[start]);
+        Board board;
+        assert(parse_fen(&board, &fen));
+        Move history[80];
+        size_t ply = 0;
+        for (; ply < sizeof(history) / sizeof(history[0]); ++ply)
+        {
+            Board before = board;
+            MoveList actual, expected;
+            generate_legal_moves(&board, &actual);
+            assert_board_restored(&board, &before);
+            reference_legal_moves(&board, &expected);
+            assert_board_restored(&board, &before);
+            bool equal = actual.length == expected.length;
+            for (size_t i = 0; equal && i < actual.length; ++i)
+                equal = actual.moves[i].from == expected.moves[i].from &&
+                        actual.moves[i].to == expected.moves[i].to &&
+                        actual.moves[i].promotion == expected.moves[i].promotion &&
+                        actual.moves[i].type == expected.moves[i].type;
+            if (!equal)
+            {
+                fprintf(stderr, "legality mismatch seed=%u FEN=%s ply=%zu\n",
+                        seed, starts[start], ply);
+                for (size_t i = 0; i < ply; ++i)
+                    fprintf(stderr, " %d-%d=%d", lsb_index(history[i].from),
+                            lsb_index(history[i].to), history[i].promotion);
+                fputc('\n', stderr);
+                assert(equal);
+            }
+            if (!actual.length)
+                break;
+            random = random * UINT32_C(1664525) + UINT32_C(1013904223);
+            history[ply] = actual.moves[random % actual.length];
+            Undo undo;
+            make_move(&board, &history[ply], &undo);
+            Board recomputed = board;
+            recompute_derived_state(&recomputed);
+            assert_board_restored(&board, &recomputed);
+            undo_move(&board, &undo);
+            assert_board_restored(&board, &before);
+            make_move(&board, &history[ply], &undo);
+        }
+    }
+}
+
 static int reference_search(Board *board, unsigned depth, int ply)
 {
     bool checked = in_check(board, board->side_to_move);
@@ -613,6 +692,44 @@ static void test_special_move_generation(void)
     assert(!parse_fen(&board, &fen));
 }
 
+static void test_post_move_king_safety(void)
+{
+    const struct {
+        const char *fen;
+        uint64_t from, to;
+        bool legal;
+    } cases[] = {
+        {"4r2k/8/8/8/8/8/4n3/4K3 w - - 0 1", e1, e2, false},
+        {"7k/8/8/8/8/8/4n3/4K3 w - - 0 1", e1, e2, true},
+        {"7k/8/8/3pP3/4K3/8/8/8 w - d6 0 1", e5, d6, true},
+        {"k7/8/8/r4pPK/8/8/8/8 w - f6 0 1", g5, f6, false},
+        {"k6b/8/8/3pP3/8/2K5/8/8 w - d6 0 1", e5, d6, false},
+        {"8/8/2k5/8/3Pp3/8/8/K6B b - d3 0 1", e4, d3, false},
+        {"8/8/8/4k3/3Pp3/8/8/K7 b - d3 0 1", e4, d3, true},
+        {"4r2k/8/8/8/8/8/4R3/4K3 w - - 0 1", e2, d2, false},
+        {"4r2k/8/8/8/8/8/4R3/4K3 w - - 0 1", e2, e8, true},
+        {"4r2k/8/8/8/1b6/8/8/4K2R w K - 0 1", e1, g1, false},
+        {"k7/8/8/8/8/8/5r2/4K2R w K - 0 1", e1, g1, false},
+        {"k7/8/8/8/8/8/6r1/4K2R w K - 0 1", e1, g1, false},
+        {"k7/8/8/8/8/8/8/4K2R w K - 0 1", e1, g1, true},
+        {"4k3/8/8/8/3Pp3/4K3/8/8 b - d3 0 1", e4, d3, true},
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        Fen fen;
+        snprintf(fen.state, sizeof(fen.state), "%s", cases[i].fen);
+        Board board;
+        assert(parse_fen(&board, &fen));
+        Board before = board;
+        MoveList moves;
+        generate_legal_moves(&board, &moves);
+        if (has_move(&moves, cases[i].from, cases[i].to, PIECE_NONE) != cases[i].legal)
+            fprintf(stderr, "king safety case %zu: %s\n", i, cases[i].fen);
+        assert(has_move(&moves, cases[i].from, cases[i].to, PIECE_NONE) == cases[i].legal);
+        assert_board_restored(&board, &before);
+    }
+}
+
 static void test_move_state_updates(void)
 {
     Board board;
@@ -696,6 +813,8 @@ int main(void)
     test_pawn_attacks_after_undo();
     test_undo_restores_board();
     test_special_move_generation();
+    test_post_move_king_safety();
+    test_legality_probe_against_reference();
     test_move_state_updates();
     test_search_against_reference();
     test_search_terminal_positions();

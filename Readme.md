@@ -31,6 +31,10 @@ target (for example `-mbmi2`). The executable must run on a BMI2-capable CPU.
 GCC or Clang initializes the lookup tables before `main` and search threads
 start; there is no per-lookup initialization or locking.
 
+Legal-move filtering tests king safety using hypothetical post-move occupancy
+without making and undoing each candidate. Explored moves still use the normal
+board snapshot and derived-state updates.
+
 The [project website](docs/index.html) introduces the architecture, search
 algorithm, and recorded benchmark results. Its copy of the logo is kept in
 `docs/` so the site can be hosted independently; update it if the root logo

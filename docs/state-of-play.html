@@ -55,6 +55,7 @@
           </tbody>
         </table></div>
         <div class="prose"><p>PEXT was selected for this BMI2 machine; its tables use about 841 KiB, and the result does not predict performance on other CPUs. Search node counts matched for every position and run. The standard endgames contain no sliders; a separate six-position slider endgame suite also favored PEXT, by 1.49× over nearest blocker. <a href="https://github.com/varkenvarken/ChessE/blob/main/notes/sliding-ray-optimization.md">Read the methods, ranges, correctness checks and limitations ↗</a></p></div>
+        <div class="prose"><h3>King-safety probes without make/undo</h3><p>On the same CPU model, five alternating depth-6 position-suite comparisons gave median overall rates of 6.84 million nodes per CPU second before and 16.55 million after replacing legality-probe make/undo with hypothetical king-safety checks. The median paired ratio was 2.42×. Node counts, scores and best moves matched in the comparison. These are measurements of one machine and workload, not a playing-strength claim. <a href="https://github.com/varkenvarken/ChessE/blob/main/notes/move-generation-new-optimizations.md">Read the methodology and results ↗</a></p></div>
       </section>
 
       <section class="content-section">
