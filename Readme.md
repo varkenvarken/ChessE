@@ -16,9 +16,12 @@ the project is different than my previous projects because I do most of the work
 
 The core mechanics of the engine are copied from my previous project [ChessD](https://github.com/varkenvarken/ChessD) and includes things like the negamax algorithm and the uci protocol, but my focus is on the following:
 
-- (legal) move generation
-- make/undo move
-- evaluate (both board analysis and move ordering)
+- [x] (legal) move generation
+      done. mostly my own work but used an LLM to review and text. I also used an LLM to generate the 'magic' sliding attacks tables because that is a lot of work and laborious to test.
+- [ ] make/undo move
+      work in progress. All my own work but an LLM is being used to analyze performance (or rather, I used it to create a script that creates a summary of performance data in one to: `make profile` is now a one step option to identify hotspots. further analysis with the help of an LLM suggest a lot of possible speed improvements, so that's where I'll concentrate on myself
+- [ ] evaluate (both board analysis and move ordering)
+      that's where my actual internet lies, so I'll probably will use an LLM to implement iterative deepening, but initially based on very naive move ordering. I might ask it to assist with hashing and transposition tables too, so I can focus on mover order and position analysis.
 
 Because everything is bitboard based, compiling for/on a modern architecture (explicit, or with -march=native) should turn c23 bit manipulation intrinsics into efficient native 64 bit oriented operations.
 
