@@ -1,0 +1,2 @@
+timestamp,tournament_type,engine_a,engine_b,relative_elo,elo_error,nodes,depth,time_control,wins,losses,draws
+"20261220-12:29:07","reference","20261219-15:58:25-ad60f22-chessd","stockfish-elo-1350",-inf,nan,,,"40/10",0,240,0

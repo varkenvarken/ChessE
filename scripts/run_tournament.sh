@@ -11,6 +11,7 @@ depth=${DEPTH:-6}
 cutechess_cli=${CUTECHESS_CLI:-/cutechess/build/cutechess-cli}
 stockfish=${STOCKFISH:-/usr/games/stockfish}
 reference_elo=${REFERENCE_ELO:-1550}
+reference_engine=${REFERENCE_ENGINE:-}
 mode=${1:-all}
 history_dir="$repo_root/history"
 opening_suite="$repo_root/tournaments/UHO_4060_v4.epd"
@@ -58,42 +59,39 @@ if [[ "$mode" == reference ]]; then
     fi
 fi
 
-mapfile -t archived_engines < <(
-    find "$history_dir" -maxdepth 1 -type f -executable -name '*-chessd' -printf '%f\n' |
-        LC_ALL=C sort |
-        if [[ "$mode" == reference ]]; then
-            grep -E '^[0-9]{8}-[0-9]{2}:[0-9]{2}:[0-9]{2}-[[:xdigit:]]{7}-chessd$' || true
-        else
-            cat
-        fi
-)
-required_archives=2
 if [[ "$mode" == reference ]]; then
-    required_archives=1
-fi
-if (( ${#archived_engines[@]} < required_archives )); then
-    if [[ "$mode" == reference ]]; then
-        printf 'tournament: need an executable commit archive in %s\n' "$history_dir" >&2
-    else
-        printf 'tournament: need at least two executable archives in %s\n' "$history_dir" >&2
+    if [[ -z "$reference_engine" ]]; then
+        make --no-print-directory build/chessd
+        reference_engine="$repo_root/build/chessd"
+    elif [[ "$reference_engine" != /* ]]; then
+        reference_engine="$repo_root/$reference_engine"
     fi
-    exit 1
-fi
-
-if [[ "$mode" == reference ]]; then
-    engine_a_name=${archived_engines[-1]}
+    if [[ ! -x "$reference_engine" || -d "$reference_engine" ]]; then
+        printf 'tournament: reference engine is not executable: %s\n' "$reference_engine" >&2
+        exit 1
+    fi
+    engine_a="$reference_engine"
+    engine_a_name=$(basename "$engine_a")
     engine_b_name="stockfish-elo-$reference_elo"
     engine_b="$stockfish"
-    engine_a_options=(option.OwnBook=false)
+    engine_a_options=()
     engine_b_options=(option.UCI_LimitStrength=true "option.UCI_Elo=$reference_elo")
 else
+    mapfile -t archived_engines < <(
+        find "$history_dir" -maxdepth 1 -type f -executable -name '*-chessd' -printf '%f\n' |
+            LC_ALL=C sort
+    )
+    if (( ${#archived_engines[@]} < 2 )); then
+        printf 'tournament: need at least two executable archives in %s\n' "$history_dir" >&2
+        exit 1
+    fi
     engine_a_name=${archived_engines[-2]}
     engine_b_name=${archived_engines[-1]}
+    engine_a="$history_dir/$engine_a_name"
     engine_b="$history_dir/$engine_b_name"
     engine_a_options=(option.OwnBook=false)
     engine_b_options=(option.OwnBook=false)
 fi
-engine_a="$history_dir/$engine_a_name"
 mkdir -p "$output_dir"
 
 if [[ ! -s "$csv_path" ]]; then
@@ -178,6 +176,13 @@ run_tournament() (
     }
     local relative_elo elo_error wins losses draws
     read -r relative_elo elo_error wins losses draws <<< "$metrics"
+
+    if [[ ! "$wins" =~ ^[0-9]+$ || ! "$losses" =~ ^[0-9]+$ || ! "$draws" =~ ^[0-9]+$ ]] ||
+        (( wins + losses + draws != rounds * 2 )); then
+        printf 'tournament: incomplete match (%s-%s-%s; expected %s games); PGN retained: %s\n' \
+            "$wins" "$losses" "$draws" "$((rounds * 2))" "$pgn_path" >&2
+        exit 1
+    fi
 
     printf '"%s","%s","%s","%s",%s,%s,%s,%s,"%s",%s,%s,%s\n' \
         "$run_timestamp" "$tournament_type" "$engine_a_name" "$engine_b_name" \

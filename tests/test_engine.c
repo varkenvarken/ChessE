@@ -662,6 +662,43 @@ static void test_search_terminal_positions(void)
     }
 }
 
+static void test_search_pv_legality(void)
+{
+    const struct { const char *fen; unsigned depth; } cases[] = {
+        {"r1b1k2r/2Q2n2/p7/5p1p/1b3P1N/2p3P1/P1P4P/2KRq3 b - - 3 18", 4},
+        {"7k/8/5KQ1/8/8/8/8/8 w - - 0 1", 4},
+        {"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", 4},
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        Fen fen;
+        snprintf(fen.state, sizeof(fen.state), "%s", cases[i].fen);
+        Board board;
+        assert(parse_fen(&board, &fen));
+        Board original = board;
+        SearchResult result = search_position(&board, (SearchLimits){.depth = cases[i].depth});
+        assert(result.depth == cases[i].depth);
+        assert(result.pv_length > 0 && result.pv_length <= result.depth);
+        assert(MovesAreEqual(&result.pv[0], &result.best_move));
+        assert_board_restored(&board, &original);
+        for (unsigned ply = 0; ply < result.pv_length; ++ply)
+        {
+            MoveList legal;
+            generate_legal_moves(&board, &legal);
+            bool found = false;
+            for (size_t j = 0; j < legal.length; ++j)
+                if (MovesAreEqual(&legal.moves[j], &result.pv[ply]) &&
+                    legal.moves[j].type == result.pv[ply].type)
+                    found = true;
+            if (!found)
+                fprintf(stderr, "illegal PV move at ply %u for %s\n", ply, cases[i].fen);
+            assert(found);
+            Undo undo;
+            make_move(&board, &result.pv[ply], &undo);
+        }
+    }
+}
+
 static void test_fifty_move_rule(void)
 {
     Fen fen = {.state = "7k/8/8/8/8/8/8/K7 b - - 100 51"};
@@ -947,6 +984,7 @@ int main(void)
     test_move_state_updates();
     test_search_against_reference();
     test_search_terminal_positions();
+    test_search_pv_legality();
     test_fifty_move_rule();
     test_zobrist_make_unmake();
     test_search_move_ordering();

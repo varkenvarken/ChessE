@@ -1,7 +1,9 @@
 #define _XOPEN_SOURCE 700
 
 #include "command.h"
+#include "fen.h"
 #include "options.h"
+#include "search.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -110,6 +112,37 @@ static int expect_line(int fd, const char *expected) {
 
 static int expect_line_contains(int fd, const char *expected) {
     return expect_line_match(fd, expected, 1);
+}
+
+static int expect_legal_pv_and_bestmove(int fd, const Fen *fen) {
+    char line[TEST_FILE_BUFFER_SIZE * 2];
+    if (!read_line(fd, line, sizeof(line)) || strncmp(line, "info depth 4 ", 13) != 0)
+        return 0;
+    char *pv = strstr(line, " pv ");
+    Board board;
+    if (pv == NULL || !parse_fen(&board, fen)) return 0;
+    char *save = NULL;
+    char *token = strtok_r(pv + 4, " ", &save);
+    char first[8] = {0};
+    unsigned count = 0;
+    while (token != NULL) {
+        Move parsed;
+        if (!parse_uci_move(token, &parsed)) return 0;
+        MoveList legal;
+        generate_legal_moves(&board, &legal);
+        size_t i;
+        for (i = 0; i < legal.length; ++i)
+            if (MovesAreEqual(&parsed, &legal.moves[i])) break;
+        if (i == legal.length) return 0;
+        if (count++ == 0) snprintf(first, sizeof(first), "%s", token);
+        Undo undo;
+        make_move(&board, &legal.moves[i], &undo);
+        token = strtok_r(NULL, " ", &save);
+    }
+    if (!count || !read_line(fd, line, sizeof(line))) return 0;
+    char expected[32];
+    snprintf(expected, sizeof(expected), "bestmove %s", first);
+    return strcmp(line, expected) == 0;
 }
 
 static int file_contains_strings(const char *path, const char *first,
@@ -347,6 +380,18 @@ int main(void) {
     if (passed) {
         passed = send_command(input_pipe[1], "isready\n") &&
                  expect_line(output_pipe[0], "readyok");
+    }
+    if (passed) {
+        const Fen fen = {.state = "r1b1k2r/2Q2n2/p7/5p1p/1b3P1N/2p3P1/P1P4P/2KRq3 b - - 3 18"};
+        loglevel_t previous = atomic_exchange(&loglevel, LOGLEVEL_NONE);
+        passed = send_command(input_pipe[1],
+                              "position fen r1b1k2r/2Q2n2/p7/5p1p/1b3P1N/2p3P1/P1P4P/2KRq3 b - - 3 18\n") &&
+                 send_command(input_pipe[1], "go depth 4\n") &&
+                 expect_legal_pv_and_bestmove(output_pipe[0], &fen) &&
+                 send_command(input_pipe[1], "ucinewgame\n") &&
+                 send_command(input_pipe[1], "isready\n") &&
+                 expect_line(output_pipe[0], "readyok");
+        atomic_store(&loglevel, previous);
     }
     if (passed) {
         const struct {

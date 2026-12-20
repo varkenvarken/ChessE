@@ -140,6 +140,20 @@ quit
 `go` numeric limits must be non-negative integers; `depth` must be positive.
 Search-limit behavior is still under development.
 
+### Reference tournaments
+
+`./scripts/run_tournament.sh reference` builds the current `build/chessd`
+and plays it against Stockfish. Set `ROUNDS`, `TIMECONTROL`, `REFERENCE_ELO`,
+`STOCKFISH`, and `CUTECHESS_CLI` to configure the match. Each round plays
+two games. To test a particular historical executable instead, set
+`REFERENCE_ENGINE` to its path. Archived executables are not updated by a
+source fix.
+
+Cutechess stops a match by default if an engine disconnects. The script retains
+the PGN but returns an error and does not append a result row when fewer than
+the requested games finish. An `OwnBook` warning from an older invocation is
+harmless: ChessE does not advertise that option.
+
 ChessE also provides a non-standard `get` command for inspecting internal
 board state. Its syntax is:
 

@@ -303,6 +303,8 @@ SearchResult search_position(Board *board, SearchLimits limits)
                 iteration_alpha = score;
                 iteration_score = score;
                 iteration_best = move;
+                /* A replacement line can be shorter than the previous one. */
+                memset(iteration_pv, 0, sizeof(iteration_pv));
                 iteration_pv[0] = move;
                 for (unsigned j = 0; j + 1 < 64; ++j)
                 {
