@@ -205,3 +205,12 @@ tests/                   deterministic engine regression tests
 
 `src/engine/bitmap.c` defines the immutable ray tables declared in
 `include/bitmap.h`. `scripts/bitmap_generator.py` generates their C definitions.
+
+`python3 scripts/piece_square_values.py --header` generates declarations for
+`include/eval.h`; `--source` generates the definitions for `src/engine/eval.c`.
+The generated masks group squares with the same nonzero value for each side.
+The source tables run from White's rank 8 to rank 1, files a to h; Black's
+values are mirrored by rank. `piece_square_values(board)` returns the
+side-to-move positional advantage in centipawns, using the middlegame king
+table. An endgame king table is generated but not selected automatically.
+`eval_position` adds this positional score to the material score used by search.

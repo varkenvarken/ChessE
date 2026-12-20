@@ -27,6 +27,27 @@ static void test_start_position(void)
     assert(board.fullmove_number == 1);
 }
 
+static void test_piece_square_values(void)
+{
+    Board board;
+    set_start_position(&board);
+    assert(piece_square_values(&board) == 0);
+
+    board = (Board){0};
+    board.pieces[WHITE][PIECE_PAWN] = a7 | b7;
+    board.pieces[WHITE][PIECE_ROOK] = a3 | d1;
+    board.pieces[WHITE][PIECE_KNIGHT] = d4;
+    board.pieces[BLACK][PIECE_PAWN] = a2;
+    board.pieces[BLACK][PIECE_ROOK] = d2;
+    board.pieces[BLACK][PIECE_KNIGHT] = a8;
+    board.side_to_move = WHITE;
+    assert(piece_square_values(&board) == 110);
+    assert(eval_position(&board) == 710);
+    board.side_to_move = BLACK;
+    assert(piece_square_values(&board) == -110);
+    assert(eval_position(&board) == -710);
+}
+
 static void test_ray_tables(void)
 {
     assert(rays[0][DIR_N] == (a2 | a3 | a4 | a5 | a6 | a7 | a8));
@@ -564,6 +585,32 @@ static void test_legality_probe_against_reference(void)
     }
 }
 
+static int reference_quiescence(Board *board, int ply)
+{
+    bool checked = in_check(board, board->side_to_move);
+    MoveList moves;
+    generate_legal_moves(board, &moves);
+    if (!moves.length)
+        return checked ? -MATE_SCORE + ply : 0;
+    if (board->halfmove_number >= 100)
+        return 0;
+
+    int best = checked ? -MATE_SCORE : eval_position(board);
+    for (size_t i = 0; i < moves.length; ++i)
+    {
+        Move move = moves.moves[i];
+        if (!checked && !(move.type & (MOVE_CAPTURE | MOVE_EN_PASSANT | MOVE_PROMOTION)))
+            continue;
+        Undo undo;
+        make_move(board, &move, &undo);
+        int score = -reference_quiescence(board, ply + 1);
+        undo_move(board, &undo);
+        if (score > best)
+            best = score;
+    }
+    return best;
+}
+
 static int reference_search(Board *board, unsigned depth, int ply)
 {
     bool checked = in_check(board, board->side_to_move);
@@ -572,7 +619,7 @@ static int reference_search(Board *board, unsigned depth, int ply)
     if (!moves.length)
         return checked ? -MATE_SCORE + ply : 0;
     if (depth == 0)
-        return eval_position(board);
+        return reference_quiescence(board, ply);
 
     int best = -MATE_SCORE;
     for (size_t i = 0; i < moves.length; ++i)
@@ -607,7 +654,7 @@ static void test_search_against_reference(void)
         assert(result.score == expected);
         if (i == 0)
         {
-            assert(expected == 500);
+            assert(expected == 465);
             assert(result.best_move.from == a1 && result.best_move.to == a3);
         }
         assert(result.depth == cases[i].depth);
@@ -755,7 +802,7 @@ static void test_quiescence_search(void)
     Board original = board;
     SearchResult result = search_position(&board, (SearchLimits){.depth = 1});
     assert(result.best_move.from == a1 && result.best_move.to == a2);
-    assert(result.score == 500);
+    assert(result.score == 475);
     assert(result.nodes > 1);
     assert_board_restored(&board, &original);
 }
@@ -965,6 +1012,7 @@ static void test_perft_positions(void)
 int main(void)
 {
     test_start_position();
+    test_piece_square_values();
     test_ray_tables();
     test_pop_lsb();
     test_sliding_attacks();

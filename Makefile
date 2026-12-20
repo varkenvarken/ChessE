@@ -108,6 +108,7 @@ test: build/chessd build/test_engine build/test_uci_protocol build/test_perft_co
 	python3 -m unittest discover -s tests -p test_profile.py
 	python3 -m unittest discover -s tests -p test_benchmark.py
 	python3 -m unittest discover -s tests -p test_tournament.py
+	python3 -m unittest discover -s tests -p test_piece_square_values.py
 	@rebuild="$$( $(MAKE) --no-print-directory -n -W include/chess.h build/chessd )"; \
 	for source in $(filter-out src/engine/bitmap.c,$(ENGINE)) $(UCI); do \
 		printf '%s\n' "$$rebuild" | grep -Fq -- "-c $$source " || \

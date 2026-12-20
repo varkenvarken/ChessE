@@ -40,7 +40,7 @@
         <section class="content-section">
           <h2>What it does</h2>
           <p>A chess GUI sends commands through <a href="https://www.chessprogramming.org/UCI">UCI</a>; ChessE maintains a position, searches legal moves, and returns a best move. The engine uses iterative deepening, negamax with alpha–beta pruning, move ordering, a transposition table, and quiescence search.</p>
-          <p>The current evaluator is deliberately basic: it scores material by adding up piece values. It does not yet assess positional features such as king safety or pawn structure.</p>
+          <p>The current evaluator is deliberately basic: it scores material and piece placement using piece-square tables. It does not assess features such as king safety or pawn structure directly.</p>
         </section>
         <section class="content-section">
           <h2>Reading this site</h2>

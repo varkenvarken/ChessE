@@ -64,7 +64,7 @@
           <h2>Inside the engine</h2>
           <p>The board stores pieces in 64-bit bitboards, along with side to move, castling rights, en-passant state, move counters, occupancy, and attack maps. Move generation produces legal moves; make and undo update and restore the board while the search explores them.</p>
           <p>The search uses <a href="https://www.chessprogramming.org/Negamax">negamax</a> with <a href="https://www.chessprogramming.org/Alpha-Beta">alpha–beta pruning</a>. <a href="https://www.chessprogramming.org/Iterative_Deepening">Iterative deepening</a> repeats the search at increasing depths. Capture ordering and a stored transposition-table move help select promising moves earlier; <a href="https://www.chessprogramming.org/Quiescence_Search">quiescence search</a> continues tactical exploration at the normal depth limit.</p>
-          <p>Evaluation is currently little more than a stub: it sums material values from the side-to-move perspective. It does not evaluate piece activity, king safety, or pawn structure. The <a href="engine.html">engine page</a> follows these components in more detail.</p>
+          <p>Evaluation sums material and piece-square values from the side-to-move perspective. It does not evaluate piece activity, king safety, or pawn structure directly. The <a href="engine.html">engine page</a> follows these components in more detail.</p>
         </section>
         <section class="content-section">
           <h2>Source layout</h2>

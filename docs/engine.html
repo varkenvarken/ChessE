@@ -39,7 +39,7 @@
         </section>
         <section class="content-section">
           <h2>Evaluation</h2>
-          <p>The evaluator counts each side's pawns, knights, bishops, rooks, and queens, multiplies by fixed piece values, and returns the difference from the side to move's perspective. Scores are in centipawns: one pawn is 100. This material-only evaluator is a starting point, not a positional assessment; it does not score king safety, pawn structure, or mobility. See <a href="https://www.chessprogramming.org/Evaluation">evaluation</a>.</p>
+          <p>The evaluator counts each side's pawns, knights, bishops, rooks, and queens, multiplies by fixed piece values, and adds <a href="https://www.chessprogramming.org/Piece-Square_Tables">piece-square values</a> for all pieces. It returns the difference from the side to move's perspective, in centipawns: one pawn is 100. The king uses the middlegame table even in the endgame; king safety, pawn structure, and mobility are not scored directly. See <a href="https://www.chessprogramming.org/Evaluation">evaluation</a>.</p>
         </section>
         <section class="content-section">
           <h2>Negamax and alpha–beta</h2>
