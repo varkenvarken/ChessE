@@ -29,6 +29,7 @@ It is important to :
 
 | Step | Executable |
 | --- | --- |
+| 1 | `history/20261220-12:41:53-d7248a1-chessd` |
 
 ### 1. Iterative deepening and principal variation
 
@@ -38,5 +39,11 @@ It is important to :
 - Preserved node-limit, time-limit, and stop cancellation behavior.
 - Added the principal-variation first-move/state-restoration assertion to engine tests.
 - Verified with `make test` and ran `make benchmark BENCHMARK_DEPTH=6`.
+
+### 2. MVV-LVA move ordering
+
+- Added capture ordering using victim value minus aggressor value.
+- Included en-passant victims and promotion value in the move score.
+- Added a focused engine regression test for a rook capture of a queen.
 
 I myself will then later run a series of tournaments of these executables against stockfish and between themselves to establish their relative strengths.

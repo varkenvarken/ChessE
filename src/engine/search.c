@@ -29,8 +29,30 @@ static bool search_stopped(const SearchContext *context)
 // returns the value of a move. Initially this might be simply the sum of capture and promotion values
 static int move_score(const Board *board, Move move)
 {
-    // TODO: implement
-    return 0;
+    int score = 0;
+    if (move.type & (MOVE_CAPTURE | MOVE_EN_PASSANT))
+    {
+        piece_t victim = PIECE_NONE;
+        if (move.type & MOVE_EN_PASSANT)
+            victim = PIECE_PAWN;
+        else
+        {
+            side_t victim_side;
+            int to_rank = lsb_index(move.to) >> 3;
+            int to_file = lsb_index(move.to) & 7;
+            victim = get_piece(board, to_rank, to_file, &victim_side);
+        }
+
+        side_t aggressor_side;
+        int from_rank = lsb_index(move.from) >> 3;
+        int from_file = lsb_index(move.from) & 7;
+        piece_t aggressor = get_piece(board, from_rank, from_file, &aggressor_side);
+        if (victim != PIECE_NONE)
+            score = piece_values[victim] * 10 - piece_values[aggressor];
+    }
+    if (move.type & MOVE_PROMOTION)
+        score += piece_values[move.promotion] * 10;
+    return score;
 }
 
 static int negamax(Board *board, SearchContext *context, int depth, int alpha, int beta, int ply,
