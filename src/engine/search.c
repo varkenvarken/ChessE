@@ -7,6 +7,33 @@
 #include <time.h>
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
+
+#define TT_SIZE 65536u
+
+typedef enum {
+    TT_EXACT,
+    TT_LOWER,
+    TT_UPPER
+} TTBound;
+
+struct TTEntry {
+    uint64_t key;
+    Move best_move;
+    int score;
+    int depth;
+    TTBound bound;
+};
+
+static struct TTEntry *tt_entry(SearchContext *context, uint64_t key)
+{
+    if (!context->tt)
+    {
+        static struct TTEntry dummy;
+        return &dummy;
+    }
+    return &context->tt[key & (TT_SIZE - 1u)];
+}
 
 static uint64_t now_ms(void)
 {
@@ -62,6 +89,28 @@ static int negamax(Board *board, SearchContext *context, int depth, int alpha, i
     if (search_stopped(context))
         return 0;
 
+    int original_alpha = alpha;
+    int original_beta = beta;
+    struct TTEntry *tt = tt_entry(context, board->zobrist_key);
+    if (tt->key == board->zobrist_key && tt->depth >= depth)
+    {
+        if (tt->bound == TT_EXACT)
+        {
+            pv[0] = tt->best_move;
+            return tt->score;
+        }
+        if (tt->bound == TT_LOWER && tt->score >= beta)
+        {
+            pv[0] = tt->best_move;
+            return tt->score;
+        }
+        if (tt->bound == TT_UPPER && tt->score <= alpha)
+        {
+            pv[0] = tt->best_move;
+            return tt->score;
+        }
+    }
+
     bool checked = in_check(board, board->side_to_move);
     if (depth <= 0)
     {
@@ -87,9 +136,23 @@ static int negamax(Board *board, SearchContext *context, int depth, int alpha, i
     for (size_t i = 0; i < moves.length; ++i)
     {
         size_t best = i;
-        for (size_t j = i + 1; j < moves.length; ++j)
-            if (move_score(board, moves.moves[j]) > move_score(board, moves.moves[best]))
-                best = j;
+        if (tt->key == board->zobrist_key &&
+            MovesAreEqual(&moves.moves[i], &tt->best_move))
+            best = i;
+        else
+        {
+            for (size_t j = i + 1; j < moves.length; ++j)
+            {
+                if (MovesAreEqual(&moves.moves[j], &tt->best_move))
+                {
+                    best = j;
+                    break;
+                }
+                if (move_score(board, moves.moves[j]) >
+                    move_score(board, moves.moves[best]))
+                    best = j;
+            }
+        }
         Move tmp = moves.moves[i];
         moves.moves[i] = moves.moves[best];
         moves.moves[best] = tmp;
@@ -111,6 +174,13 @@ static int negamax(Board *board, SearchContext *context, int depth, int alpha, i
         if (alpha >= beta)
             break;
     }
+    tt_entry(context, board->zobrist_key)->key = board->zobrist_key;
+    tt_entry(context, board->zobrist_key)->best_move = best_move;
+    tt_entry(context, board->zobrist_key)->score = alpha;
+    tt_entry(context, board->zobrist_key)->depth = depth;
+    tt_entry(context, board->zobrist_key)->bound =
+        alpha <= original_alpha ? TT_UPPER :
+        alpha >= original_beta ? TT_LOWER : TT_EXACT;
     return alpha;
 }
 
@@ -128,6 +198,7 @@ SearchResult search_position(Board *board, SearchLimits limits)
     context.node_limit = limits.nodes;
     context.stop_flag = limits.stop;
     context.deadline_ms = limits.movetime_ms ? now_ms() + limits.movetime_ms : 0;
+    context.tt = calloc(TT_SIZE, sizeof(*context.tt));
     if (limits.depth == 0)
         limits.depth = 64;
     if (search_stopped(&context))
@@ -139,6 +210,7 @@ SearchResult search_position(Board *board, SearchLimits limits)
         generate_legal_moves(board, &legal);
         if (legal.length)
             result.best_move = legal.moves[0];
+        free(context.tt);
         return result;
     }
 
@@ -149,6 +221,7 @@ SearchResult search_position(Board *board, SearchLimits limits)
     {
         if (in_check(board, board->side_to_move))
             result.score = -MATE_SCORE;
+        free(context.tt);
         return result;
     }
 
@@ -198,6 +271,7 @@ SearchResult search_position(Board *board, SearchLimits limits)
         }
     }
     result.nodes = context.nodes;
+    free(context.tt);
 
     return result;
 }

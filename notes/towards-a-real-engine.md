@@ -30,6 +30,8 @@ It is important to :
 | Step | Executable |
 | --- | --- |
 | 1 | `history/20261220-12:41:53-d7248a1-chessd` |
+| 2 | `history/20261220-12:42:41-c52d03f-chessd` |
+| 3 | (archived after this commit) |
 
 ### 1. Iterative deepening and principal variation
 
@@ -45,5 +47,11 @@ It is important to :
 - Added capture ordering using victim value minus aggressor value.
 - Included en-passant victims and promotion value in the move score.
 - Added a focused engine regression test for a rook capture of a queen.
+
+### 3. Zobrist hashing and transposition tables
+
+- Added a deterministic zobrist key to `Board`, recomputed after setup and make/move-unmake.
+- Added a 65,536-entry per-search transposition table with exact/lower/upper bounds.
+- Reused TT move hints to improve move ordering and PV propagation.
 
 I myself will then later run a series of tournaments of these executables against stockfish and between themselves to establish their relative strengths.

@@ -25,6 +25,7 @@ typedef struct {
     uint64_t node_limit;
     uint64_t deadline_ms;
     atomic_bool *stop_flag;
+    struct TTEntry *tt;
 } SearchContext;
 
 #define MATE_SCORE 30000

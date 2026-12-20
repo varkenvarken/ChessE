@@ -139,6 +139,67 @@ static void recompute_attacks(Board *board)
     #pragma endregion
 }
 
+static uint64_t zobrist_piece[2][6][64];
+static uint64_t zobrist_side;
+static uint64_t zobrist_castling[2][2];
+static uint64_t zobrist_ep[64];
+static bool zobrist_initialized;
+
+static uint64_t next_zobrist_random(uint64_t *state)
+{
+    uint64_t x = *state;
+    x ^= x >> 12;
+    x ^= x << 25;
+    x ^= x >> 27;
+    *state = x;
+    return x * 2685821657736338717ULL;
+}
+
+static void init_zobrist(void)
+{
+    if (zobrist_initialized)
+        return;
+    uint64_t state = 0x9e3779b97f4a7c15ULL;
+    for (size_t side = 0; side < 2; ++side)
+        for (size_t piece = 0; piece < 6; ++piece)
+            for (size_t square = 0; square < 64; ++square)
+                zobrist_piece[side][piece][square] = next_zobrist_random(&state);
+    zobrist_side = next_zobrist_random(&state);
+    for (size_t side = 0; side < 2; ++side)
+        for (size_t right = 0; right < 2; ++right)
+            zobrist_castling[side][right] = next_zobrist_random(&state);
+    for (size_t square = 0; square < 64; ++square)
+        zobrist_ep[square] = next_zobrist_random(&state);
+    zobrist_initialized = true;
+}
+
+static void recompute_zobrist_key(Board *board)
+{
+    init_zobrist();
+    uint64_t key = 0;
+    for (side_t side = WHITE; side <= BLACK; ++side)
+    {
+        for (piece_t piece = PIECE_PAWN; piece <= PIECE_KING; ++piece)
+        {
+            uint64_t squares = board->pieces[side][piece];
+            while (squares)
+            {
+                int square = pop_lsb(&squares);
+                key ^= zobrist_piece[side][piece][square];
+            }
+        }
+        if (board->king_castling[side])
+            key ^= zobrist_castling[side][0];
+        if (board->queen_castling[side])
+            key ^= zobrist_castling[side][1];
+    }
+    if (board->ep_square)
+        key ^= zobrist_ep[lsb_index(board->ep_square)];
+    if (board->side_to_move == BLACK)
+        key ^= zobrist_side;
+    board->zobrist_key = key;
+}
+
 void recompute_derived_state(Board *board)
 {
     board->occupied[WHITE] = 0ULL;
@@ -149,6 +210,7 @@ void recompute_derived_state(Board *board)
         board->occupied[BLACK] |= board->pieces[BLACK][piece];
     }
     recompute_attacks(board);
+    recompute_zobrist_key(board);
 }
 
 bool in_check(const Board *board, side_t king_to_check)
@@ -300,7 +362,7 @@ void make_move(Board *board, const Move *move, Undo *undo)
     // invert side to move
     board->side_to_move ^= 1;
 
-    recompute_attacks(board);
+    recompute_derived_state(board);
 }
 
 void undo_move(Board *board, const Undo *undo)

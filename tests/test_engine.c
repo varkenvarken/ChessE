@@ -662,6 +662,31 @@ static void test_search_terminal_positions(void)
     }
 }
 
+static void test_zobrist_make_unmake(void)
+{
+    Board board;
+    set_start_position(&board);
+    uint64_t initial_key = board.zobrist_key;
+    MoveList moves;
+    generate_legal_moves(&board, &moves);
+    Move move = {0};
+    for (size_t i = 0; i < moves.length; ++i)
+    {
+        if (MovesAreEqual(&moves.moves[i],
+                          &(Move){.from = e2, .to = e4, .promotion = PIECE_NONE}))
+        {
+            move = moves.moves[i];
+            break;
+        }
+    }
+    assert(move.type != MOVE_NULL);
+    Undo undo;
+    make_move(&board, &move, &undo);
+    assert(board.zobrist_key != initial_key);
+    undo_move(&board, &undo);
+    assert(board.zobrist_key == initial_key);
+}
+
 static void test_search_move_ordering(void)
 {
     Fen fen = {.state = "7k/8/8/8/8/8/q7/R3K3 w - - 0 1"};
@@ -898,6 +923,7 @@ int main(void)
     test_move_state_updates();
     test_search_against_reference();
     test_search_terminal_positions();
+    test_zobrist_make_unmake();
     test_search_move_ordering();
     test_search_cancellation();
     test_perft_positions();
