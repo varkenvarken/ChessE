@@ -112,6 +112,16 @@ static int negamax(Board *board, SearchContext *context, int depth, int alpha, i
     }
 
     bool checked = in_check(board, board->side_to_move);
+    if (board->halfmove_number >= 100)
+    {
+        MoveList terminal_moves;
+        generate_legal_moves(board, &terminal_moves);
+        if (!terminal_moves.length)
+        {
+            return checked ? -MATE_SCORE + ply : 0;
+        }
+        return 0;
+    }
     if (depth <= 0)
     {
         pv[0] = (Move){.from = 0, .to = 0, .promotion = PIECE_NONE, .type = MOVE_NULL};

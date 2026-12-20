@@ -195,6 +195,7 @@ static void recompute_zobrist_key(Board *board)
     }
     if (board->ep_square)
         key ^= zobrist_ep[lsb_index(board->ep_square)];
+    key ^= (uint64_t)board->halfmove_number * 0xA5A5A5A5A5A5A5A5ULL;
     if (board->side_to_move == BLACK)
         key ^= zobrist_side;
     board->zobrist_key = key;

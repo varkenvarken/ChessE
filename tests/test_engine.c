@@ -662,6 +662,17 @@ static void test_search_terminal_positions(void)
     }
 }
 
+static void test_fifty_move_rule(void)
+{
+    Fen fen = {.state = "7k/8/8/8/8/8/8/K7 b - - 100 51"};
+    Board board;
+    assert(parse_fen(&board, &fen));
+    Board original = board;
+    SearchResult result = search_position(&board, (SearchLimits){.depth = 2});
+    assert(result.score == 0);
+    assert_board_restored(&board, &original);
+}
+
 static void test_zobrist_make_unmake(void)
 {
     Board board;
@@ -923,6 +934,7 @@ int main(void)
     test_move_state_updates();
     test_search_against_reference();
     test_search_terminal_positions();
+    test_fifty_move_rule();
     test_zobrist_make_unmake();
     test_search_move_ordering();
     test_search_cancellation();

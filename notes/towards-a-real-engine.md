@@ -31,7 +31,7 @@ It is important to :
 | --- | --- |
 | 1 | `history/20261220-12:41:53-d7248a1-chessd` |
 | 2 | `history/20261220-12:42:41-c52d03f-chessd` |
-| 3 | (archived after this commit) |
+| 3 | `history/20261220-12:44:54-39486ea-chessd` |
 
 ### 1. Iterative deepening and principal variation
 
@@ -53,5 +53,11 @@ It is important to :
 - Added a deterministic zobrist key to `Board`, recomputed after setup and make/move-unmake.
 - Added a 65,536-entry per-search transposition table with exact/lower/upper bounds.
 - Reused TT move hints to improve move ordering and PV propagation.
+
+### 4. Stalemate and fifty-move handling
+
+- Preserved stalemate and checkmate terminal-score handling.
+- Added a fifty-move draw at 100 halfmoves, with checkmate generated before the draw.
+- Included the halfmove count in the zobrist key so TT entries remain draw-state correct.
 
 I myself will then later run a series of tournaments of these executables against stockfish and between themselves to establish their relative strengths.
