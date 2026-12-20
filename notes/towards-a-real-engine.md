@@ -33,7 +33,7 @@ It is important to :
 | 2 | `history/20261220-12:42:41-c52d03f-chessd` |
 | 3 | `history/20261220-12:44:54-39486ea-chessd` |
 | 4 | `history/20261220-12:45:33-e3ce8be-chessd` |
-| 5 | (archived after this commit) |
+| 5 | `history/20261220-12:48:11-8ab21f5-chessd` |
 
 ### 1. Iterative deepening and principal variation
 
