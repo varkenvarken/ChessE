@@ -82,6 +82,58 @@ static int move_score(const Board *board, Move move)
     return score;
 }
 
+static int quiescence(Board *board, SearchContext *context, int alpha, int beta,
+                      int ply)
+{
+    ++context->nodes;
+    if (search_stopped(context))
+        return 0;
+
+    bool checked = in_check(board, board->side_to_move);
+    MoveList moves;
+    generate_legal_moves(board, &moves);
+    if (!moves.length)
+        return checked ? -MATE_SCORE + ply : 0;
+    if (board->halfmove_number >= 100)
+        return 0;
+
+    int stand_pat = eval_position(board);
+    if (!checked)
+    {
+        if (stand_pat >= beta)
+            return beta;
+        if (stand_pat > alpha)
+            alpha = stand_pat;
+    }
+
+    for (size_t i = 0; i < moves.length; ++i)
+    {
+        size_t best = i;
+        for (size_t j = i + 1; j < moves.length; ++j)
+            if (move_score(board, moves.moves[j]) >
+                move_score(board, moves.moves[best]))
+                best = j;
+        Move tmp = moves.moves[i];
+        moves.moves[i] = moves.moves[best];
+        moves.moves[best] = tmp;
+        Move move = moves.moves[i];
+        if (!checked && !(move.type & (MOVE_CAPTURE | MOVE_EN_PASSANT | MOVE_PROMOTION)))
+            continue;
+
+        Undo undo;
+        make_move(board, &move, &undo);
+        int score = -quiescence(board, context, -beta, -alpha, ply + 1);
+        undo_move(board, &undo);
+        if (search_stopped(context))
+            return 0;
+        if (score > alpha)
+            alpha = score;
+        if (alpha >= beta)
+            break;
+    }
+    return alpha;
+}
+
 static int negamax(Board *board, SearchContext *context, int depth, int alpha, int beta, int ply,
                    Move pv[64])
 {
@@ -125,14 +177,7 @@ static int negamax(Board *board, SearchContext *context, int depth, int alpha, i
     if (depth <= 0)
     {
         pv[0] = (Move){.from = 0, .to = 0, .promotion = PIECE_NONE, .type = MOVE_NULL};
-        if (!checked)
-            return eval_position(board);
-
-        MoveList evasions;
-        generate_legal_moves(board, &evasions);
-        if (!evasions.length)
-            return -MATE_SCORE + ply;
-        return eval_position(board);
+        return quiescence(board, context, alpha, beta, ply);
     }
 
     MoveList moves;

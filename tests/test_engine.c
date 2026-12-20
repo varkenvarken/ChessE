@@ -710,6 +710,19 @@ static void test_search_move_ordering(void)
     assert_board_restored(&board, &original);
 }
 
+static void test_quiescence_search(void)
+{
+    Fen fen = {.state = "7k/8/8/8/8/8/q7/R3K3 w - - 0 1"};
+    Board board;
+    assert(parse_fen(&board, &fen));
+    Board original = board;
+    SearchResult result = search_position(&board, (SearchLimits){.depth = 1});
+    assert(result.best_move.from == a1 && result.best_move.to == a2);
+    assert(result.score == 500);
+    assert(result.nodes > 1);
+    assert_board_restored(&board, &original);
+}
+
 static void test_search_cancellation(void)
 {
     Board board;
@@ -937,6 +950,7 @@ int main(void)
     test_fifty_move_rule();
     test_zobrist_make_unmake();
     test_search_move_ordering();
+    test_quiescence_search();
     test_search_cancellation();
     test_perft_positions();
     puts("all current engine tests passed");

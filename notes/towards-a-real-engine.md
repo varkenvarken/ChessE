@@ -32,6 +32,8 @@ It is important to :
 | 1 | `history/20261220-12:41:53-d7248a1-chessd` |
 | 2 | `history/20261220-12:42:41-c52d03f-chessd` |
 | 3 | `history/20261220-12:44:54-39486ea-chessd` |
+| 4 | `history/20261220-12:45:33-e3ce8be-chessd` |
+| 5 | (archived after this commit) |
 
 ### 1. Iterative deepening and principal variation
 
@@ -59,5 +61,11 @@ It is important to :
 - Preserved stalemate and checkmate terminal-score handling.
 - Added a fifty-move draw at 100 halfmoves, with checkmate generated before the draw.
 - Included the halfmove count in the zobrist key so TT entries remain draw-state correct.
+
+### 5. Quiescence search
+
+- Added capture-and-promotion-only search at and beyond the leaf horizon.
+- Added stand-pat cutoff, check evasions, and MVV-LVA ordering inside quiescence.
+- Preserved mate, stalemate, and fifty-move precedence before leaf evaluation.
 
 I myself will then later run a series of tournaments of these executables against stockfish and between themselves to establish their relative strengths.
