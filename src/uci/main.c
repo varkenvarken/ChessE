@@ -40,13 +40,23 @@ static void *run_search(void *arg)
     if (result.depth)
     {
         if (result.score > 29900)
-            printf("info depth %u score mate %d nodes %llu", result.depth,
+            printf("info depth %u score mate %d nodes %llu pv", result.depth,
                    (30000 - result.score + 1) / 2, (unsigned long long)result.nodes);
         else if (result.score < -29900)
-            printf("info depth %u score mate %d nodes %llu", result.depth,
+            printf("info depth %u score mate %d nodes %llu pv", result.depth,
                    -(30000 + result.score + 1) / 2, (unsigned long long)result.nodes);
         else
-            printf("info depth %u score cp %d nodes %llu", result.depth, result.score, (unsigned long long)result.nodes);
+            printf("info depth %u score cp %d nodes %llu pv", result.depth, result.score,
+                   (unsigned long long)result.nodes);
+        Board pv_board = worker->board;
+        for (unsigned i = 0; i < result.pv_length; ++i)
+        {
+            char pv_move[8];
+            Move_to_Text(&pv_board, &result.pv[i], sizeof(pv_move), pv_move);
+            printf(" %s", pv_move);
+            Undo undo;
+            make_move(&pv_board, &result.pv[i], &undo);
+        }
         putchar('\n');
     }
     printf("bestmove %s\n", move);

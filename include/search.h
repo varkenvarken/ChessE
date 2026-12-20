@@ -16,6 +16,8 @@ typedef struct {
     int score;
     uint64_t nodes;
     unsigned depth;
+    Move pv[64];
+    unsigned pv_length;
  } SearchResult;
 
 typedef struct {

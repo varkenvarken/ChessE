@@ -612,6 +612,8 @@ static void test_search_against_reference(void)
         }
         assert(result.depth == cases[i].depth);
         assert(result.nodes > 0);
+        assert(result.pv_length > 0);
+        assert(MovesAreEqual(&result.pv[0], &result.best_move));
         assert(has_move(&legal, result.best_move.from, result.best_move.to,
                         result.best_move.promotion));
         assert_board_restored(&board, &original);

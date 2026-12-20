@@ -33,7 +33,8 @@ static int move_score(const Board *board, Move move)
     return 0;
 }
 
-static int negamax(Board *board, SearchContext *context, int depth, int alpha, int beta, int ply)
+static int negamax(Board *board, SearchContext *context, int depth, int alpha, int beta, int ply,
+                   Move pv[64])
 {
     ++context->nodes;
     if (search_stopped(context))
@@ -42,6 +43,7 @@ static int negamax(Board *board, SearchContext *context, int depth, int alpha, i
     bool checked = in_check(board, board->side_to_move);
     if (depth <= 0)
     {
+        pv[0] = (Move){.from = 0, .to = 0, .promotion = PIECE_NONE, .type = MOVE_NULL};
         if (!checked)
             return eval_position(board);
 
@@ -52,14 +54,14 @@ static int negamax(Board *board, SearchContext *context, int depth, int alpha, i
         return eval_position(board);
     }
 
-    int original_alpha = alpha;
     MoveList moves;
     generate_legal_moves(board, &moves);
     if (!moves.length)
         return in_check(board, board->side_to_move) ? -MATE_SCORE + ply : 0;
 
     Move best_move = moves.moves[0];
-    int original_beta = beta;
+    Move child_pv[64];
+    pv[0] = moves.moves[0];
     for (size_t i = 0; i < moves.length; ++i)
     {
         size_t best = i;
@@ -71,7 +73,8 @@ static int negamax(Board *board, SearchContext *context, int depth, int alpha, i
         moves.moves[best] = tmp;
         Undo undo;
         make_move(board, moves.moves + i, &undo);
-        int score = -negamax(board, context, depth - 1, -beta, -alpha, ply + 1);
+        memset(child_pv, 0, sizeof(child_pv));
+        int score = -negamax(board, context, depth - 1, -beta, -alpha, ply + 1, child_pv);
         undo_move(board, &undo);
         if (search_stopped(context))
             return 0;
@@ -79,6 +82,9 @@ static int negamax(Board *board, SearchContext *context, int depth, int alpha, i
         {
             alpha = score;
             best_move = moves.moves[i];
+            pv[0] = best_move;
+            for (int j = 0; j < 64 - 1 && j < depth - 1; ++j)
+                pv[j + 1] = child_pv[j];
         }
         if (alpha >= beta)
             break;
@@ -92,7 +98,8 @@ SearchResult search_position(Board *board, SearchLimits limits)
         .best_move = {.from = 0, .to = 0, .promotion = PIECE_NONE, .type = MOVE_NULL},
         .depth = 0,
         .nodes = 0,
-        .score = 0};
+        .score = 0,
+        .pv_length = 0};
 
     SearchContext context;
     memset(&context, 0, sizeof(context));
@@ -101,6 +108,17 @@ SearchResult search_position(Board *board, SearchLimits limits)
     context.deadline_ms = limits.movetime_ms ? now_ms() + limits.movetime_ms : 0;
     if (limits.depth == 0)
         limits.depth = 64;
+    if (search_stopped(&context))
+    {
+        context.nodes = 1;
+        result.nodes = context.nodes;
+        result.best_move = (Move){.from = 0, .to = 0, .promotion = PIECE_NONE, .type = MOVE_NULL};
+        MoveList legal;
+        generate_legal_moves(board, &legal);
+        if (legal.length)
+            result.best_move = legal.moves[0];
+        return result;
+    }
 
     // check if side to move is mated
     MoveList legal;
@@ -112,29 +130,49 @@ SearchResult search_position(Board *board, SearchLimits limits)
         return result;
     }
 
-    // TODO: order moves (necessay at root level?)
-
-    // negamax with alpha-beta pruning
-    // no iterative deepening yet
-
     result.best_move = legal.moves[0];
-    result.score = negamax(board, &context, limits.depth, -MATE_SCORE, MATE_SCORE, 0);
-    result.depth = limits.depth;
-    result.nodes = context.nodes;
-    if (search_stopped(&context))
-        return result;
-
-    for (int move_i = 0; move_i < legal.length; move_i++)
+    for (unsigned iteration = 1; iteration <= limits.depth && !search_stopped(&context); ++iteration)
     {
-        Move move = legal.moves[move_i];
-        Undo undo;
-        make_move(board, &move, &undo);
-        int score = -negamax(board, &context, limits.depth - 1, -MATE_SCORE, MATE_SCORE, 0);
-        undo_move(board, &undo);
-        if (score > result.score)
+        Move iteration_pv[64] = {0};
+        Move iteration_best = result.best_move;
+        int iteration_alpha = -MATE_SCORE;
+        int iteration_score = -MATE_SCORE;
+        for (size_t move_i = 0; move_i < legal.length; ++move_i)
         {
-            result.score = score;
-            result.best_move = move;
+            Move move = legal.moves[move_i];
+            Undo undo;
+            make_move(board, &move, &undo);
+            Move child_pv[64] = {0};
+            int score = -negamax(board, &context, (int)iteration - 1,
+                                 -MATE_SCORE, -iteration_alpha, 1, child_pv);
+            undo_move(board, &undo);
+            if (search_stopped(&context))
+                break;
+            if (score > iteration_alpha)
+            {
+                iteration_alpha = score;
+                iteration_score = score;
+                iteration_best = move;
+                iteration_pv[0] = move;
+                for (unsigned j = 0; j + 1 < 64; ++j)
+                {
+                    if (child_pv[j].type == MOVE_NULL)
+                        break;
+                    iteration_pv[j + 1] = child_pv[j];
+                }
+            }
+        }
+        if (search_stopped(&context))
+            break;
+        result.depth = iteration;
+        result.score = iteration_score;
+        result.best_move = iteration_best;
+        result.pv_length = 0;
+        for (unsigned i = 0; i < 64; ++i)
+        {
+            if (iteration_pv[i].type == MOVE_NULL)
+                break;
+            result.pv[result.pv_length++] = iteration_pv[i];
         }
     }
     result.nodes = context.nodes;
