@@ -3,81 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ChessE's recorded benchmark results, performance experiments, and development milestones.">
+  <meta name="description" content="ChessE's development from basic move generation to search heuristics.">
   <title>State of play — ChessE</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar"><div class="topbar-inner">
-    <a class="brand" href="index.html"><img src="ChessE-logo.svg" alt=""><span class="brand-name">ChessE</span><span class="brand-subtitle">A chess engine, explored.</span></a>
-    <span class="topbar-note">An engine in progress <span aria-hidden="true">✦</span> Open source</span>
-    <details class="mobile-menu"><summary><span class="hamburger" aria-hidden="true"></span> Menu</summary><nav aria-label="Mobile navigation"><ul class="nav-list">
-      <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li><li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li><li><a href="engine.html"><span class="nav-number">03</span> The engine</a></li><li><a href="state-of-play.html" aria-current="page"><span class="nav-number">04</span> State of play</a></li>
-    </ul></nav></details>
+    <a class="brand" href="index.html"><img src="ChessE-logo.svg" alt="" width="40" height="40"><span class="brand-name">ChessE</span></a>
+    <details class="mobile-menu"><summary><span class="hamburger" aria-hidden="true"></span> Menu</summary>
+      <nav aria-label="Mobile navigation"><ul class="nav-list">
+        <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li>
+        <li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li>
+        <li><a href="engine.html"><span class="nav-number">03</span> Engine</a></li>
+        <li><a href="state-of-play.html" aria-current="page"><span class="nav-number">04</span> State of play</a></li>
+      </ul></nav>
+    </details>
   </div></header>
   <div class="layout">
     <main class="content" id="main">
-      <section class="hero"><p class="eyebrow">04 / State of play</p><h1>Progress, with<br><span>numbers attached.</span></h1><p class="lead">A snapshot of what has been built, what has been measured, and what those measurements actually tell us.</p></section>
-
-      <section class="content-section">
-        <div class="section-heading"><span class="section-number">01 /</span><h2>The search benchmark.</h2></div>
-        <div class="prose"><p>This earlier position-suite run searched opening, middlegame, and endgame positions to depth 6. It was recorded on 18 December 2026 with Git HEAD <a href="https://github.com/varkenvarken/ChessE/commit/0710919"><code>0710919</code></a>. The CSV contains a later run as well; the recorded hash identifies HEAD, not whether the working tree was clean.</p></div>
-        <div class="metrics">
-          <div class="metric"><span class="metric-label">Opening</span><strong class="metric-value">2.10M</strong><span class="metric-unit">nodes / CPU second</span></div>
-          <div class="metric"><span class="metric-label">Middlegame</span><strong class="metric-value">1.96M</strong><span class="metric-unit">nodes / CPU second</span></div>
-          <div class="metric"><span class="metric-label">Endgame</span><strong class="metric-value">10.54M</strong><span class="metric-unit">nodes / CPU second</span></div>
-          <div class="metric"><span class="metric-label">Overall</span><strong class="metric-value">2.03M</strong><span class="metric-unit">nodes / CPU second</span></div>
-        </div>
-        <div class="callout"><p>Each rate is total reported search nodes divided by the engine process’s user + kernel CPU time for that group. Overall is total nodes divided by total CPU time, <strong>not</strong> the arithmetic mean of the three rates. CPU time can include command handling and all engine threads.</p></div>
-        <p><a class="text-link" href="https://github.com/varkenvarken/ChessE/blob/main/benchmarks/benchmarks-cpu.csv">View the recorded CSV ↗</a></p>
-      </section>
-
-      <section class="content-section">
-        <div class="section-heading"><span class="section-number">02 /</span><h2>One move-generation experiment.</h2></div>
-        <div class="prose"><p>Restoring cached occupancy and attack maps on undo removed a complete derived-state rebuild from each undo. The same start-position <code>perft 5</code> workload reported the following rates in a single environment:</p></div>
-        <div class="table-wrap" role="region" aria-label="Perft experiment results; scroll horizontally if needed" tabindex="0"><table>
-          <thead><tr><th scope="col">Implementation</th><th scope="col">Perft NPS</th><th scope="col">Observation</th></tr></thead>
-          <tbody>
-            <tr><td>Before cached undo</td><td>2.9 million</td><td>One baseline run</td></tr>
-            <tr><td>After cached undo</td><td>4.8–5.1 million</td><td>Three runs; about 1.7–1.8× the baseline</td></tr>
-            <tr><td>Board snapshot alias</td><td>4.8–5.2 million</td><td>Three runs; overlapping comparison range, no dependable speed change established</td></tr>
-          </tbody>
-        </table></div>
-        <div class="prose"><p>Each run counted 5,072,212 nodes across depths 1–5. The perft rate uses elapsed time in the perft calls, while the search benchmark above uses process CPU time and a different workload. They are not directly comparable. Run-to-run variation and limited samples also constrain the conclusions.</p><p><a href="https://github.com/varkenvarken/ChessE/blob/main/notes/move-generation.md">Read the experiment and implementation notes ↗</a></p></div>
-        <div class="prose"><h3>Sliding attacks: scans or lookup?</h3><p>Five alternating depth-6 position-suite runs on a Ryzen 7 7700X compared the original blocker loops, nearest-blocker scans, and BMI2 PEXT lookups. The table shows median overall search throughput, calculated using process CPU time:</p></div>
-        <div class="table-wrap" role="region" aria-label="Sliding attack benchmark results; scroll horizontally if needed" tabindex="0"><table>
-          <thead><tr><th scope="col">Implementation</th><th scope="col">Median nodes / CPU second</th><th scope="col">Relative to nearest blocker</th></tr></thead>
-          <tbody>
-            <tr><td>Original loops</td><td>2.15 million</td><td>0.85×</td></tr>
-            <tr><td>Nearest blocker</td><td>2.54 million</td><td>1.00×</td></tr>
-            <tr><td>PEXT lookup</td><td>6.66 million</td><td>2.63×</td></tr>
-          </tbody>
-        </table></div>
-        <div class="prose"><p>PEXT was selected for this BMI2 machine; its tables use about 841 KiB, and the result does not predict performance on other CPUs. Search node counts matched for every position and run. The standard endgames contain no sliders; a separate six-position slider endgame suite also favored PEXT, by 1.49× over nearest blocker. <a href="https://github.com/varkenvarken/ChessE/blob/main/notes/sliding-ray-optimization.md">Read the methods, ranges, correctness checks and limitations ↗</a></p></div>
-        <div class="prose"><h3>King-safety probes without make/undo</h3><p>On the same CPU model, five alternating depth-6 position-suite comparisons gave median overall rates of 6.84 million nodes per CPU second before and 16.55 million after replacing legality-probe make/undo with hypothetical king-safety checks. The median paired ratio was 2.42×. Node counts, scores and best moves matched in the comparison. These are measurements of one machine and workload, not a playing-strength claim. <a href="https://github.com/varkenvarken/ChessE/blob/main/notes/move-generation-new-optimizations.md">Read the methodology and results ↗</a></p></div>
-        <div class="prose"><h3>Incremental occupancy</h3><p>Ten counterbalanced depth-6 comparisons on the Ryzen 7 7700X gave median overall rates of 15.80 million nodes per CPU second before and 16.69 million after updating occupancy during make. The median paired ratio was 1.054×; two short endgame positions showed slight median regressions. Counts, scores and best moves matched. <a href="https://github.com/varkenvarken/ChessE/blob/main/notes/move-generation-new-optimizations.md">Read the measurements and limitations ↗</a></p></div>
-      </section>
-
-      <section class="content-section">
-        <div class="section-heading"><span class="section-number">03 /</span><h2>How we got here.</h2></div>
-        <ol class="timeline">
-          <li><time datetime="2026-12-17">17 DEC 2026</time><div><strong>Move generation takes shape</strong><p>Pawn, knight, bishop, rook, queen, and king generation were built out, including special-move work. The evaluator was expanded to count material.</p></div></li>
-          <li><time datetime="2026-12-18">18 DEC 2026</time><div><strong>Restore rather than rebuild</strong><p>Undo began restoring derived bitboards instead of recomputing them. A later change made <code>Undo</code> a complete board snapshot.</p></div></li>
-          <li><time datetime="2026-12-18">18 DEC 2026</time><div><strong>Make the cost visible</strong><p>User-space cycle profiling and a generated hotspot report were added; benchmark timing moved to process CPU time, with results kept separately from earlier wall-clock results.</p></div></li>
-          <li><time datetime="2026-12-18">18 DEC 2026</time><div><strong>Test more of the surface</strong><p>Additional FEN, command, and search tests expanded coverage, while coverage runs were made repeatable.</p></div></li>
-        </ol>
-      </section>
-
-      <section class="content-section">
-        <div class="section-heading"><span class="section-number">04 /</span><h2>What the profile suggests.</h2></div>
-        <div class="intro-grid"><p class="section-kicker">Measure the hot path before deciding what to optimize next.</p><div><p>In a new start-position depth-7 PEXT profile, <code>make_move</code> and <code>recompute_derived_state</code> accounted for 50.50% and 32.27% of sampled user-space cycles by self overhead. Attribution can include inlined work; the percentages describe this one recording, not all positions.</p><p>The search still has known correctness limitations, including a possible mismatch between root score and reported best move. Faster nodes alone do not establish stronger or correct play.</p><a class="text-link" href="https://github.com/varkenvarken/ChessE/blob/main/notes/sliding-ray-optimization.md">Read the comparison notes ↗</a></div></div>
-      </section>
-      <footer class="page-footer"><p>ChessE · State of play</p><p><a href="https://github.com/varkenvarken/ChessE">View on GitHub ↗</a></p></footer>
+      <article class="article">
+        <header class="page-intro">
+          <h1>State of play</h1>
+          <p>From a basic working engine to faster move generation and more selective search.</p>
+        </header>
+        <section class="content-section">
+          <h2>Starting with a basic engine</h2>
+          <p>ChessE began with engine mechanics from ChessD: a board, move generation, a material-count evaluator, and negamax search. Work on legal moves included special cases such as promotions, castling, and en passant. <a href="https://www.chessprogramming.org/Perft">Perft</a> counts and make/undo tests provide checks on move generation and state restoration.</p>
+        </section>
+        <section class="content-section">
+          <h2>Measuring nodes per second</h2>
+          <p>Once move generation worked, the focus shifted to the cost of exploring positions. Experiments included restoring board snapshots on undo, PEXT lookup tables for sliding attacks, king-safety checks without making every candidate, and incremental occupancy updates.</p>
+          <p>In one depth-6 comparison on a Ryzen 7 7700X, the median overall search throughput rose from 6.84 million to 16.55 million nodes per CPU second after changing the legality checks. That result describes that machine and workload, not every position or a measure of playing strength. The <a href="https://github.com/varkenvarken/ChessE/blob/main/notes/move-generation-new-optimizations.md">experiment notes</a> give the methods and limitations; the <a href="https://github.com/varkenvarken/ChessE/blob/main/notes/sliding-ray-optimization.md">sliding attack notes</a> describe the PEXT comparison.</p>
+        </section>
+        <section class="content-section">
+          <h2>Improving the search</h2>
+          <p>Higher throughput alone did not make the basic engine competitive in an initial tournament against Stockfish at a restricted Elo. The next steps kept evaluation material-only while adding <a href="https://www.chessprogramming.org/Iterative_Deepening">iterative deepening</a> and principal variations, <a href="https://www.chessprogramming.org/Move_Ordering">move ordering</a>, a <a href="https://www.chessprogramming.org/Transposition_Table">transposition table</a>, draw handling, and <a href="https://www.chessprogramming.org/Quiescence_Search">quiescence search</a>.</p>
+          <p>The <a href="https://github.com/varkenvarken/ChessE/blob/main/notes/towards-a-real-engine.md">implementation notes</a> record the steps and archived executables. Subsequent testing exposed an illegal principal variation that could terminate a tournament; the PV replacement logic was corrected and regression tests were added.</p>
+        </section>
+        <section class="content-section">
+          <h2>What measurements tell us</h2>
+          <p>Perft checks move counts, while the position-suite benchmark reports search nodes per process CPU second. Search enhancements can change both which nodes are visited and what a node represents, so NPS across different search versions is not a direct measure of playing strength. Tournament results are a separate measurement, sensitive to opponents, time controls, openings, and sample size.</p>
+          <p>The <a href="https://github.com/varkenvarken/ChessE/blob/main/benchmarks/benchmarks-cpu.csv">benchmark CSV</a> records runs; the <a href="https://github.com/varkenvarken/ChessE#build-and-tests">README</a> explains how to run tests, profiles, and benchmarks. Evaluation remains material-only, leaving positional evaluation and further search and draw-rule work for later.</p>
+        </section>
+      </article>
+      <footer class="page-footer"><p>ChessE · <a href="https://github.com/varkenvarken/ChessE">Source on GitHub</a></p></footer>
     </main>
-    <aside class="sidebar" aria-label="Site sidebar"><div class="sidebar-inner"><p class="sidebar-heading meta">Explore the project</p><nav aria-label="Main navigation"><ul class="nav-list">
-      <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li><li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li><li><a href="engine.html"><span class="nav-number">03</span> The engine</a></li><li><a href="state-of-play.html" aria-current="page"><span class="nav-number">04</span> State of play</a></li>
-    </ul></nav><div class="sidebar-foot">A little more about the bits behind the board.<br><br><a href="https://github.com/varkenvarken/ChessE">Source on GitHub ↗</a></div></div></aside>
+    <aside class="sidebar"><div class="sidebar-inner">
+      <p class="sidebar-heading">Explore the project</p>
+      <nav aria-label="Main navigation"><ul class="nav-list">
+        <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li>
+        <li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li>
+        <li><a href="engine.html"><span class="nav-number">03</span> Engine</a></li>
+        <li><a href="state-of-play.html" aria-current="page"><span class="nav-number">04</span> State of play</a></li>
+      </ul></nav>
+      <div class="sidebar-foot"><a href="https://github.com/varkenvarken/ChessE">Source on GitHub</a></div>
+    </div></aside>
   </div>
 </body>
 </html>

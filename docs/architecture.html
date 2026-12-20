@@ -3,64 +3,86 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="How ChessE's UCI interface, board representation, and search engine fit together.">
+  <meta name="description" content="The relationship between a chess client, ChessE's UCI interface, and its engine.">
   <title>Architecture — ChessE</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar"><div class="topbar-inner">
-    <a class="brand" href="index.html"><img src="ChessE-logo.svg" alt=""><span class="brand-name">ChessE</span><span class="brand-subtitle">A chess engine, explored.</span></a>
-    <span class="topbar-note">An engine in progress <span aria-hidden="true">✦</span> Open source</span>
-    <details class="mobile-menu"><summary><span class="hamburger" aria-hidden="true"></span> Menu</summary><nav aria-label="Mobile navigation"><ul class="nav-list">
-      <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li><li><a href="architecture.html" aria-current="page"><span class="nav-number">02</span> Architecture</a></li><li><a href="engine.html"><span class="nav-number">03</span> The engine</a></li><li><a href="state-of-play.html"><span class="nav-number">04</span> State of play</a></li>
-    </ul></nav></details>
+    <a class="brand" href="index.html"><img src="ChessE-logo.svg" alt="" width="40" height="40"><span class="brand-name">ChessE</span></a>
+    <details class="mobile-menu"><summary><span class="hamburger" aria-hidden="true"></span> Menu</summary>
+      <nav aria-label="Mobile navigation"><ul class="nav-list">
+        <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li>
+        <li><a href="architecture.html" aria-current="page"><span class="nav-number">02</span> Architecture</a></li>
+        <li><a href="engine.html"><span class="nav-number">03</span> Engine</a></li>
+        <li><a href="state-of-play.html"><span class="nav-number">04</span> State of play</a></li>
+      </ul></nav>
+    </details>
   </div></header>
   <div class="layout">
     <main class="content" id="main">
-      <section class="hero"><p class="eyebrow">02 / Architecture</p><h1>From command<br>to <span>candidate.</span></h1><p class="lead">A small protocol-facing layer speaks to the outside world. The engine underneath represents the position, generates moves, and searches for a reply.</p></section>
-
-      <section class="content-section">
-        <div class="section-heading"><span class="section-number">01 /</span><h2>Two sides of the conversation.</h2></div>
-        <div class="prose"><p>A chess GUI or other UCI client sends text commands to the ChessE executable over standard input and receives responses on standard output. The UCI layer translates those commands into engine operations; the engine does not need to know about the GUI.</p></div>
-        <figure>
-          <div class="flow">
-            <div class="flow-node"><strong>UCI client</strong><span>GUI or other controller sends commands and receives results.</span></div>
-            <div class="flow-arrow" aria-hidden="true">↔</div>
-            <div class="flow-node"><strong>UCI layer</strong><span>Parses commands, sets positions, manages the search worker, and reports replies.</span></div>
-            <div class="flow-arrow" aria-hidden="true">↔</div>
-            <div class="flow-node"><strong>Engine core</strong><span>Maintains board state, generates legal moves, evaluates, and searches.</span></div>
-          </div>
-          <figcaption>Information flows both ways: a command becomes an engine operation; a search result becomes a UCI response.</figcaption>
-        </figure>
-      </section>
-
-      <section class="content-section">
-        <div class="section-heading"><span class="section-number">02 /</span><h2>One search, end to end.</h2></div>
-        <div class="prose"><ol>
-          <li><strong>Set the position.</strong> The client sends <code>position startpos</code> or a FEN position, optionally followed by moves. The UCI code validates and converts it into the internal board.</li>
-          <li><strong>Start thinking.</strong> A <code>go</code> command starts a worker thread with a board and search limits. This keeps the command loop available to process <code>stop</code>.</li>
-          <li><strong>Explore moves.</strong> The engine generates legal moves and searches them with negamax and alpha–beta pruning. Make and undo let it explore without losing the original position.</li>
-          <li><strong>Return a result.</strong> The worker reports a <code>bestmove</code> and, when a depth is reported, an <code>info</code> line. A stopped search is governed by the current search-limit implementation.</li>
-        </ol></div>
-        <div class="callout"><p><strong>A useful boundary:</strong> UCI is the text protocol, not the chess engine itself. The same board and search operations can also be exercised directly by the engine tests.</p></div>
-      </section>
-
-      <section class="content-section">
-        <div class="section-heading"><span class="section-number">03 /</span><h2>Inside the board.</h2></div>
-        <div class="intro-grid"><p class="section-kicker">A square is a bit. A set of squares fits in a single 64-bit word.</p><div><p>Piece bitboards, occupancy and attack maps capture the position in compact form. Square numbering starts at a1 as bit 0 and ends at h8 as bit 63.</p><p>Rook and bishop attacks use BMI2 PEXT to index occupancy-dependent lookup tables; a queen combines both results. A lookup reaches the first blocker, and friendly-occupied squares are filtered out. Tables are initialized before the search starts; the build and CPU must support BMI2.</p><p>Legal-move filtering checks king safety against hypothetical occupancy and attacker bitboards without modifying the board; en passant and castling adjust that occupancy for both moved pieces. For moves actually explored, a complete board snapshot is saved for undo, occupancy is updated incrementally, and both attack maps are rebuilt. Undo restores the parent position including derived maps.</p><p>The board also carries side to move, castling rights, en-passant state, and move counters.</p></div></div>
-        <div class="cards">
-          <article class="card"><span class="card-index">I / INTERFACE</span><h3>UCI &amp; helpers</h3><p><code>src/uci/</code> handles protocol commands, threading, FEN, display, and opening-book I/O.</p></article>
-          <article class="card"><span class="card-index">II / POSITION</span><h3>Board &amp; moves</h3><p><code>src/engine/</code> maintains the bitboards, makes and unmakes moves, and checks legality.</p></article>
-          <article class="card"><span class="card-index">III / SEARCH</span><h3>Evaluation</h3><p>The engine scores positions and explores the resulting game tree. The current evaluator counts material.</p></article>
-        </div>
-        <a class="text-link" href="engine.html">Explore negamax <span aria-hidden="true">→</span></a>
-      </section>
-      <footer class="page-footer"><p>ChessE · Architecture</p><p><a href="https://github.com/varkenvarken/ChessE">View on GitHub ↗</a></p></footer>
+      <article class="article">
+        <header class="page-intro">
+          <h1>Architecture</h1>
+          <p>How a client command becomes a search and a move.</p>
+        </header>
+        <section class="content-section">
+          <h2>Client, UCI server, and engine</h2>
+          <p>A chess GUI or tournament manager is the client. It starts ChessE as a process and communicates using text on standard input and output. The <a href="https://www.chessprogramming.org/UCI">UCI</a> protocol defines commands such as <code>position</code>, <code>go</code>, and <code>stop</code>, and responses such as <code>info</code> and <code>bestmove</code>.</p>
+          <p>ChessE's protocol-facing code acts as the UCI server: it parses commands, validates positions and moves, starts a search worker, and formats the result. The engine core works with boards and moves rather than GUI messages. The server and engine are parts of the same executable, not separate network services.</p>
+          <figure class="diagram">
+            <svg viewBox="0 0 420 340" role="img" aria-labelledby="architecture-title architecture-desc" xmlns="http://www.w3.org/2000/svg">
+              <title id="architecture-title">Client to engine communication</title>
+              <desc id="architecture-desc">A chess client exchanges UCI text with ChessE's UCI server. The server invokes the engine core and receives search results.</desc>
+              <rect x="48" y="12" width="324" height="66" rx="4" fill="#fff" stroke="#8c294d" stroke-width="2"/>
+              <text class="diagram-title" x="210" y="39" text-anchor="middle">Chess client</text>
+              <text class="diagram-note" x="210" y="61" text-anchor="middle">GUI or tournament manager</text>
+              <path d="M175 84v39m0 0-5-7m5 7 5-7 M245 123V84m0 0-5 7m5-7 5 7" fill="none" stroke="#8c294d" stroke-width="2"/>
+              <text class="diagram-note" x="210" y="107" text-anchor="middle">UCI</text>
+              <rect x="48" y="130" width="324" height="66" rx="4" fill="#f2e9ed" stroke="#8c294d" stroke-width="2"/>
+              <text class="diagram-title" x="210" y="157" text-anchor="middle">ChessE UCI server</text>
+              <text class="diagram-note" x="210" y="179" text-anchor="middle">Commands and worker control</text>
+              <path d="M175 202v39m0 0-5-7m5 7 5-7 M245 241v-39m0 0-5 7m5-7 5 7" fill="none" stroke="#8c294d" stroke-width="2"/>
+              <rect x="48" y="248" width="324" height="66" rx="4" fill="#fff" stroke="#8c294d" stroke-width="2"/>
+              <text class="diagram-title" x="210" y="275" text-anchor="middle">Engine core</text>
+              <text class="diagram-note" x="210" y="297" text-anchor="middle">Board, moves, search, evaluation</text>
+            </svg>
+            <figcaption>The client and ChessE communicate through UCI; the server calls the engine core within the ChessE process.</figcaption>
+          </figure>
+        </section>
+        <section class="content-section">
+          <h2>From position to result</h2>
+          <ol>
+            <li>The client sends a starting position or a <a href="https://www.chessprogramming.org/Forsyth-Edwards_Notation">FEN</a>, optionally followed by moves. The UCI layer constructs a board and checks the moves.</li>
+            <li><code>go</code> starts a worker with a copy of the position and the requested depth, node, or time limits. The command loop remains available to accept <code>stop</code>.</li>
+            <li>The engine searches the position, using make and undo to explore moves. It keeps the result of the last completed depth iteration if a later iteration is interrupted.</li>
+            <li>The worker reports the completed depth, score, node count, and available principal variation in an <code>info</code> line, followed by <code>bestmove</code>.</li>
+          </ol>
+        </section>
+        <section class="content-section">
+          <h2>Inside the engine</h2>
+          <p>The board stores pieces in 64-bit bitboards, along with side to move, castling rights, en-passant state, move counters, occupancy, and attack maps. Move generation produces legal moves; make and undo update and restore the board while the search explores them.</p>
+          <p>The search uses <a href="https://www.chessprogramming.org/Negamax">negamax</a> with <a href="https://www.chessprogramming.org/Alpha-Beta">alpha–beta pruning</a>. <a href="https://www.chessprogramming.org/Iterative_Deepening">Iterative deepening</a> repeats the search at increasing depths. Capture ordering and a stored transposition-table move help select promising moves earlier; <a href="https://www.chessprogramming.org/Quiescence_Search">quiescence search</a> continues tactical exploration at the normal depth limit.</p>
+          <p>Evaluation is currently little more than a stub: it sums material values from the side-to-move perspective. It does not evaluate piece activity, king safety, or pawn structure. The <a href="engine.html">engine page</a> follows these components in more detail.</p>
+        </section>
+        <section class="content-section">
+          <h2>Source layout</h2>
+          <p><a href="https://github.com/varkenvarken/ChessE/tree/main/src/uci"><code>src/uci/</code></a> contains command handling, worker control, FEN and display helpers. <a href="https://github.com/varkenvarken/ChessE/tree/main/src/engine"><code>src/engine/</code></a> contains board operations, move generation, evaluation, and search. Engine and protocol tests live in <a href="https://github.com/varkenvarken/ChessE/tree/main/tests"><code>tests/</code></a>.</p>
+        </section>
+      </article>
+      <footer class="page-footer"><p>ChessE · <a href="https://github.com/varkenvarken/ChessE">Source on GitHub</a></p></footer>
     </main>
-    <aside class="sidebar" aria-label="Site sidebar"><div class="sidebar-inner"><p class="sidebar-heading meta">Explore the project</p><nav aria-label="Main navigation"><ul class="nav-list">
-      <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li><li><a href="architecture.html" aria-current="page"><span class="nav-number">02</span> Architecture</a></li><li><a href="engine.html"><span class="nav-number">03</span> The engine</a></li><li><a href="state-of-play.html"><span class="nav-number">04</span> State of play</a></li>
-    </ul></nav><div class="sidebar-foot">A little more about the bits behind the board.<br><br><a href="https://github.com/varkenvarken/ChessE">Source on GitHub ↗</a></div></div></aside>
+    <aside class="sidebar"><div class="sidebar-inner">
+      <p class="sidebar-heading">Explore the project</p>
+      <nav aria-label="Main navigation"><ul class="nav-list">
+        <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li>
+        <li><a href="architecture.html" aria-current="page"><span class="nav-number">02</span> Architecture</a></li>
+        <li><a href="engine.html"><span class="nav-number">03</span> Engine</a></li>
+        <li><a href="state-of-play.html"><span class="nav-number">04</span> State of play</a></li>
+      </ul></nav>
+      <div class="sidebar-foot"><a href="https://github.com/varkenvarken/ChessE">Source on GitHub</a></div>
+    </div></aside>
   </div>
 </body>
 </html>
