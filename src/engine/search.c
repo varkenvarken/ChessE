@@ -1,3 +1,6 @@
+/** @file
+ * @brief Legal move generation, iterative deepening, and alpha-beta search.
+ */
 #include "search.h"
 #include "chess.h"
 #include "eval.h"
@@ -11,13 +14,15 @@
 
 #define TT_SIZE 65536u
 
-typedef enum {
+typedef enum
+{
     TT_EXACT,
     TT_LOWER,
     TT_UPPER
 } TTBound;
 
-struct TTEntry {
+struct TTEntry
+{
     uint64_t key;
     Move best_move;
     int score;
@@ -25,6 +30,7 @@ struct TTEntry {
     TTBound bound;
 };
 
+/** @brief Select the table slot for a key, or a dummy slot if allocation failed. */
 static struct TTEntry *tt_entry(SearchContext *context, uint64_t key)
 {
     if (!context->tt)
@@ -35,6 +41,7 @@ static struct TTEntry *tt_entry(SearchContext *context, uint64_t key)
     return &context->tt[key & (TT_SIZE - 1u)];
 }
 
+/** @brief Return monotonic time in milliseconds for search deadlines. */
 static uint64_t now_ms(void)
 {
     struct timespec ts;
@@ -42,6 +49,7 @@ static uint64_t now_ms(void)
     return (uint64_t)ts.tv_sec * 1000u + (uint64_t)ts.tv_nsec / 1000000u;
 }
 
+/** @brief Test the caller's stop flag, node budget, and wall-clock deadline. */
 static bool search_stopped(const SearchContext *context)
 {
     if (context->stop_flag && atomic_load(context->stop_flag))
@@ -53,7 +61,7 @@ static bool search_stopped(const SearchContext *context)
     return false;
 }
 
-// returns the value of a move. Initially this might be simply the sum of capture and promotion values
+/** @brief Score captures and promotions for move ordering, not position evaluation. */
 static int move_score(const Board *board, Move move)
 {
     int score = 0;
@@ -82,6 +90,15 @@ static int move_score(const Board *board, Move move)
     return score;
 }
 
+/** @brief Extend tactical play at a search leaf with alpha-beta pruning.
+ * @param board Position restored before returning.
+ * @param context Search limits and node counter.
+ * @param alpha Lower bound for the score window.
+ * @param beta Upper bound for the score window.
+ * @param ply Distance from the root, used to score mate.
+ * @return Score from the side-to-move perspective, or zero when stopped.
+ * @note Searches all evasions in check; otherwise searches captures and promotions.
+ */
 static int quiescence(Board *board, SearchContext *context, int alpha, int beta,
                       int ply)
 {
@@ -134,6 +151,16 @@ static int quiescence(Board *board, SearchContext *context, int alpha, int beta,
     return alpha;
 }
 
+/** @brief Search a position with negamax, alpha-beta bounds, and a transposition table.
+ * @param board Position restored before returning.
+ * @param context Search limits, counters, and transposition table.
+ * @param depth Remaining full-width plies before quiescence.
+ * @param alpha Lower bound for the score window.
+ * @param beta Upper bound for the score window.
+ * @param ply Distance from the root, used to score mate.
+ * @param[out] pv Caller-owned array of 64 moves for the principal variation.
+ * @return Score from the side-to-move perspective, or zero when stopped.
+ */
 static int negamax(Board *board, SearchContext *context, int depth, int alpha, int beta, int ply,
                    Move pv[64])
 {
@@ -234,11 +261,18 @@ static int negamax(Board *board, SearchContext *context, int depth, int alpha, i
     tt_entry(context, board->zobrist_key)->score = alpha;
     tt_entry(context, board->zobrist_key)->depth = depth;
     tt_entry(context, board->zobrist_key)->bound =
-        alpha <= original_alpha ? TT_UPPER :
-        alpha >= original_beta ? TT_LOWER : TT_EXACT;
+        alpha <= original_alpha ? TT_UPPER : alpha >= original_beta ? TT_LOWER
+                                                                    : TT_EXACT;
     return alpha;
 }
 
+/** @brief Search using iterative deepening and retain the last completed result.
+ * @param board Valid position with current derived state; restored before returning.
+ * @param limits Depth, node and wall-clock limits, and optional caller-owned stop flag.
+ * @return Best move, score, node count, completed depth, and principal variation.
+ * If stopped before the first iteration, a legal fallback move is returned when
+ * available. If transposition-table allocation fails, search continues without it.
+ */
 SearchResult search_position(Board *board, SearchLimits limits)
 {
     SearchResult result = {
@@ -333,6 +367,11 @@ SearchResult search_position(Board *board, SearchLimits limits)
     return result;
 }
 
+/** @brief Convert a square index to a two-character algebraic square name.
+ * @param index Square index, with a1 = 0 and h8 = 63.
+ * @param[out] fieldlabel Buffer of at least three bytes; empty for invalid indices.
+ * @return True for an index in [0, 63].
+ */
 bool index2fieldlabel(int index, char fieldlabel[3])
 {
     fieldlabel[0] = '\0';
@@ -344,6 +383,10 @@ bool index2fieldlabel(int index, char fieldlabel[3])
     return true;
 }
 
+/** @brief Print moves as UCI-style debug information on standard output.
+ * @param moves Move list to display.
+ * @param label Text identifying the list.
+ */
 void print_moves(const MoveList *moves, const char *label)
 {
     printf("\ninfo %s\n", label);
@@ -359,25 +402,26 @@ void print_moves(const MoveList *moves, const char *label)
     }
 }
 
+/** @brief Append a pawn move, expanding promotions into four choices. */
 static void add_pawn_move(MoveList *moves, uint64_t from, uint64_t to, bool capture)
 {
     if (to & (rank1 | rank8))
     {
         const piece_t promotions[] = {
-            PIECE_QUEEN, PIECE_ROOK, PIECE_BISHOP, PIECE_KNIGHT
-        };
+            PIECE_QUEEN, PIECE_ROOK, PIECE_BISHOP, PIECE_KNIGHT};
         for (size_t i = 0; i < sizeof(promotions) / sizeof(promotions[0]); ++i)
             moves->moves[moves->length++] = (Move){
-                .from = from, .to = to, .promotion = promotions[i], .type = MOVE_PROMOTION
-            };
+                .from = from, .to = to, .promotion = promotions[i], .type = MOVE_PROMOTION};
     }
     else
         moves->moves[moves->length++] = (Move){
-            .from = from, .to = to, .promotion = PIECE_NONE,
-            .type = capture ? MOVE_CAPTURE : MOVE_REGULAR
-        };
+            .from = from, .to = to, .promotion = PIECE_NONE, .type = capture ? MOVE_CAPTURE : MOVE_REGULAR};
 }
 
+/** @brief Append pseudo-legal pawn moves, including promotions and en passant.
+ * @param board Position with current occupancy and en-passant state.
+ * @param[in,out] moves List to append to, with sufficient capacity.
+ */
 void generate_pawn_moves(const Board *board, MoveList *moves)
 {
     uint64_t pawns = board->pieces[board->side_to_move][PIECE_PAWN];
@@ -432,11 +476,8 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
 #pragma region en passant
     if (board->ep_square && !(board->ep_square & occupied))
     {
-        uint64_t captured = board->side_to_move == WHITE ?
-                            board->ep_square >> 8 : board->ep_square << 8;
-        uint64_t neighbors = board->side_to_move == WHITE ?
-            ((board->ep_square & ~afile) >> 9) | ((board->ep_square & ~hfile) >> 7) :
-            ((board->ep_square & ~afile) << 7) | ((board->ep_square & ~hfile) << 9);
+        uint64_t captured = board->side_to_move == WHITE ? board->ep_square >> 8 : board->ep_square << 8;
+        uint64_t neighbors = board->side_to_move == WHITE ? ((board->ep_square & ~afile) >> 9) | ((board->ep_square & ~hfile) >> 7) : ((board->ep_square & ~afile) << 7) | ((board->ep_square & ~hfile) << 9);
         neighbors &= pawns;
         if (!(captured & board->pieces[board->side_to_move ^ 1][PIECE_PAWN]))
             neighbors = 0;
@@ -544,6 +585,10 @@ void generate_pawn_moves(const Board *board, MoveList *moves)
 #pragma endregion
 }
 
+/** @brief Append pseudo-legal knight moves for the side to move.
+ * @param board Position with current occupancy.
+ * @param[in,out] moves List to append to, with sufficient capacity.
+ */
 void generate_knight_moves(const Board *board, MoveList *moves)
 {
     uint64_t knights = board->pieces[board->side_to_move][PIECE_KNIGHT];
@@ -577,6 +622,10 @@ void generate_knight_moves(const Board *board, MoveList *moves)
     }
 }
 
+/** @brief Append pseudo-legal bishop moves for the side to move.
+ * @param board Position with current occupancy.
+ * @param[in,out] moves List to append to, with sufficient capacity.
+ */
 void generate_bishop_moves(const Board *board, MoveList *moves)
 {
     uint64_t pieces = board->pieces[board->side_to_move][PIECE_BISHOP];
@@ -611,6 +660,10 @@ void generate_bishop_moves(const Board *board, MoveList *moves)
     }
 }
 
+/** @brief Append pseudo-legal rook moves for the side to move.
+ * @param board Position with current occupancy.
+ * @param[in,out] moves List to append to, with sufficient capacity.
+ */
 void generate_rook_moves(const Board *board, MoveList *moves)
 {
     uint64_t pieces = board->pieces[board->side_to_move][PIECE_ROOK];
@@ -645,6 +698,10 @@ void generate_rook_moves(const Board *board, MoveList *moves)
     }
 }
 
+/** @brief Append pseudo-legal queen moves for the side to move.
+ * @param board Position with current occupancy.
+ * @param[in,out] moves List to append to, with sufficient capacity.
+ */
 void generate_queen_moves(const Board *board, MoveList *moves)
 {
     uint64_t pieces = board->pieces[board->side_to_move][PIECE_QUEEN];
@@ -680,6 +737,11 @@ void generate_queen_moves(const Board *board, MoveList *moves)
     }
 }
 
+/** @brief Append king moves and castling candidates for the side to move.
+ * @param board Position with current occupancy, attack maps, and castling state.
+ * @param[in,out] moves List to append to, with sufficient capacity.
+ * @note Ordinary king destinations are checked for safety by legal move filtering.
+ */
 void generate_king_moves(const Board *board, MoveList *moves)
 {
     uint64_t kings = board->pieces[board->side_to_move][PIECE_KING];
@@ -778,6 +840,12 @@ void generate_king_moves(const Board *board, MoveList *moves)
     }
 }
 
+/** @brief Replace a move list with pseudo-legal candidates for the side to move.
+ * @param board Position with current derived state.
+ * @param[out] moves Caller-owned list to populate.
+ * @note King safety is checked separately by generate_legal_moves(). Debug logging
+ * may print the list to standard output.
+ */
 void generate_pseudo_legal_moves(const Board *board, MoveList *moves)
 {
     moves->length = 0;
@@ -792,6 +860,12 @@ void generate_pseudo_legal_moves(const Board *board, MoveList *moves)
         print_moves(moves, "pseudo legal moves");
 }
 
+/** @brief Test king safety under hypothetical occupancy without modifying the board.
+ * @param board Position with current occupancy.
+ * @param move Pseudo-legal candidate, including its special-move type.
+ * @return True if the moving side's king is not attacked after the move.
+ * @note En-passant captures and castling rook movement alter hypothetical occupancy.
+ */
 static bool king_safe_after_move(const Board *board, const Move *move)
 {
     side_t us = board->side_to_move;
@@ -827,9 +901,7 @@ static bool king_safe_after_move(const Board *board, const Move *move)
         int square = pop_lsb(&kings);
         uint64_t king = UINT64_C(1) << square;
         // Reverse pawn attacks locate attackers rather than pawn destinations.
-        uint64_t pawn_origins = them == WHITE ?
-            ((king & ~afile) >> 9) | ((king & ~hfile) >> 7) :
-            ((king & ~afile) << 7) | ((king & ~hfile) << 9);
+        uint64_t pawn_origins = them == WHITE ? ((king & ~afile) >> 9) | ((king & ~hfile) >> 7) : ((king & ~afile) << 7) | ((king & ~hfile) << 9);
         if ((pawn_origins & enemy[PIECE_PAWN] & ~removed) ||
             (knight_destination[square] & enemy[PIECE_KNIGHT] & ~removed) ||
             (king_destination[square] & enemy[PIECE_KING] & ~removed))
@@ -845,6 +917,12 @@ static bool king_safe_after_move(const Board *board, const Move *move)
     return true;
 }
 
+/** @brief Replace a move list with legal moves for the side to move.
+ * @param board Valid position with current derived state; not modified.
+ * @param[out] moves Caller-owned list to populate.
+ * @note Filters pseudo-legal candidates for king safety. Debug logging may print
+ * the list to standard output.
+ */
 void generate_legal_moves(Board *board, MoveList *moves)
 {
     MoveList pseudo = {.length = 0};

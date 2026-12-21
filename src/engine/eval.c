@@ -1,3 +1,6 @@
+/** @file
+ * @brief Material and piece-square evaluation from the side-to-move perspective.
+ */
 #include "eval.h"
 #include "bitmap.h"
 
@@ -5,9 +8,11 @@
 
 int piece_values[7] = {100, 300, 320, 500, 900, 30000, 0};
 
+/// @brief Sum material and piece-square values from the side-to-move perspective.
+/// @param board Valid position; not modified.
+/// @return Material plus piece-square score in centipawns, relative to the side to move.
 int eval_position(const Board *board)
 {
-    // Sum material and piece-square values from the side-to-move perspective.
     // we probably can keep tract of this in the board state when we make_move/undo_move, bit that's for later
     side_t ourside = board->side_to_move;
     side_t theirside = ourside ^ 1;
@@ -168,6 +173,15 @@ const uint64_t king_endgame_piece_square_tables[2][KING_ENDGAME_UNIQUE_PS_VALUES
 
 /* End generated piece-square definitions. */
 
+/** @brief Sum the difference in piece-square values for two piece bitboards.
+ * @param us Friendly pieces of one type.
+ * @param them Opposing pieces of the same type.
+ * @param size Number of value and mask entries.
+ * @param values Centipawn value of each mask.
+ * @param our_masks Masks oriented for the friendly side.
+ * @param their_masks Masks oriented for the opposing side.
+ * @return Relative piece-square score in centipawns.
+ */
 static int piece_square_score(uint64_t us, uint64_t them, int size,
                               const int values[], const uint64_t our_masks[],
                               const uint64_t their_masks[])
@@ -178,26 +192,30 @@ static int piece_square_score(uint64_t us, uint64_t them, int size,
     return score;
 }
 
+/** @brief Evaluate piece placement using the middlegame king table.
+ * @param board Valid position; not modified.
+ * @return Piece-square score in centipawns, relative to the side to move.
+ */
 int piece_square_values(const Board *board)
 {
     side_t us = board->side_to_move;
     side_t them = us ^ 1;
     return piece_square_score(board->pieces[us][PIECE_PAWN], board->pieces[them][PIECE_PAWN],
                               PAWN_UNIQUE_PS_VALUES, pawn_ps_values,
-                              pawn_piece_square_tables[us], pawn_piece_square_tables[them])
-         + piece_square_score(board->pieces[us][PIECE_KNIGHT], board->pieces[them][PIECE_KNIGHT],
+                              pawn_piece_square_tables[us], pawn_piece_square_tables[them]) +
+           piece_square_score(board->pieces[us][PIECE_KNIGHT], board->pieces[them][PIECE_KNIGHT],
                               KNIGHT_UNIQUE_PS_VALUES, knight_ps_values,
-                              knight_piece_square_tables[us], knight_piece_square_tables[them])
-         + piece_square_score(board->pieces[us][PIECE_BISHOP], board->pieces[them][PIECE_BISHOP],
+                              knight_piece_square_tables[us], knight_piece_square_tables[them]) +
+           piece_square_score(board->pieces[us][PIECE_BISHOP], board->pieces[them][PIECE_BISHOP],
                               BISHOP_UNIQUE_PS_VALUES, bishop_ps_values,
-                              bishop_piece_square_tables[us], bishop_piece_square_tables[them])
-         + piece_square_score(board->pieces[us][PIECE_ROOK], board->pieces[them][PIECE_ROOK],
+                              bishop_piece_square_tables[us], bishop_piece_square_tables[them]) +
+           piece_square_score(board->pieces[us][PIECE_ROOK], board->pieces[them][PIECE_ROOK],
                               ROOK_UNIQUE_PS_VALUES, rook_ps_values,
-                              rook_piece_square_tables[us], rook_piece_square_tables[them])
-         + piece_square_score(board->pieces[us][PIECE_QUEEN], board->pieces[them][PIECE_QUEEN],
+                              rook_piece_square_tables[us], rook_piece_square_tables[them]) +
+           piece_square_score(board->pieces[us][PIECE_QUEEN], board->pieces[them][PIECE_QUEEN],
                               QUEEN_UNIQUE_PS_VALUES, queen_ps_values,
-                              queen_piece_square_tables[us], queen_piece_square_tables[them])
-         + piece_square_score(board->pieces[us][PIECE_KING], board->pieces[them][PIECE_KING],
+                              queen_piece_square_tables[us], queen_piece_square_tables[them]) +
+           piece_square_score(board->pieces[us][PIECE_KING], board->pieces[them][PIECE_KING],
                               KING_MIDDLEGAME_UNIQUE_PS_VALUES, king_middlegame_ps_values,
                               king_middlegame_piece_square_tables[us], king_middlegame_piece_square_tables[them]);
 }

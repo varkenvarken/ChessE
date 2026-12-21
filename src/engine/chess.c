@@ -1,3 +1,6 @@
+/** @file
+ * @brief Board state, reversible moves, position hashing, and perft counting.
+ */
 #include "chess.h"
 #include "search.h"
 #include "bitmap.h"
@@ -7,6 +10,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+/** @brief Count legal leaf nodes at a given depth.
+ * @param board Valid position, restored before returning.
+ * @param depth Number of plies; zero counts the current position.
+ * @return Number of leaf nodes.
+ */
 uint64_t chess_perft(Board *board, unsigned depth)
 {
     if (!depth)
@@ -24,6 +32,11 @@ uint64_t chess_perft(Board *board, unsigned depth)
     return nodes;
 }
 
+/** @brief Compare origin, destination, and promotion, ignoring move type flags.
+ * @param a First move.
+ * @param b Second move.
+ * @return Whether the compared fields match.
+ */
 bool MovesAreEqual(const Move *a, const Move *b)
 {
     if (a->from != b->from)
@@ -36,6 +49,13 @@ bool MovesAreEqual(const Move *a, const Move *b)
     return true;
 }
 
+/** @brief Read the piece on a square without changing the board.
+ * @param board Position to inspect.
+ * @param rank Zero-based rank in [0, 7].
+ * @param file Zero-based file in [0, 7].
+ * @param[out] side Receives the piece's side; set to BLACK for an empty square.
+ * @return Piece type, or PIECE_NONE when empty.
+ */
 piece_t get_piece(const Board *board, int rank, int file, side_t *side)
 {
     int field = rank * 8 + file;
@@ -57,6 +77,15 @@ piece_t get_piece(const Board *board, int rank, int file, side_t *side)
     return PIECE_NONE;
 }
 
+/** @brief Add a piece to its bitboard during position setup.
+ * @param board Position to modify.
+ * @param piece Piece type to add.
+ * @param side Side owning the piece.
+ * @param rank Zero-based rank in [0, 7].
+ * @param file Zero-based file in [0, 7].
+ * @note This does not clear other pieces or update derived state; call
+ * recompute_derived_state() after setup.
+ */
 void set_piece(Board *board, piece_t piece, side_t side, int rank, int file)
 {
     int field = rank * 8 + file;
@@ -66,77 +95,86 @@ void set_piece(Board *board, piece_t piece, side_t side, int rank, int file)
     // printf("set_piece %d %d %d %d\n",rank, file, piece, side);
 }
 
+/** @brief Rebuild attack maps using the board's current occupancy. */
 static void recompute_attacks(Board *board)
 {
     // TODO: (when our evaluation gets more sophisticated,) calculate defended_by (pieces 'attacked' by own color)
 
-    #pragma region attacks
+#pragma region attacks
     board->attacked_by[WHITE] = 0ULL;
     board->attacked_by[BLACK] = 0ULL;
     uint64_t pieces;
 
-    #pragma region sliding attacks
+#pragma region sliding attacks
     // diagonals
     pieces = board->pieces[WHITE][PIECE_BISHOP] | board->pieces[WHITE][PIECE_QUEEN];
-    while(pieces){
+    while (pieces)
+    {
         int piece = pop_lsb(&pieces);
         board->attacked_by[WHITE] |= bishop_attacks(piece, board->occupied[WHITE], board->occupied[BLACK]);
-    }    
+    }
     pieces = board->pieces[BLACK][PIECE_BISHOP] | board->pieces[BLACK][PIECE_QUEEN];
-    while(pieces){
+    while (pieces)
+    {
         int piece = pop_lsb(&pieces);
         board->attacked_by[BLACK] |= bishop_attacks(piece, board->occupied[BLACK], board->occupied[WHITE]);
-    }    
+    }
     // orthogonal directions
     pieces = board->pieces[WHITE][PIECE_ROOK] | board->pieces[WHITE][PIECE_QUEEN];
-    while(pieces){
+    while (pieces)
+    {
         int piece = pop_lsb(&pieces);
         board->attacked_by[WHITE] |= rook_attacks(piece, board->occupied[WHITE], board->occupied[BLACK]);
-    }    
+    }
     pieces = board->pieces[BLACK][PIECE_ROOK] | board->pieces[BLACK][PIECE_QUEEN];
-    while(pieces){
+    while (pieces)
+    {
         int piece = pop_lsb(&pieces);
         board->attacked_by[BLACK] |= rook_attacks(piece, board->occupied[BLACK], board->occupied[WHITE]);
-    }    
+    }
 
-    #pragma endregion
+#pragma endregion
 
-    #pragma region knight attacks
+#pragma region knight attacks
     pieces = board->pieces[WHITE][PIECE_KNIGHT];
-    while(pieces){
+    while (pieces)
+    {
         int piece = pop_lsb(&pieces);
-        board->attacked_by[WHITE] |= knight_destination[piece] & ~board-> occupied[WHITE];
+        board->attacked_by[WHITE] |= knight_destination[piece] & ~board->occupied[WHITE];
     }
     pieces = board->pieces[BLACK][PIECE_KNIGHT];
-    while(pieces){
+    while (pieces)
+    {
         int piece = pop_lsb(&pieces);
-        board->attacked_by[BLACK] |= knight_destination[piece] & ~board-> occupied[BLACK];
+        board->attacked_by[BLACK] |= knight_destination[piece] & ~board->occupied[BLACK];
     }
-    #pragma endregion
+#pragma endregion
 
-    #pragma region king attacks
+#pragma region king attacks
     pieces = board->pieces[WHITE][PIECE_KING];
-    while(pieces){
+    while (pieces)
+    {
         int piece = pop_lsb(&pieces);
-        board->attacked_by[WHITE] |= king_destination[piece] & ~board-> occupied[WHITE];
+        board->attacked_by[WHITE] |= king_destination[piece] & ~board->occupied[WHITE];
     }
     pieces = board->pieces[BLACK][PIECE_KING];
-    while(pieces){
+    while (pieces)
+    {
         int piece = pop_lsb(&pieces);
-        board->attacked_by[BLACK] |= king_destination[piece] & ~board-> occupied[BLACK];
+        board->attacked_by[BLACK] |= king_destination[piece] & ~board->occupied[BLACK];
     }
-    #pragma endregion
-    
-    #pragma region pawn attacks
+#pragma endregion
+
+#pragma region pawn attacks
 
     pieces = board->pieces[WHITE][PIECE_PAWN];
     board->attacked_by[WHITE] |= (((pieces & ~hfile) << 9) | ((pieces & ~afile) << 7));
     pieces = board->pieces[BLACK][PIECE_PAWN];
     board->attacked_by[BLACK] |= (((pieces & ~hfile) >> 7) | ((pieces & ~afile) >> 9));
 
-    #pragma endregion
+#pragma endregion
 
-    #pragma endregion
+#pragma endregion
 }
 
 static uint64_t zobrist_piece[2][6][64];
@@ -145,6 +183,7 @@ static uint64_t zobrist_castling[2][2];
 static uint64_t zobrist_ep[64];
 static bool zobrist_initialized;
 
+/** @brief Advance the deterministic Zobrist generator and return its next value. */
 static uint64_t next_zobrist_random(uint64_t *state)
 {
     uint64_t x = *state;
@@ -155,6 +194,7 @@ static uint64_t next_zobrist_random(uint64_t *state)
     return x * 2685821657736338717ULL;
 }
 
+/** @brief Initialize deterministic Zobrist constants on first use. */
 static void init_zobrist(void)
 {
     if (zobrist_initialized)
@@ -173,6 +213,7 @@ static void init_zobrist(void)
     zobrist_initialized = true;
 }
 
+/** @brief Rebuild the key from pieces, side, rights, en passant, and halfmove count. */
 static void recompute_zobrist_key(Board *board)
 {
     init_zobrist();
@@ -201,6 +242,9 @@ static void recompute_zobrist_key(Board *board)
     board->zobrist_key = key;
 }
 
+/** @brief Rebuild occupancy, attack maps, and the Zobrist key after board setup.
+ * @param board Position whose derived fields are updated in place.
+ */
 void recompute_derived_state(Board *board)
 {
     board->occupied[WHITE] = 0ULL;
@@ -214,6 +258,11 @@ void recompute_derived_state(Board *board)
     recompute_zobrist_key(board);
 }
 
+/** @brief Test whether the specified side's king intersects the enemy attack map.
+ * @param board Position with current derived attack maps.
+ * @param king_to_check Side whose king is examined.
+ * @return True when the king is attacked.
+ */
 bool in_check(const Board *board, side_t king_to_check)
 {
     uint64_t king = board->pieces[king_to_check][PIECE_KING];
@@ -221,12 +270,18 @@ bool in_check(const Board *board, side_t king_to_check)
     return (king & attack_map);
 }
 
+/** @brief Save the complete board, including derived state, for later restoration. */
 static void create_undo(const Board *board, Undo *undo)
 {
     memcpy(undo, board, sizeof *undo);
 }
 
-// Undo saves the complete board, including its derived state.
+/** @brief Apply a generated legal move and save a complete undo snapshot.
+ * @param board Position to modify; occupancy must match the piece bitboards.
+ * @param move Legal move with the correct castling or en-passant type.
+ * @param[out] undo Caller-owned snapshot for undo_move().
+ * @note Legality is not checked. Occupancy, attacks, and hash are current on return.
+ */
 void make_move(Board *board, const Move *move, Undo *undo)
 {
     assert(board && move && undo);
@@ -240,7 +295,7 @@ void make_move(Board *board, const Move *move, Undo *undo)
     static uint64_t kingside_rook_to[2] = {f1, f8};
 
     side_t piece_side, capture_side;
-    
+
     // TODO: create variant for get_piece() that take an uint64_t as an argument
     int move_from = lsb_index(move->from);
     int move_to = lsb_index(move->to);
@@ -306,29 +361,40 @@ void make_move(Board *board, const Move *move, Undo *undo)
             board->pieces[capture_side][capture] &= ~move->to;
             board->occupied[capture_side] &= ~move->to;
         }
-        
-        if(piece == PIECE_PAWN){
-            if(move->type == MOVE_EN_PASSANT){
+
+        if (piece == PIECE_PAWN)
+        {
+            if (move->type == MOVE_EN_PASSANT)
+            {
                 uint64_t ep_pawn = piece_side ? board->ep_square << 8 : board->ep_square >> 8;
-                board->pieces[piece_side ^1][PIECE_PAWN] &= ~ ep_pawn;
+                board->pieces[piece_side ^ 1][PIECE_PAWN] &= ~ep_pawn;
                 board->occupied[piece_side ^ 1] &= ~ep_pawn;
                 board->ep_square = 0ULL;
-            }else{
+            }
+            else
+            {
                 board->ep_square = 0ULL;
                 // check for double push
                 int from_rank = lsb_index(move->from) >> 3;
                 int to_rank = lsb_index(move->to) >> 3;
-                if(piece_side == WHITE){
-                    if(from_rank == 1 && to_rank == 3){
+                if (piece_side == WHITE)
+                {
+                    if (from_rank == 1 && to_rank == 3)
+                    {
                         board->ep_square = move->from << 8;
                     }
-                }else{
-                    if(from_rank == 6 && to_rank == 4){
+                }
+                else
+                {
+                    if (from_rank == 6 && to_rank == 4)
+                    {
                         board->ep_square = move->from >> 8;
                     }
                 }
             }
-        }else{
+        }
+        else
+        {
             board->ep_square = 0ULL;
         }
     }
@@ -366,6 +432,10 @@ void make_move(Board *board, const Move *move, Undo *undo)
     recompute_derived_state(board);
 }
 
+/** @brief Restore a board and all derived fields from a saved snapshot.
+ * @param[out] board Position to restore.
+ * @param undo Snapshot saved by make_move().
+ */
 void undo_move(Board *board, const Undo *undo)
 {
     memcpy(board, undo, sizeof *board);

@@ -16,9 +16,12 @@ BENCHMARK_DEPTH ?= 8
 BENCHMARK_POSITIONS ?= scripts/benchmark_positions.fen
 BENCHMARK_CSV ?= benchmarks/benchmarks-cpu.csv
 
-.PHONY: all clean realclean test coverage profile benchmark
+.PHONY: all clean realclean test coverage profile benchmark docs
 
 all: build/chessd
+
+docs:
+	doxygen Doxyfile
 
 SRCS = $(ENGINE) $(UCI) $(OPTIONS)
 OBJS = $(patsubst %.c,build/%.o,$(SRCS))

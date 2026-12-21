@@ -1,3 +1,9 @@
+/** @file
+ * @brief Bitboard rays, destination masks, and sliding-piece attack lookups.
+ *
+ * Squares use rank-major indices from a1 = 0 to h8 = 63. Sliding lookup
+ * tables are initialized before main and require x86-64 BMI2 PEXT support.
+ */
 #include "bitmap.h"
 #include <immintrin.h>
 #include <stdio.h>
@@ -274,6 +280,13 @@ const uint64_t king_destination[64] = {
     0x40c0000000000000ULL,
 };
 
+/** @brief Find reachable squares along one ray.
+ * @param square Origin index in [0, 63].
+ * @param occupancy_us Friendly occupancy, excluded from the result.
+ * @param occupancy_them Opposing occupancy, including the first blocker.
+ * @param direction Ray direction as a dir_t value.
+ * @return Reachable squares as a bitboard.
+ */
 uint64_t sliding_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them, int direction)
 {
     // Implement sliding attacks based on direction and occupancy
@@ -302,7 +315,8 @@ uint64_t sliding_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_t
     return attack_mask;
 }
 
-typedef struct {
+typedef struct
+{
     uint64_t mask;
     unsigned offset;
 } SliderIndex;
@@ -312,6 +326,13 @@ static uint64_t slider_table[107648];
 
 /* Terminal squares need not be indexed: they are attacked whether occupied
  * or empty. The stored attacks include the first blocker of either color. */
+/** @brief Build a slider attack or interior occupancy mask by walking rays.
+ * @param square Origin index in [0, 63].
+ * @param occupied Blocker bitboard.
+ * @param diagonal Select bishop rather than rook directions.
+ * @param mask Exclude terminal ray squares when building an occupancy mask.
+ * @return Bitboard of visited squares.
+ */
 static uint64_t walk_slider(int square, uint64_t occupied, bool diagonal, bool mask)
 {
     static const int df[8] = {0, 1, 0, -1, 1, 1, -1, -1};
@@ -338,6 +359,7 @@ static uint64_t walk_slider(int square, uint64_t occupied, bool diagonal, bool m
 
 /* GCC/Clang constructor runs before main and before search threads start.
  * The table is read-only after initialization, with no hot-path locking. */
+/** @brief Populate the PEXT slider tables before main; abort if capacity is exceeded. */
 static void init_slider_table(void) __attribute__((constructor));
 static void init_slider_table(void)
 {
@@ -367,12 +389,24 @@ static void init_slider_table(void)
     }
 }
 
+/** @brief Compute rook destinations using the initialized PEXT table.
+ * @param square Origin index in [0, 63].
+ * @param occupancy_us Friendly occupancy.
+ * @param occupancy_them Opposing occupancy, disjoint from friendly occupancy.
+ * @return Reachable squares, excluding friendly blockers and including the first enemy blocker.
+ */
 uint64_t rook_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them)
 {
     SliderIndex entry = rook_index[square];
     return slider_table[entry.offset + _pext_u64(occupancy_us | occupancy_them, entry.mask)] & ~occupancy_us;
 }
 
+/** @brief Compute bishop destinations using the initialized PEXT table.
+ * @param square Origin index in [0, 63].
+ * @param occupancy_us Friendly occupancy.
+ * @param occupancy_them Opposing occupancy, disjoint from friendly occupancy.
+ * @return Reachable squares, excluding friendly blockers and including the first enemy blocker.
+ */
 uint64_t bishop_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them)
 {
     SliderIndex entry = bishop_index[square];

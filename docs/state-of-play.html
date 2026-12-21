@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,19 +8,28 @@
   <title>State of play — ChessE</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="topbar"><div class="topbar-inner">
-    <a class="brand" href="index.html"><img src="ChessE-logo.svg" alt="" width="40" height="40"><span class="brand-name">ChessE</span></a>
-    <details class="mobile-menu"><summary><span class="hamburger" aria-hidden="true"></span> Menu</summary>
-      <nav aria-label="Mobile navigation"><ul class="nav-list">
-        <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li>
-        <li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li>
-        <li><a href="engine.html"><span class="nav-number">03</span> Engine</a></li>
-        <li><a href="state-of-play.html" aria-current="page"><span class="nav-number">04</span> State of play</a></li>
-      </ul></nav>
-    </details>
-  </div></header>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><img src="ChessE-logo.svg" alt="" width="40" height="40"><span
+          class="brand-name">ChessE</span></a>
+      <details class="mobile-menu">
+        <summary><span class="hamburger" aria-hidden="true"></span> Menu</summary>
+        <nav aria-label="Mobile navigation">
+          <ul class="nav-list">
+            <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li>
+            <li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li>
+            <li><a href="engine.html"><span class="nav-number">03</span> Engine</a></li>
+            <li><a href="state-of-play.html" aria-current="page"><span class="nav-number">04</span> State of play</a>
+            </li>
+            <li><a href="code/index.html"><span class="nav-number">05</span> Source reference</a></li>
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </header>
   <div class="layout">
     <main class="content" id="main">
       <article class="article">
@@ -29,42 +39,77 @@
         </header>
         <section class="content-section">
           <h2>Starting with a basic engine</h2>
-          <p>ChessE began with engine mechanics from ChessD: a board, move generation, a material-count evaluator, and negamax search. Work on legal moves included special cases such as promotions, castling, and en passant. <a href="https://www.chessprogramming.org/Perft">Perft</a> counts and make/undo tests provide checks on move generation and state restoration.</p>
+          <p>ChessE began with engine mechanics from ChessD: a board, move generation, a material-count evaluator, and
+            negamax search. Work on legal moves included special cases such as promotions, castling, and en passant. <a
+              href="https://www.chessprogramming.org/Perft">Perft</a> counts and make/undo tests provide checks on move
+            generation and state restoration.</p>
         </section>
         <section class="content-section">
           <h2>Measuring nodes per second</h2>
-          <p>Once move generation worked, the focus shifted to the cost of exploring positions. Experiments included restoring board snapshots on undo, PEXT lookup tables for sliding attacks, king-safety checks without making every candidate, and incremental occupancy updates.</p>
-          <p>In one depth-6 comparison on a Ryzen 7 7700X, the median overall search throughput rose from 6.84 million to 16.55 million nodes per CPU second after changing the legality checks. That result describes that machine and workload, not every position or a measure of playing strength. The <a href="https://github.com/varkenvarken/ChessE/blob/main/notes/move-generation-new-optimizations.md">experiment notes</a> give the methods and limitations; the <a href="https://github.com/varkenvarken/ChessE/blob/main/notes/sliding-ray-optimization.md">sliding attack notes</a> describe the PEXT comparison.</p>
+          <p>Once move generation worked, the focus shifted to the cost of exploring positions. Experiments included
+            restoring board snapshots on undo, PEXT lookup tables for sliding attacks, king-safety checks without making
+            every candidate, and incremental occupancy updates.</p>
+          <p>In one depth-6 comparison on a Ryzen 7 7700X, the median overall search throughput rose from 6.84 million
+            to 16.55 million nodes per CPU second after changing the legality checks. That result describes that machine
+            and workload, not every position or a measure of playing strength. The <a
+              href="https://github.com/varkenvarken/ChessE/blob/main/notes/move-generation-new-optimizations.md">experiment
+              notes</a> give the methods and limitations; the <a
+              href="https://github.com/varkenvarken/ChessE/blob/main/notes/sliding-ray-optimization.md">sliding attack
+              notes</a> describe the PEXT comparison.</p>
         </section>
         <section class="content-section">
           <h2>Improving the search</h2>
-          <p>Higher throughput alone did not make the basic engine competitive in an initial tournament against Stockfish at a restricted Elo. The next steps kept evaluation material-only while adding <a href="https://www.chessprogramming.org/Iterative_Deepening">iterative deepening</a> and principal variations, <a href="https://www.chessprogramming.org/Move_Ordering">move ordering</a>, a <a href="https://www.chessprogramming.org/Transposition_Table">transposition table</a>, draw handling, and <a href="https://www.chessprogramming.org/Quiescence_Search">quiescence search</a>.</p>
-          <p>The <a href="https://github.com/varkenvarken/ChessE/blob/main/notes/towards-a-real-engine.md">implementation notes</a> record the steps and archived executables. Subsequent testing exposed an illegal principal variation that could terminate a tournament; the PV replacement logic was corrected and regression tests were added.</p>
+          <p>Higher throughput alone did not make the basic engine competitive in an initial tournament against
+            Stockfish at a restricted Elo. The next steps kept evaluation material-only while adding <a
+              href="https://www.chessprogramming.org/Iterative_Deepening">iterative deepening</a> and principal
+            variations, <a href="https://www.chessprogramming.org/Move_Ordering">move ordering</a>, a <a
+              href="https://www.chessprogramming.org/Transposition_Table">transposition table</a>, draw handling, and <a
+              href="https://www.chessprogramming.org/Quiescence_Search">quiescence search</a>.</p>
+          <p>The <a
+              href="https://github.com/varkenvarken/ChessE/blob/main/notes/towards-a-real-engine.md">implementation
+              notes</a> record the steps and archived executables. Subsequent testing exposed an illegal principal
+            variation that could terminate a tournament; the PV replacement logic was corrected and regression tests
+            were added.</p>
         </section>
         <section class="content-section">
           <h2>What measurements tell us</h2>
-          <p>Perft checks move counts, while the position-suite benchmark reports search nodes per process CPU second. Search enhancements can change both which nodes are visited and what a node represents, so NPS across different search versions is not a direct measure of playing strength. Tournament results are a separate measurement, sensitive to opponents, time controls, openings, and sample size.</p>
-          <p>The <a href="https://github.com/varkenvarken/ChessE/blob/main/benchmarks/benchmarks-cpu.csv">benchmark CSV</a> records runs; the <a href="https://github.com/varkenvarken/ChessE#build-and-tests">README</a> explains how to run tests, profiles, and benchmarks. Evaluation now combines material and piece-square values, leaving richer positional evaluation and further search and draw-rule work for later.</p>
+          <p>Perft checks move counts, while the position-suite benchmark reports search nodes per process CPU second.
+            Search enhancements can change both which nodes are visited and what a node represents, so NPS across
+            different search versions is not a direct measure of playing strength. Tournament results are a separate
+            measurement, sensitive to opponents, time controls, openings, and sample size.</p>
+          <p>The <a href="https://github.com/varkenvarken/ChessE/blob/main/benchmarks/benchmarks-cpu.csv">benchmark
+              CSV</a> records runs; the <a href="https://github.com/varkenvarken/ChessE#build-and-tests">README</a>
+            explains how to run tests, profiles, and benchmarks. Evaluation now combines material and piece-square
+            values, leaving richer positional evaluation and further search and draw-rule work for later.</p>
         </section>
       </article>
       <footer class="page-footer">
         <p>Documentation written by Michel Anders and CoPilot.</p>
-        <p>Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International</a>.
-          <img class="license-badge" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/svg/by-nc-sa.svg" alt="" width="88" height="31">
+        <p>Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons
+            Attribution-NonCommercial-ShareAlike 4.0 International</a>.
+          <img class="license-badge" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/svg/by-nc-sa.svg"
+            alt="" width="88" height="31">
         </p>
         <p><a href="https://github.com/varkenvarken/ChessE">Source on GitHub</a></p>
       </footer>
     </main>
-    <aside class="sidebar"><div class="sidebar-inner">
-      <p class="sidebar-heading">Explore the project</p>
-      <nav aria-label="Main navigation"><ul class="nav-list">
-        <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li>
-        <li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li>
-        <li><a href="engine.html"><span class="nav-number">03</span> Engine</a></li>
-        <li><a href="state-of-play.html" aria-current="page"><span class="nav-number">04</span> State of play</a></li>
-      </ul></nav>
-      <div class="sidebar-foot"><a href="https://github.com/varkenvarken/ChessE">Source on GitHub</a></div>
-    </div></aside>
+    <aside class="sidebar">
+      <div class="sidebar-inner">
+        <p class="sidebar-heading">Explore the project</p>
+        <nav aria-label="Main navigation">
+          <ul class="nav-list">
+            <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li>
+            <li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li>
+            <li><a href="engine.html"><span class="nav-number">03</span> Engine</a></li>
+            <li><a href="state-of-play.html" aria-current="page"><span class="nav-number">04</span> State of play</a>
+            </li>
+            <li><a href="code/index.html"><span class="nav-number">05</span> Source reference</a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-foot"><a href="https://github.com/varkenvarken/ChessE">Source on GitHub</a></div>
+      </div>
+    </aside>
   </div>
 </body>
+
 </html>

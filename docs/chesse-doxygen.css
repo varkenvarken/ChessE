@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Amaranth:ital,wght@0,400;0,700;1,400;1,700&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap');
+
+html {
+    color-scheme: light;
+    --page-background-color: #f8f6f5;
+    --page-foreground-color: #271d2d;
+    --page-link-color: #8c294d;
+    --page-visited-link-color: #8c294d;
+    --page-external-link-color: #8c294d;
+    --header-background-color: #fff;
+    --header-separator-color: #e6dfe3;
+    --group-header-separator-color: #e6dfe3;
+    --group-header-color: #502344;
+    --title-background-color: #fff;
+    --title-separator-color: #e6dfe3;
+    --memdecl-background-color: #f8f6f5;
+    --memdecl-separator-color: #e6dfe3;
+    --memdecl-border-color: #e6dfe3;
+    --memdef-border-color: #d7c6ce;
+    --memdef-title-background-color: #f0e2e8;
+    --memdef-proto-background-color: #f8f0f3;
+    --memdef-proto-text-color: #271d2d;
+    --memdef-doc-background-color: #fff;
+    --nav-background-color: #f8f6f5;
+    --nav-foreground-color: #502344;
+    --nav-border-color: #e6dfe3;
+    --nav-menu-button-color: #502344;
+    --nav-menu-background-color: #fff;
+    --nav-menu-active-bg: #f0e2e8;
+    --nav-menu-active-color: #702341;
+    --fragment-background-color: #fff;
+    --fragment-border-color: #e6dfe3;
+    --code-link-color: #8c294d;
+    --font-family-normal: "Lato", sans-serif;
+    --font-family-title: "Amaranth", sans-serif;
+    --font-family-nav: "Lato", sans-serif;
+    --font-family-monospace: "Roboto Mono", monospace;
+}
+
+#projectname,
+.title,
+h1,
+h2,
+h3 {
+    font-family: "Amaranth", sans-serif;
+}
+
+#projectlogo img {
+    max-height: 48px;
+    width: auto;
+}
+
+a:hover {
+    color: #56142f;
+}
+
+.chesse-footer {
+    margin: 3rem 12px 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e6dfe3;
+    color: #615666;
+}
+
+.chesse-footer p {
+    margin: 0 0 .5rem;
+}
+
+.chesse-license-badge {
+    vertical-align: middle;
+    margin-left: .3rem;
+}

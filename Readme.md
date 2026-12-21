@@ -48,7 +48,14 @@ changes.
 make
 make test
 make coverage
+make docs
 ```
+
+`make docs` uses Doxygen to generate the engine source reference in
+`docs/code/index.html`. Doxygen is installed in the dev container; install it
+separately when building documentation outside the container. Generated HTML
+uses the site theme and footer defined in `docs/chesse-doxygen.css` and
+`docs/doxygen-footer.html`.
 
 The dev container includes Python Playwright and Chromium for browser-based
 documentation checks. After changing the container configuration, rebuild the

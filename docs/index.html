@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,31 +8,42 @@
   <title>The ChessE Engine</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="topbar"><div class="topbar-inner">
-    <a class="brand" href="index.html"><img src="ChessE-logo.svg" alt="" width="40" height="40"><span class="brand-name">ChessE</span></a>
-    <details class="mobile-menu"><summary><span class="hamburger" aria-hidden="true"></span> Menu</summary>
-      <nav aria-label="Mobile navigation"><ul class="nav-list">
-        <li><a href="index.html" aria-current="page"><span class="nav-number">01</span> Overview</a></li>
-        <li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li>
-        <li><a href="engine.html"><span class="nav-number">03</span> Engine</a></li>
-        <li><a href="state-of-play.html"><span class="nav-number">04</span> State of play</a></li>
-      </ul></nav>
-    </details>
-  </div></header>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><img src="ChessE-logo.svg" alt="" width="40" height="40"><span
+          class="brand-name">ChessE</span></a>
+      <details class="mobile-menu">
+        <summary><span class="hamburger" aria-hidden="true"></span> Menu</summary>
+        <nav aria-label="Mobile navigation">
+          <ul class="nav-list">
+            <li><a href="index.html" aria-current="page"><span class="nav-number">01</span> Overview</a></li>
+            <li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li>
+            <li><a href="engine.html"><span class="nav-number">03</span> Engine</a></li>
+            <li><a href="state-of-play.html"><span class="nav-number">04</span> State of play</a></li>
+            <li><a href="code/index.html"><span class="nav-number">05</span> Source reference</a></li>
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </header>
   <div class="layout">
     <main class="content" id="main">
       <article class="article">
         <header class="page-intro">
           <h1>The ChessE Engine</h1>
-          <p>ChessE is an experimental chess engine for 64-bit Linux, written in C and controlled through the Universal Chess Interface.</p>
+          <p>ChessE is an experimental chess engine for 64-bit Linux, written in C and controlled through the Universal
+            Chess Interface.</p>
         </header>
         <section class="content-section">
           <h2>Project goals</h2>
-          <p>ChessE builds on mechanics from <a href="https://github.com/varkenvarken/ChessD">ChessD</a>. Its development focuses on:</p>
+          <p>ChessE builds on mechanics from <a href="https://github.com/varkenvarken/ChessD">ChessD</a>. Its
+            development focuses on:</p>
           <ul>
-            <li>Generating legal moves efficiently using 64-bit <a href="https://www.chessprogramming.org/Bitboards">bitboards</a>.</li>
+            <li>Generating legal moves efficiently using 64-bit <a
+                href="https://www.chessprogramming.org/Bitboards">bitboards</a>.</li>
             <li>Making and undoing moves while preserving the complete position.</li>
             <li>Exploring search, move ordering, and position evaluation as separate areas of engine development.</li>
             <li>Checking correctness with tests and measuring performance with repeatable workloads.</li>
@@ -39,33 +51,47 @@
         </section>
         <section class="content-section">
           <h2>What it does</h2>
-          <p>A chess GUI sends commands through <a href="https://www.chessprogramming.org/UCI">UCI</a>; ChessE maintains a position, searches legal moves, and returns a best move. The engine uses iterative deepening, negamax with alpha–beta pruning, move ordering, a transposition table, and quiescence search.</p>
-          <p>The current evaluator is deliberately basic: it scores material and piece placement using piece-square tables. It does not assess features such as king safety or pawn structure directly.</p>
+          <p>A chess GUI sends commands through <a href="https://www.chessprogramming.org/UCI">UCI</a>; ChessE maintains
+            a position, searches legal moves, and returns a best move. The engine uses iterative deepening, negamax with
+            alpha–beta pruning, move ordering, a transposition table, and quiescence search.</p>
+          <p>The current evaluator is deliberately basic: it scores material and piece placement using piece-square
+            tables. It does not assess features such as king safety or pawn structure directly.</p>
         </section>
         <section class="content-section">
           <h2>Reading this site</h2>
-          <p><a href="architecture.html">Architecture</a> describes the interface and engine components. <a href="engine.html">Engine</a> explains the board and search in more detail. <a href="state-of-play.html">State of play</a> follows development and measurement so far.</p>
-          <p>For build instructions and UCI commands, see the <a href="https://github.com/varkenvarken/ChessE#readme">project README</a>.</p>
+          <p><a href="architecture.html">Architecture</a> describes the interface and engine components. <a
+              href="engine.html">Engine</a> explains the board and search in more detail. <a
+              href="state-of-play.html">State of play</a> follows development and measurement so far.</p>
+          <p>For build instructions and UCI commands, see the <a
+              href="https://github.com/varkenvarken/ChessE#readme">project README</a>.</p>
         </section>
       </article>
       <footer class="page-footer">
         <p>Documentation written by Michel Anders and CoPilot.</p>
-        <p>Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International</a>.
-          <img class="license-badge" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/svg/by-nc-sa.svg" alt="" width="88" height="31">
+        <p>Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons
+            Attribution-NonCommercial-ShareAlike 4.0 International</a>.
+          <img class="license-badge" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/svg/by-nc-sa.svg"
+            alt="" width="88" height="31">
         </p>
         <p><a href="https://github.com/varkenvarken/ChessE">Source on GitHub</a></p>
       </footer>
     </main>
-    <aside class="sidebar"><div class="sidebar-inner">
-      <p class="sidebar-heading">Explore the project</p>
-      <nav aria-label="Main navigation"><ul class="nav-list">
-        <li><a href="index.html" aria-current="page"><span class="nav-number">01</span> Overview</a></li>
-        <li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li>
-        <li><a href="engine.html"><span class="nav-number">03</span> Engine</a></li>
-        <li><a href="state-of-play.html"><span class="nav-number">04</span> State of play</a></li>
-      </ul></nav>
-      <div class="sidebar-foot"><a href="https://github.com/varkenvarken/ChessE">Source on GitHub</a></div>
-    </div></aside>
+    <aside class="sidebar">
+      <div class="sidebar-inner">
+        <p class="sidebar-heading">Explore the project</p>
+        <nav aria-label="Main navigation">
+          <ul class="nav-list">
+            <li><a href="index.html" aria-current="page"><span class="nav-number">01</span> Overview</a></li>
+            <li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li>
+            <li><a href="engine.html"><span class="nav-number">03</span> Engine</a></li>
+            <li><a href="state-of-play.html"><span class="nav-number">04</span> State of play</a></li>
+            <li><a href="code/index.html"><span class="nav-number">05</span> Source reference</a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-foot"><a href="https://github.com/varkenvarken/ChessE">Source on GitHub</a></div>
+      </div>
+    </aside>
   </div>
 </body>
+
 </html>

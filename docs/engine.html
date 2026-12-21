@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,19 +8,27 @@
   <title>Engine — ChessE</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="topbar"><div class="topbar-inner">
-    <a class="brand" href="index.html"><img src="ChessE-logo.svg" alt="" width="40" height="40"><span class="brand-name">ChessE</span></a>
-    <details class="mobile-menu"><summary><span class="hamburger" aria-hidden="true"></span> Menu</summary>
-      <nav aria-label="Mobile navigation"><ul class="nav-list">
-        <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li>
-        <li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li>
-        <li><a href="engine.html" aria-current="page"><span class="nav-number">03</span> Engine</a></li>
-        <li><a href="state-of-play.html"><span class="nav-number">04</span> State of play</a></li>
-      </ul></nav>
-    </details>
-  </div></header>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><img src="ChessE-logo.svg" alt="" width="40" height="40"><span
+          class="brand-name">ChessE</span></a>
+      <details class="mobile-menu">
+        <summary><span class="hamburger" aria-hidden="true"></span> Menu</summary>
+        <nav aria-label="Mobile navigation">
+          <ul class="nav-list">
+            <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li>
+            <li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li>
+            <li><a href="engine.html" aria-current="page"><span class="nav-number">03</span> Engine</a></li>
+            <li><a href="state-of-play.html"><span class="nav-number">04</span> State of play</a></li>
+            <li><a href="code/index.html"><span class="nav-number">05</span> Source reference</a></li>
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </header>
   <div class="layout">
     <main class="content" id="main">
       <article class="article">
@@ -29,27 +38,45 @@
         </header>
         <section class="content-section">
           <h2>Representing a position</h2>
-          <p>A <a href="https://www.chessprogramming.org/Bitboards">bitboard</a> is a 64-bit integer with one bit per square. ChessE numbers squares by rank: a1 is bit 0, h1 is bit 7, and h8 is bit 63. Separate bitboards represent each side's pieces; occupancy and attack maps are derived from them.</p>
-          <p>The board also records the side to move, castling rights, the en-passant square, and halfmove and fullmove counters. These fields matter because identical piece placements do not necessarily have identical legal moves.</p>
+          <p>A <a href="https://www.chessprogramming.org/Bitboards">bitboard</a> is a 64-bit integer with one bit per
+            square. ChessE numbers squares by rank: a1 is bit 0, h1 is bit 7, and h8 is bit 63. Separate bitboards
+            represent each side's pieces; occupancy and attack maps are derived from them.</p>
+          <p>The board also records the side to move, castling rights, the en-passant square, and halfmove and fullmove
+            counters. These fields matter because identical piece placements do not necessarily have identical legal
+            moves.</p>
         </section>
         <section class="content-section">
           <h2>Generating and making moves</h2>
-          <p>ChessE first generates candidate moves, then filters them for king safety. The legality check uses hypothetical occupancy and enemy piece sets, including the removed pawn in en passant and the rook's movement in castling. It does not need to make and undo each candidate on the board.</p>
-          <p>For a move actually searched, <code>make_move</code> saves a complete board snapshot, changes pieces and state, and rebuilds derived information. <code>undo_move</code> restores the snapshot so the next sibling starts from the same position. Bishop and rook sliding attacks use BMI2 PEXT-indexed lookup tables; queens combine both. See <a href="https://www.chessprogramming.org/Move_Generation">move generation</a> and <a href="https://www.chessprogramming.org/Sliding_Piece_Attacks">sliding piece attacks</a>.</p>
+          <p>ChessE first generates candidate moves, then filters them for king safety. The legality check uses
+            hypothetical occupancy and enemy piece sets, including the removed pawn in en passant and the rook's
+            movement in castling. It does not need to make and undo each candidate on the board.</p>
+          <p>For a move actually searched, <code>make_move</code> saves a complete board snapshot, changes pieces and
+            state, and rebuilds derived information. <code>undo_move</code> restores the snapshot so the next sibling
+            starts from the same position. Bishop and rook sliding attacks use BMI2 PEXT-indexed lookup tables; queens
+            combine both. See <a href="https://www.chessprogramming.org/Move_Generation">move generation</a> and <a
+              href="https://www.chessprogramming.org/Sliding_Piece_Attacks">sliding piece attacks</a>.</p>
         </section>
         <section class="content-section">
           <h2>Evaluation</h2>
-          <p>The evaluator counts each side's pawns, knights, bishops, rooks, and queens, multiplies by fixed piece values, and adds <a href="https://www.chessprogramming.org/Piece-Square_Tables">piece-square values</a> for all pieces. It returns the difference from the side to move's perspective, in centipawns: one pawn is 100. The king uses the middlegame table even in the endgame; king safety, pawn structure, and mobility are not scored directly. See <a href="https://www.chessprogramming.org/Evaluation">evaluation</a>.</p>
+          <p>The evaluator counts each side's pawns, knights, bishops, rooks, and queens, multiplies by fixed piece
+            values, and adds <a href="https://www.chessprogramming.org/Piece-Square_Tables">piece-square values</a> for
+            all pieces. It returns the difference from the side to move's perspective, in centipawns: one pawn is 100.
+            The king uses the middlegame table even in the endgame; king safety, pawn structure, and mobility are not
+            scored directly. See <a href="https://www.chessprogramming.org/Evaluation">evaluation</a>.</p>
         </section>
         <section class="content-section">
           <h2>Negamax and alpha–beta</h2>
-          <p>Chess is a zero-sum game: a score for one player is the negative of the score for the other. <a href="https://www.chessprogramming.org/Negamax">Negamax</a> uses that symmetry. It searches a move from the opponent's perspective, negates the reply, and chooses the highest score.</p>
+          <p>Chess is a zero-sum game: a score for one player is the negative of the score for the other. <a
+              href="https://www.chessprogramming.org/Negamax">Negamax</a> uses that symmetry. It searches a move from
+            the opponent's perspective, negates the reply, and chooses the highest score.</p>
           <figure class="diagram">
-            <svg viewBox="0 0 420 224" role="img" aria-labelledby="negamax-title negamax-desc" xmlns="http://www.w3.org/2000/svg">
+            <svg viewBox="0 0 420 224" role="img" aria-labelledby="negamax-title negamax-desc"
+              xmlns="http://www.w3.org/2000/svg">
               <title id="negamax-title">Negamax changes perspective</title>
-              <desc id="negamax-desc">Move A gives the opponent minus three, or plus three for us. Move B gives the opponent plus one, or minus one for us. The side to move prefers A.</desc>
+              <desc id="negamax-desc">Move A gives the opponent minus three, or plus three for us. Move B gives the
+                opponent plus one, or minus one for us. The side to move prefers A.</desc>
               <text class="diagram-title" x="210" y="27" text-anchor="middle">Side to move: choose +3</text>
-              <path d="M210 40 104 100 M210 40 316 100" fill="none" stroke="#8c294d" stroke-width="2"/>
+              <path d="M210 40 104 100 M210 40 316 100" fill="none" stroke="#8c294d" stroke-width="2" />
               <text class="diagram-title" x="104" y="127" text-anchor="middle">Move A</text>
               <text class="diagram-note" x="104" y="151" text-anchor="middle">Opponent: −3</text>
               <text class="diagram-note" x="104" y="175" text-anchor="middle">Us: +3</text>
@@ -59,8 +86,12 @@
             </svg>
             <figcaption>An illustrative two-move tree; scores are relative to the player named.</figcaption>
           </figure>
-          <p><a href="https://www.chessprogramming.org/Alpha-Beta">Alpha–beta pruning</a> keeps a window of relevant scores. Alpha is the best lower bound found so far; beta is the upper bound imposed by an alternative. When alpha reaches beta, remaining siblings cannot improve the decision within that window and can be skipped. Better ordering can make this happen earlier.</p>
-          <p>The following pseudocode illustrates the central search; it omits the transposition table, cancellation, and other implementation details:</p>
+          <p><a href="https://www.chessprogramming.org/Alpha-Beta">Alpha–beta pruning</a> keeps a window of relevant
+            scores. Alpha is the best lower bound found so far; beta is the upper bound imposed by an alternative. When
+            alpha reaches beta, remaining siblings cannot improve the decision within that window and can be skipped.
+            Better ordering can make this happen earlier.</p>
+          <p>The following pseudocode illustrates the central search; it omits the transposition table, cancellation,
+            and other implementation details:</p>
           <pre role="region" tabindex="0" aria-label="Negamax pseudocode; scroll horizontally if needed"><code>negamax(board, depth, alpha, beta, ply):
     if depth == 0:
         return quiescence(board, alpha, beta, ply)
@@ -78,39 +109,67 @@
         </section>
         <section class="content-section">
           <h2>Iterative deepening and move ordering</h2>
-          <p><a href="https://www.chessprogramming.org/Iterative_Deepening">Iterative deepening</a> searches depth 1, then 2, and so on. If a node, time, or stop limit interrupts a search, ChessE retains the last completed iteration and its principal variation: the line of moves associated with the result. If no iteration completes, it has a legal fallback move.</p>
-          <p>Within the tree, a stored table move is used as an ordering hint. Other moves are scored using a simple <a href="https://www.chessprogramming.org/MVV-LVA">MVV-LVA</a> idea: prefer a more valuable victim and a less valuable attacker. En passant and promotions are accounted for. The implementation uses selection ordering; this is a search-order heuristic, not the position evaluator.</p>
+          <p><a href="https://www.chessprogramming.org/Iterative_Deepening">Iterative deepening</a> searches depth 1,
+            then 2, and so on. If a node, time, or stop limit interrupts a search, ChessE retains the last completed
+            iteration and its principal variation: the line of moves associated with the result. If no iteration
+            completes, it has a legal fallback move.</p>
+          <p>Within the tree, a stored table move is used as an ordering hint. Other moves are scored using a simple <a
+              href="https://www.chessprogramming.org/MVV-LVA">MVV-LVA</a> idea: prefer a more valuable victim and a less
+            valuable attacker. En passant and promotions are accounted for. The implementation uses selection ordering;
+            this is a search-order heuristic, not the position evaluator.</p>
         </section>
         <section class="content-section">
           <h2>Transposition table</h2>
-          <p>Different move sequences can reach the same position. ChessE computes a deterministic <a href="https://www.chessprogramming.org/Zobrist_Hashing">Zobrist-style key</a> from piece placement, side to move, castling, en-passant state, and the halfmove count. A fixed-size <a href="https://www.chessprogramming.org/Transposition_Table">transposition table</a> is allocated per search.</p>
-          <p>An entry records a key, depth, score, bound type, and move. The search checks the key and depth before using an exact score or a bound for a cutoff; the move can also guide ordering. The key is recomputed after making a move and restored with the board snapshot on undo.</p>
+          <p>Different move sequences can reach the same position. ChessE computes a deterministic <a
+              href="https://www.chessprogramming.org/Zobrist_Hashing">Zobrist-style key</a> from piece placement, side
+            to move, castling, en-passant state, and the halfmove count. A fixed-size <a
+              href="https://www.chessprogramming.org/Transposition_Table">transposition table</a> is allocated per
+            search.</p>
+          <p>An entry records a key, depth, score, bound type, and move. The search checks the key and depth before
+            using an exact score or a bound for a cutoff; the move can also guide ordering. The key is recomputed after
+            making a move and restored with the board snapshot on undo.</p>
         </section>
         <section class="content-section">
           <h2>Quiescence and terminal positions</h2>
-          <p>A fixed-depth search can stop in the middle of an exchange. <a href="https://www.chessprogramming.org/Quiescence_Search">Quiescence search</a> tries to reduce that horizon effect: when not in check, ChessE considers the static score as a “stand pat” option and searches captures and promotions. In check it searches legal evasions instead of standing pat.</p>
-          <p>When there are no legal moves, the search distinguishes checkmate from stalemate. It also checks the halfmove counter for the fifty-move rule. Draw and search-limit handling remain areas for further work; a material score or a fast search alone is not proof of correct or strong play.</p>
-          <p>See <a href="https://github.com/varkenvarken/ChessE/blob/main/src/engine/search.c"><code>search.c</code></a> and <a href="https://github.com/varkenvarken/ChessE/blob/main/src/engine/eval.c"><code>eval.c</code></a> for the current implementation.</p>
+          <p>A fixed-depth search can stop in the middle of an exchange. <a
+              href="https://www.chessprogramming.org/Quiescence_Search">Quiescence search</a> tries to reduce that
+            horizon effect: when not in check, ChessE considers the static score as a “stand pat” option and searches
+            captures and promotions. In check it searches legal evasions instead of standing pat.</p>
+          <p>When there are no legal moves, the search distinguishes checkmate from stalemate. It also checks the
+            halfmove counter for the fifty-move rule. Draw and search-limit handling remain areas for further work; a
+            material score or a fast search alone is not proof of correct or strong play.</p>
+          <p>See <a
+              href="https://github.com/varkenvarken/ChessE/blob/main/src/engine/search.c"><code>search.c</code></a> and
+            <a href="https://github.com/varkenvarken/ChessE/blob/main/src/engine/eval.c"><code>eval.c</code></a> for the
+            current implementation.</p>
         </section>
       </article>
       <footer class="page-footer">
         <p>Documentation written by Michel Anders and CoPilot.</p>
-        <p>Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International</a>.
-          <img class="license-badge" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/svg/by-nc-sa.svg" alt="" width="88" height="31">
+        <p>Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons
+            Attribution-NonCommercial-ShareAlike 4.0 International</a>.
+          <img class="license-badge" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/svg/by-nc-sa.svg"
+            alt="" width="88" height="31">
         </p>
         <p><a href="https://github.com/varkenvarken/ChessE">Source on GitHub</a></p>
       </footer>
     </main>
-    <aside class="sidebar"><div class="sidebar-inner">
-      <p class="sidebar-heading">Explore the project</p>
-      <nav aria-label="Main navigation"><ul class="nav-list">
-        <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li>
-        <li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li>
-        <li><a href="engine.html" aria-current="page"><span class="nav-number">03</span> Engine</a></li>
-        <li><a href="state-of-play.html"><span class="nav-number">04</span> State of play</a></li>
-      </ul></nav>
-      <div class="sidebar-foot"><a href="https://github.com/varkenvarken/ChessE">Source on GitHub</a></div>
-    </div></aside>
+    <aside class="sidebar">
+      <div class="sidebar-inner">
+        <p class="sidebar-heading">Explore the project</p>
+        <nav aria-label="Main navigation">
+          <ul class="nav-list">
+            <li><a href="index.html"><span class="nav-number">01</span> Overview</a></li>
+            <li><a href="architecture.html"><span class="nav-number">02</span> Architecture</a></li>
+            <li><a href="engine.html" aria-current="page"><span class="nav-number">03</span> Engine</a></li>
+            <li><a href="state-of-play.html"><span class="nav-number">04</span> State of play</a></li>
+            <li><a href="code/index.html"><span class="nav-number">05</span> Source reference</a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-foot"><a href="https://github.com/varkenvarken/ChessE">Source on GitHub</a></div>
+      </div>
+    </aside>
   </div>
 </body>
+
 </html>
