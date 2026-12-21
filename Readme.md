@@ -3,7 +3,7 @@
 # ChessE
 
 [![Tests](https://github.com/varkenvarken/ChessE/actions/workflows/coverage.yml/badge.svg)](https://github.com/varkenvarken/ChessD/actions/workflows/coverage.yml)
-![Coverage](https://img.shields.io/badge/coverage-93%25-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-92%25-brightgreen)
 
 ChessE is a C23 UCI chess engine for 64-bit Linux heavily focused on bitmap manipulation. 
 
