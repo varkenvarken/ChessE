@@ -25,7 +25,7 @@ CSV_HEADER = [
     "ply min",
     "ply max",
     "ply mean",
-    "duration_count",
+    "duration count",
     "duration min seconds",
     "duration max seconds",
     "duration mean seconds",

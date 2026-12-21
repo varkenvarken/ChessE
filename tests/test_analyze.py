@@ -86,17 +86,17 @@ class AnalyzeTests(unittest.TestCase):
             ["1", "1", "1", "1", "2"],
         )
         self.assertEqual(
-            [first[key] for key in ("ply_min", "ply_max", "ply_avg")],
+            [first[key] for key in ("ply min", "ply max", "ply mean")],
             ["0", "4", "1.17"],
         )
         self.assertEqual(
             [
                 first[key]
                 for key in (
-                    "duration_count",
-                    "duration_min_seconds",
-                    "duration_max_seconds",
-                    "duration_avg_seconds",
+                    "duration count",
+                    "duration min seconds",
+                    "duration max seconds",
+                    "duration mean seconds",
                 )
             ],
             ["3", "10.00", "3600.50", "1224.17"],
@@ -112,8 +112,8 @@ class AnalyzeTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         row = next(csv.DictReader(io.StringIO(result.stdout)))
         self.assertEqual((row["games"], row["wins"], row["losses"]), ("2", "1", "1"))
-        self.assertEqual(row["duration_count"], "0")
-        self.assertEqual(row["duration_avg_seconds"], "")
+        self.assertEqual(row["duration count"], "0")
+        self.assertEqual(row["duration mean seconds"], "")
 
     def test_invalid_duration_is_reported_without_csv(self):
         result = self.run_analysis("""[White "A"]
