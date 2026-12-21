@@ -41,11 +41,15 @@ static void test_piece_square_values(void)
     board.pieces[BLACK][PIECE_ROOK] = d2;
     board.pieces[BLACK][PIECE_KNIGHT] = a8;
     board.side_to_move = WHITE;
+    recompute_derived_state(&board);
     assert(piece_square_values(&board) == 110);
-    assert(eval_position(&board) == 710);
+    assert(mobility_score(&board) == 160);
+    assert(eval_position(&board) == 870);
     board.side_to_move = BLACK;
+    recompute_derived_state(&board);
     assert(piece_square_values(&board) == -110);
-    assert(eval_position(&board) == -710);
+    assert(mobility_score(&board) == -160);
+    assert(eval_position(&board) == -870);
 }
 
 static void test_ray_tables(void)
@@ -121,10 +125,14 @@ static void test_sliding_attacks(void)
                     uint64_t bit = UINT64_C(1) << squares[i];
                     int color = colors % 3;
                     colors /= 3;
-                    if (color == 1) us |= bit;
-                    if (color == 2) them |= bit;
-                    if (!blocked && color != 1) expected |= bit;
-                    if (color != 0) blocked = true;
+                    if (color == 1)
+                        us |= bit;
+                    if (color == 2)
+                        them |= bit;
+                    if (!blocked && color != 1)
+                        expected |= bit;
+                    if (color != 0)
+                        blocked = true;
                 }
                 uint64_t actual = sliding_attacks(square, us, them, direction);
                 if (actual != expected)
@@ -177,7 +185,8 @@ static void test_whole_slider_attacks(void)
 
 static void test_pawn_attacks(void)
 {
-    const struct {
+    const struct
+    {
         side_t side;
         uint64_t pawn;
         uint64_t attacks;
@@ -323,9 +332,15 @@ static void test_uci_move_conversion(void)
     assert(!field(0, 2, square));
     assert(field(63, sizeof(square), square));
     assert(strcmp(square, "h8") == 0);
-    const struct { const char *text; move_t type; } castles[] = {
-        {"e1g1", MOVE_KING_CASTLE}, {"e8g8", MOVE_KING_CASTLE},
-        {"e1c1", MOVE_QUEEN_CASTLE}, {"e8c8", MOVE_QUEEN_CASTLE},
+    const struct
+    {
+        const char *text;
+        move_t type;
+    } castles[] = {
+        {"e1g1", MOVE_KING_CASTLE},
+        {"e8g8", MOVE_KING_CASTLE},
+        {"e1c1", MOVE_QUEEN_CASTLE},
+        {"e8c8", MOVE_QUEEN_CASTLE},
     };
     Move move;
     for (size_t i = 0; i < sizeof(castles) / sizeof(castles[0]); ++i)
@@ -391,7 +406,8 @@ static void test_pawn_attacks_after_undo(void)
 
 static void test_undo_restores_board(void)
 {
-    const struct {
+    const struct
+    {
         Fen fen;
         Move move;
     } cases[] = {
@@ -448,7 +464,8 @@ static bool has_move(const MoveList *moves, uint64_t from, uint64_t to,
 
 static void test_move_occupancy_and_attacks(void)
 {
-    const struct {
+    const struct
+    {
         const char *fen;
         uint64_t from, to, removed, rook_from, rook_to;
         piece_t promotion;
@@ -636,7 +653,11 @@ static int reference_search(Board *board, unsigned depth, int ply)
 
 static void test_search_against_reference(void)
 {
-    const struct { Fen fen; unsigned depth; } cases[] = {
+    const struct
+    {
+        Fen fen;
+        unsigned depth;
+    } cases[] = {
         {{.state = "7k/8/8/8/8/q7/8/R3K3 w - - 0 1"}, 2},
         {{.state = "4k3/8/8/3p4/4P3/8/8/4K3 b - - 5 10"}, 3},
         {{.state = "8/8/8/8/8/4k3/8/4K2R b K - 8 20"}, 2},
@@ -654,7 +675,7 @@ static void test_search_against_reference(void)
         assert(result.score == expected);
         if (i == 0)
         {
-            assert(expected == 465);
+            assert(expected == 585);
             assert(result.best_move.from == a1 && result.best_move.to == a3);
         }
         assert(result.depth == cases[i].depth);
@@ -674,7 +695,11 @@ static void test_search_against_reference(void)
 
 static void test_search_terminal_positions(void)
 {
-    const struct { Fen fen; int score; } cases[] = {
+    const struct
+    {
+        Fen fen;
+        int score;
+    } cases[] = {
         {{.state = "7k/6Q1/6K1/8/8/8/8/8 b - - 0 1"}, -MATE_SCORE},
         {{.state = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1"}, 0},
     };
@@ -711,7 +736,11 @@ static void test_search_terminal_positions(void)
 
 static void test_search_pv_legality(void)
 {
-    const struct { const char *fen; unsigned depth; } cases[] = {
+    const struct
+    {
+        const char *fen;
+        unsigned depth;
+    } cases[] = {
         {"r1b1k2r/2Q2n2/p7/5p1p/1b3P1N/2p3P1/P1P4P/2KRq3 b - - 3 18", 4},
         {"7k/8/5KQ1/8/8/8/8/8 w - - 0 1", 4},
         {"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", 4},
@@ -802,7 +831,8 @@ static void test_quiescence_search(void)
     Board original = board;
     SearchResult result = search_position(&board, (SearchLimits){.depth = 1});
     assert(result.best_move.from == a1 && result.best_move.to == a2);
-    assert(result.score == 475);
+    assert(result.score == 605);
+    assert(result.score == reference_search(&board, 1, 0));
     assert(result.nodes > 1);
     assert_board_restored(&board, &original);
 }
@@ -817,8 +847,7 @@ static void test_search_cancellation(void)
 
     atomic_bool stop = false;
     SearchResult result = search_position(&board, (SearchLimits){
-        .depth = 4, .nodes = 5, .movetime_ms = 100000, .stop = &stop
-    });
+                                                      .depth = 4, .nodes = 5, .movetime_ms = 100000, .stop = &stop});
     assert(result.nodes == 5);
     assert(has_move(&legal, result.best_move.from, result.best_move.to,
                     result.best_move.promotion));
@@ -903,7 +932,8 @@ static void test_special_move_generation(void)
 
 static void test_post_move_king_safety(void)
 {
-    const struct {
+    const struct
+    {
         const char *fen;
         uint64_t from, to;
         bool legal;
@@ -962,17 +992,21 @@ static void test_move_state_updates(void)
 
 static void test_perft_positions(void)
 {
-    const struct {
+    const struct
+    {
         const char *fen;
         uint64_t nodes[4];
         unsigned depth;
     } cases[] = {
         {"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-         {20, 400, 8902, 197281}, 4},
+         {20, 400, 8902, 197281},
+         4},
         {"r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
-         {48, 2039, 97862, 4085603}, 4},
+         {48, 2039, 97862, 4085603},
+         4},
         {"8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
-         {14, 191, 2812}, 3},
+         {14, 191, 2812},
+         3},
         {"1r5k/P7/8/8/8/8/8/4K3 w - - 0 1", {13, 140, 1466}, 3},
         {"4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", {7, 38, 276}, 3},
     };

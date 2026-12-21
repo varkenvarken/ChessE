@@ -8,3 +8,4 @@ timestamp,tournament_type,engine_a,engine_b,relative_elo,elo_error,nodes,depth,t
 "20261221-13:05:09","reference","chessd","stockfish-elo-1750",115.2,66.1,,,"0/30",58,26,16
 "20261221-13:13:31","reference","chessd","stockfish-elo-1750",104.5,30.8,,,"0/30",307,161,32
 "20261221-15:16:11","reference","chessd","stockfish-elo-1750",96.9,30.5,,,"0/30",301,165,34
+"20261221-15:56:58","reference","chessd","stockfish-elo-1750",147.2,31.4,,,"0/30",326,126,48
