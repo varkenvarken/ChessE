@@ -3,6 +3,7 @@
 #include "chess.h"
 #include "command.h"
 #include "fen.h"
+#include "opening_book.h"
 #include "search.h"
 
 #include <readline/history.h>
@@ -171,6 +172,15 @@ static void handle_go(Board *board, char *line)
             budget = 1;
         worker->limits.movetime_ms = budget > UINT_MAX ? UINT_MAX : (unsigned)budget;
     }
+    Move book_move;
+    if (opening_book_move(board, &book_move))
+    {
+        char text[8];
+        Move_to_Text(board, &book_move, sizeof(text), text);
+        printf("info string book move %s\nbestmove %s\n", text, text);
+        free(worker);
+        return;
+    }
     atomic_store(&stop_requested, false);
     worker->limits.stop = &stop_requested;
     if (pthread_create(&worker_thread, NULL, run_search, worker) != 0)
@@ -246,6 +256,7 @@ int main()
         fflush(stdout);
     }
     stop_worker();
+    opening_book_clear();
     if (interactive)
     {
         int new_entries = history_length - initial_history_length;

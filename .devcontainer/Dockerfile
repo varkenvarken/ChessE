@@ -15,7 +15,7 @@ RUN if [ "${REINSTALL_CMAKE_VERSION_FROM_SOURCE}" != "none" ]; then \
 
 # [Optional] Uncomment this section to install additional packages.
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
-    && apt-get -y install --no-install-recommends python3-pip libreadline-dev doxygen
+    && apt-get -y install --no-install-recommends python3-pip libreadline-dev doxygen unzip
 
 COPY ./dev-requirements.txt /tmp/
 # we do not use a virtual environment because we are in a dev container

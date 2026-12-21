@@ -5,8 +5,9 @@ CPPFLAGS = -D_POSIX_C_SOURCE=200809L -Iinclude -Isrc/uci -MMD -MP
 LDLIBS = -pthread
 READLINE_LIBS = -lreadline
 ENGINE = src/engine/bitmap.c src/engine/chess.c src/engine/eval.c src/engine/search.c
-UCI = src/uci/fen.c src/uci/display.c src/uci/command.c src/uci/main.c
+UCI = src/uci/fen.c src/uci/display.c src/uci/command.c src/uci/opening_book.c src/uci/main.c
 OPTIONS = src/uci/options.c
+BOOK_DATA = include/opening_book.h src/uci/polyglot_random.inc
 GCOVR = gcovr
 PERF ?= perf
 PERF_DATA ?= build/perf.data
@@ -43,14 +44,14 @@ build/test_engine: $(ENGINE) src/uci/fen.c $(OPTIONS) tests/test_engine.c includ
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c $(OPTIONS) tests/test_engine.c -o $@ $(LDLIBS)
 
-build/test_uci_protocol: $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c $(OPTIONS) tests/test_uci_protocol.c include/options.h build/chessd
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c $(OPTIONS) tests/test_uci_protocol.c -o $@ $(LDLIBS)
+build/test_uci_protocol: $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c src/uci/opening_book.c $(OPTIONS) $(BOOK_DATA) tests/test_uci_protocol.c include/options.h build/chessd
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c src/uci/opening_book.c $(OPTIONS) tests/test_uci_protocol.c -o $@ $(LDLIBS)
 
-build/test_perft_command: $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c $(OPTIONS) tests/test_perft_command.c include/options.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c $(OPTIONS) tests/test_perft_command.c -o $@ $(LDLIBS) \
+build/test_perft_command: $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c src/uci/opening_book.c $(OPTIONS) $(BOOK_DATA) tests/test_perft_command.c include/options.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(ENGINE) src/uci/fen.c src/uci/display.c src/uci/command.c src/uci/opening_book.c $(OPTIONS) tests/test_perft_command.c -o $@ $(LDLIBS) \
 		-Wl,--wrap=chess_perft -Wl,--wrap=clock_gettime
 
-build/chessd_profile: $(ENGINE) $(UCI) $(OPTIONS) $(wildcard include/*.h)
+build/chessd_profile: $(ENGINE) $(UCI) $(OPTIONS) $(BOOK_DATA) $(wildcard include/*.h)
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(PROFILE_CFLAGS) $(WARNINGS) $(filter %.c,$^) -o $@ $(LDLIBS) $(READLINE_LIBS)
 
@@ -130,6 +131,11 @@ test: build/chessd build/test_engine build/test_uci_protocol build/test_perft_co
 				grep -Fq -- " -o $$target " || \
 				{ echo "$$dependency change did not rebuild $$target" >&2; exit 1; }; \
 		done; \
+	done; \
+	for target in build/test_uci_protocol build/test_perft_command build/chessd_profile; do \
+		$(MAKE) --no-print-directory -n -W src/uci/polyglot_random.inc "$$target" | \
+			grep -Fq -- " -o $$target " || \
+			{ echo "Polyglot table change did not rebuild $$target" >&2; exit 1; }; \
 	done
 	printf 'uci\nisready\nposition startpos\ngo depth 1\nquit\n' | ./build/chessd | grep -q 'bestmove '
 

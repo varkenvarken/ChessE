@@ -2,6 +2,7 @@
 
 #include "display.h"
 #include "fen.h"
+#include "opening_book.h"
 #include "options.h"
 
 #include <ctype.h>
@@ -47,13 +48,13 @@ typedef struct
 
 static const bitmap_kind BITMAP_KINDS[] = {
     {"occupied", PIECE_NONE, BM_OCCUPIED, {"occupied white", "occupied black"}},
-    {"pawn", PIECE_PAWN, BM_DONTCARE,  {"pawn white", "pawn black"}},
-    {"knight", PIECE_KNIGHT, BM_DONTCARE,  {"knight white", "knight black"}},
-    {"bishop", PIECE_BISHOP, BM_DONTCARE,  {"bishop white", "bishop black"}},
-    {"rook", PIECE_ROOK, BM_DONTCARE,  {"rook white", "rook black"}},
-    {"queen", PIECE_QUEEN, BM_DONTCARE,  {"queen white", "queen black"}},
-    {"king", PIECE_KING, BM_DONTCARE,  {"king white", "king black"}},
-    {"attacked_by", PIECE_NONE, BM_ATTACKED_BY,  {"attacked_by white", "attacked_by black"}},
+    {"pawn", PIECE_PAWN, BM_DONTCARE, {"pawn white", "pawn black"}},
+    {"knight", PIECE_KNIGHT, BM_DONTCARE, {"knight white", "knight black"}},
+    {"bishop", PIECE_BISHOP, BM_DONTCARE, {"bishop white", "bishop black"}},
+    {"rook", PIECE_ROOK, BM_DONTCARE, {"rook white", "rook black"}},
+    {"queen", PIECE_QUEEN, BM_DONTCARE, {"queen white", "queen black"}},
+    {"king", PIECE_KING, BM_DONTCARE, {"king white", "king black"}},
+    {"attacked_by", PIECE_NONE, BM_ATTACKED_BY, {"attacked_by white", "attacked_by black"}},
 };
 
 static void report_get_error(const char *format, ...)
@@ -116,7 +117,8 @@ static void handle_set(char *line)
         return;
     }
 
-    static const struct {
+    static const struct
+    {
         const char *name;
         loglevel_t level;
     } levels[] = {
@@ -175,17 +177,18 @@ static bool render_get_output(FILE *output, const Board *board, get_kind kind,
         uint64_t bitmaps[BITMAP_MAP_COUNT];
         if (bitmap->piece == PIECE_NONE)
         {
-            switch(bitmap->bitmap_type){
-                case BM_ATTACKED_BY:
-                    bitmaps[WHITE] = board->attacked_by[WHITE];
-                    bitmaps[BLACK] = board->attacked_by[BLACK];
-                    break;
-                case BM_OCCUPIED:
-                    [[fallthrough]];
-                default:
-                    bitmaps[WHITE] = board->occupied[WHITE];
-                    bitmaps[BLACK] = board->occupied[BLACK];
-                    break;
+            switch (bitmap->bitmap_type)
+            {
+            case BM_ATTACKED_BY:
+                bitmaps[WHITE] = board->attacked_by[WHITE];
+                bitmaps[BLACK] = board->attacked_by[BLACK];
+                break;
+            case BM_OCCUPIED:
+                [[fallthrough]];
+            default:
+                bitmaps[WHITE] = board->occupied[WHITE];
+                bitmaps[BLACK] = board->occupied[BLACK];
+                break;
             }
         }
         else
@@ -436,6 +439,57 @@ static void handle_perft(const Board *board, char *line)
     printf("info perft NPS %.1Le\n", nps);
 }
 
+static void handle_setoption(char *line, command_stop_fn stop_worker)
+{
+    char *save = NULL;
+    (void)strtok_r(line, " \t\r\n", &save);
+    char *name_keyword = strtok_r(NULL, " \t\r\n", &save);
+    char *name = strtok_r(NULL, " \t\r\n", &save);
+    char *value_keyword = strtok_r(NULL, " \t\r\n", &save);
+    if (!name_keyword || strcmp(name_keyword, "name") != 0 || !name ||
+        !value_keyword || strcmp(value_keyword, "value") != 0)
+    {
+        puts("info string invalid setoption command");
+        return;
+    }
+    if (strcmp(name, "OwnBook") == 0)
+    {
+        char *value = strtok_r(NULL, " \t\r\n", &save);
+        if (!value || (strcasecmp(value, "true") != 0 && strcasecmp(value, "false") != 0) ||
+            strtok_r(NULL, " \t\r\n", &save))
+        {
+            puts("info string invalid OwnBook value");
+            return;
+        }
+        stop_worker();
+        opening_book_enable(strcasecmp(value, "true") == 0);
+    }
+    else if (strcmp(name, "BookFile") == 0)
+    {
+        while (*save && isspace((unsigned char)*save))
+            ++save;
+        size_t length = strlen(save);
+        while (length && isspace((unsigned char)save[length - 1]))
+            save[--length] = '\0';
+        if (!length)
+        {
+            puts("info string invalid BookFile value");
+            return;
+        }
+        stop_worker();
+        if (strcmp(save, "<empty>") == 0)
+            opening_book_clear();
+        else
+        {
+            char error[128];
+            if (!opening_book_load(save, error, sizeof(error)))
+                printf("info string book: %s\n", error);
+        }
+    }
+    else
+        puts("info string unknown option");
+}
+
 bool handle_command(Board *board, char *line, command_stop_fn stop_worker)
 {
     char command[64] = {0};
@@ -443,6 +497,8 @@ bool handle_command(Board *board, char *line, command_stop_fn stop_worker)
     if (strcmp(command, "uci") == 0)
     {
         printf("id name ChessE\nid author varkenvarken\n");
+        puts("option name OwnBook type check default false");
+        puts("option name BookFile type string default <empty>");
         puts("uciok");
     }
     else if (strcmp(command, "isready") == 0)
@@ -463,9 +519,7 @@ bool handle_command(Board *board, char *line, command_stop_fn stop_worker)
         set_start_position(board);
     }
     else if (strcmp(command, "setoption") == 0)
-    {
-        ; // we simply ignore all setoption commands
-    }
+        handle_setoption(line, stop_worker);
     else if (strcmp(command, "set") == 0)
         handle_set(line);
     else if (strcmp(command, "get") == 0)

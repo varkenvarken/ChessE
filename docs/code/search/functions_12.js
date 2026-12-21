@@ -1,4 +1,6 @@
 var searchData=
 [
-  ['undo_5fmove_0',['undo_move',['../chess_8h.html#a896e059d79d647925256727556a94fad',1,'undo_move(Board *, const Undo *):&#160;chess.c'],['../chess_8c.html#ae61f8a2302072d5acbdbf5f4bc1ebf71',1,'undo_move(Board *board, const Undo *undo):&#160;chess.c']]]
+  ['text2svg_0',['text2svg',['../display_8h.html#a54cf52a2c67ef049a8a7220deed243ac',1,'display.h']]],
+  ['text_5fto_5fmove_1',['Text_to_Move',['../fen_8h.html#af2ba5acab580a90097fd9bf16ca43fba',1,'fen.h']]],
+  ['tt_5fentry_2',['tt_entry',['../search_8c.html#a69e648331f5e211de5674f5037579090',1,'search.c']]]
 ];

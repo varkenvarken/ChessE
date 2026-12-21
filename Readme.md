@@ -139,18 +139,38 @@ quit
 
 | Command | Behavior |
 | --- | --- |
-| `uci` | Reports the engine name and author, then responds with `uciok`. |
+| `uci` | Reports the engine name, author, and options, then responds with `uciok`. |
 | `isready` | Responds with `readyok`. |
 | `position startpos [moves <move> ...]` | Sets the standard starting position and optionally applies legal UCI moves. Invalid moves leave the current board unchanged. |
 | `position fen <FEN> [moves <move> ...]` | Sets a position from all six FEN fields and optionally applies legal UCI moves. Invalid positions or moves leave the current board unchanged. |
 | `go [depth N] [nodes N] [movetime MS] [wtime MS] [btime MS] [winc MS] [binc MS]` | Starts a search in a worker thread. Side-to-move clock and increment values determine an approximate time budget when `movetime` is absent. |
 | `stop` | Requests the active search to stop and waits for its worker. |
 | `ucinewgame` | Stops any active search and resets the board to the starting position. |
-| `setoption ...` | Accepted but currently ignored; no options are implemented. |
+| `setoption name OwnBook value true\|false` | Enables or disables the opening book; disabled by default. |
+| `setoption name BookFile value <path>` | Loads a ZIP containing a Polyglot book into memory. Use `<empty>` to unload it. |
 | `quit` | Stops any active search and exits. |
 
 `go` numeric limits must be non-negative integers; `depth` must be positive.
 Search-limit behavior is still under development.
+
+For example, select the supplied book with:
+
+```text
+setoption name BookFile value src/uci/opening-books/gm2600.zip
+setoption name OwnBook value true
+position startpos
+go depth 8
+```
+
+`unzip` must be available on `PATH`; the dev container installs it. The ZIP
+should contain a single Polyglot binary book, with sorted keys and an
+uncompressed size of at most 64 MiB. Book paths may contain spaces. A failed
+load reports an `info string` and leaves the previously loaded book intact.
+Book moves are selected randomly according to positive Polyglot weights, after
+checking legality. The engine considers them through ply six, using the FEN
+fullmove number and side to move to determine the ply. It reports a selected
+move as `info string book move <move>` followed by `bestmove <move>`; on a
+miss, when disabled, or after ply six, it searches normally.
 
 ### Reference tournaments
 
@@ -168,8 +188,7 @@ source fix.
 
 Cutechess stops a match by default if an engine disconnects. The script retains
 the PGN but returns an error and does not append a result row when fewer than
-the requested games finish. An `OwnBook` warning from an older invocation is
-harmless: ChessE does not advertise that option.
+the requested games finish.
 
 Analyze a tournament PGN with `python3 scripts/analyze.py tournament.pgn`.
 Install the PyPI dependency with `python3 -m pip install 'chess>=2.0.0'`;
