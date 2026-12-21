@@ -1,3 +1,4 @@
+import csv
 import os
 from pathlib import Path
 import shutil
@@ -27,16 +28,25 @@ class TournamentTests(unittest.TestCase):
 import os
 import sys
 args = sys.argv[1:]
-open(os.environ["ARGS_LOG"], "w").write("\\n".join(args))
+with open(os.environ["ARGS_LOG"], "a") as output:
+    output.write("--invocation--\\n" + "\\n".join(args) + "\\n")
+if "st=invalid" in args:
+    print("Invalid search time: invalid", file=sys.stderr)
+    sys.exit(1)
 names = [a[5:] for a in args if a.startswith("name=")]
 print(f"Score of {names[0]} vs {names[1]}: {os.environ['SCORE']}")
 print("Elo difference: 0.0 +/- 10.0, LOS: 50 %")
 print("Finished match")
 """)
         self.env = os.environ.copy()
+        self.env.pop("SECONDS_PER_MOVE", None)
+        self.env.pop("REFERENCE_ENGINE", None)
         self.env.update(
             PATH=f"{self.repo}:{self.env['PATH']}",
             ROUNDS="2",
+            TIMECONTROL="40/10",
+            NODES="1500000",
+            DEPTH="6",
             STOCKFISH=str(self.stockfish),
             CUTECHESS_CLI=str(self.cutechess),
             ARGS_LOG=str(self.repo / "arguments"),
@@ -62,6 +72,9 @@ print("Finished match")
         self.assertIn(f"cmd={self.engine}", args)
         self.assertNotIn("option.OwnBook", args)
         self.assertEqual(len((self.repo / "tournaments/results.csv").read_text().splitlines()), 2)
+        with (self.repo / "tournaments/results.csv").open(newline="") as output:
+            row = next(csv.DictReader(output))
+        self.assertEqual(row["time_control"], "40/10")
 
     def test_reference_can_select_an_archive(self):
         self.env["REFERENCE_ENGINE"] = str(self.stockfish)
@@ -74,6 +87,76 @@ print("Finished match")
         result = self.run_reference()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("incomplete match", result.stderr)
+        self.assertEqual(len((self.repo / "tournaments/results.csv").read_text().splitlines()), 1)
+
+    def test_reference_uses_fixed_time_when_set(self):
+        self.env.update(SECONDS_PER_MOVE="2.5", TIMECONTROL="40/10")
+        result = self.run_reference()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        args = (self.repo / "arguments").read_text().splitlines()
+        self.assertIn("st=2.5", args)
+        self.assertNotIn("tc=40/10", args)
+        with (self.repo / "tournaments/results.csv").open(newline="") as output:
+            row = next(csv.DictReader(output))
+        self.assertEqual(row["time_control"], "st=2.5")
+
+    def test_empty_or_none_keeps_regular_time_control(self):
+        for value in (None, "", "None"):
+            with self.subTest(value=value):
+                if value is None:
+                    self.env.pop("SECONDS_PER_MOVE", None)
+                else:
+                    self.env["SECONDS_PER_MOVE"] = value
+                result = self.run_reference()
+                self.assertEqual(result.returncode, 0, result.stderr)
+        invocations = (self.repo / "arguments").read_text().split("--invocation--\n")[1:]
+        self.assertEqual(len(invocations), 3)
+        for invocation in invocations:
+            self.assertIn("tc=40/10", invocation.splitlines())
+            self.assertFalse(any(arg.startswith("st=") for arg in invocation.splitlines()))
+
+    def test_all_mode_keeps_node_and_depth_limits(self):
+        (self.repo / "history").mkdir()
+        self.executable("history/1-chessd", "#!/bin/sh\nexit 0\n")
+        self.executable("history/2-chessd", "#!/bin/sh\nexit 0\n")
+        self.env["SECONDS_PER_MOVE"] = "2"
+        result = subprocess.run(
+            ["bash", "scripts/run_tournament.sh", "all"], cwd=self.repo,
+            env=self.env, text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        invocations = [
+            item.splitlines()
+            for item in (self.repo / "arguments").read_text().split("--invocation--\n")[1:]
+        ]
+        self.assertEqual(len(invocations), 3)
+        self.assertIn("tc=inf", invocations[0])
+        self.assertIn("nodes=1500000", invocations[0])
+        self.assertIn("tc=inf", invocations[1])
+        self.assertIn("depth=6", invocations[1])
+        self.assertIn("st=2", invocations[2])
+        self.assertFalse(any(arg.startswith("tc=") for arg in invocations[2]))
+        with (self.repo / "tournaments/results.csv").open(newline="") as output:
+            rows = list(csv.DictReader(output))
+        self.assertEqual([row["time_control"] for row in rows], ["", "", "st=2"])
+
+    def test_make_reference_passes_fixed_time(self):
+        result = subprocess.run(
+            [shutil.which("make"), "-f", str(ROOT / "Makefile"),
+             "reference", "SECONDS_PER_MOVE=2"],
+            cwd=self.repo, env=self.env, text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        args = (self.repo / "arguments").read_text().splitlines()
+        self.assertIn("st=2", args)
+        self.assertNotIn("tc=40/10", args)
+
+    def test_invalid_fixed_time_failure_is_reported(self):
+        self.env["SECONDS_PER_MOVE"] = "invalid"
+        result = self.run_reference()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Invalid search time", result.stdout)
+        self.assertIn("Cutechess failed", result.stderr)
         self.assertEqual(len((self.repo / "tournaments/results.csv").read_text().splitlines()), 1)
 
 

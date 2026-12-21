@@ -145,7 +145,12 @@ Search-limit behavior is still under development.
 `./scripts/run_tournament.sh reference` builds the current `build/chessd`
 and plays it against Stockfish. Set `ROUNDS`, `TIMECONTROL`, `REFERENCE_ELO`,
 `STOCKFISH`, and `CUTECHESS_CLI` to configure the match. Each round plays
-two games. To test a particular historical executable instead, set
+two games. Set `SECONDS_PER_MOVE` to a positive number (including fractional
+seconds) to use Cute Chess's fixed `st` limit instead of `TIMECONTROL`, for
+example `make reference SECONDS_PER_MOVE=2`. An unset, empty, or `None` value
+uses `TIMECONTROL`. Fixed-time runs record `st=<seconds>` in the results CSV;
+node- and depth-limited tournaments are unaffected. To test a particular
+historical executable instead, set
 `REFERENCE_ENGINE` to its path. Archived executables are not updated by a
 source fix.
 
@@ -153,6 +158,20 @@ Cutechess stops a match by default if an engine disconnects. The script retains
 the PGN but returns an error and does not append a result row when fewer than
 the requested games finish. An `OwnBook` warning from an older invocation is
 harmless: ChessE does not advertise that option.
+
+Analyze a tournament PGN with `python3 scripts/analyze.py tournament.pgn`.
+Install the PyPI dependency with `python3 -m pip install 'chess>=2.0.0'`;
+it is also needed by `make test`. The output is CSV, with one row per engine.
+Games and termination counts are counted for each participant, and unfinished
+games are included separately from wins, losses, and draws. Self-play counts
+both participants. Terminations use the PGN termination tag or final comment,
+then the final board for checkmate and stalemate (`pat`); all other endings,
+including repetitions and unfinished games, are counted as `other`.
+Ply statistics count moves actually recorded in the PGN, independent of the
+starting FEN or `PlyCount` tag. Duration statistics use `GameDuration` in
+seconds; games without it are excluded, `duration_count` reports the number
+included, and duration statistics are empty when none are available. Malformed
+games and invalid durations produce an error instead of partial CSV output.
 
 ChessE also provides a non-standard `get` command for inspecting internal
 board state. Its syntax is:

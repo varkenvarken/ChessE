@@ -7,6 +7,13 @@ cd "$repo_root"
 rounds=${ROUNDS:-500}
 nodes=${NODES:-1500000}
 timecontrol=${TIMECONTROL:-40/10}
+seconds_per_move=${SECONDS_PER_MOVE:-}
+time_control_arg="tc=$timecontrol"
+time_control_value=$timecontrol
+if [[ -n "$seconds_per_move" && "$seconds_per_move" != None ]]; then
+    time_control_arg="st=$seconds_per_move"
+    time_control_value=$time_control_arg
+fi
 depth=${DEPTH:-6}
 cutechess_cli=${CUTECHESS_CLI:-/cutechess/build/cutechess-cli}
 stockfish=${STOCKFISH:-/usr/games/stockfish}
@@ -120,7 +127,7 @@ run_tournament() (
             depth_field=$depth
             ;;
         time_control|reference)
-            time_control_field=$timecontrol
+            time_control_field=$time_control_value
             ;;
         *)
             printf 'tournament: unknown tournament type: %s\n' "$tournament_type" >&2
@@ -192,9 +199,9 @@ run_tournament() (
 )
 
 if [[ "$mode" == reference ]]; then
-    run_tournament reference "tc=$timecontrol"
+    run_tournament reference "$time_control_arg"
 else
     run_tournament nodes tc=inf "nodes=$nodes"
     run_tournament depth tc=inf "depth=$depth"
-    run_tournament time_control "tc=$timecontrol"
+    run_tournament time_control "$time_control_arg"
 fi
