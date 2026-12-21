@@ -71,6 +71,7 @@ int eval_position(const Board *board)
 }
 
 /* Generated piece-square definitions. */
+#pragma region piece square definition
 const int pawn_ps_values[PAWN_UNIQUE_PS_VALUES] = {-20, -10, -5, 5, 10, 20, 25, 30, 50};
 const uint64_t pawn_piece_square_tables[2][PAWN_UNIQUE_PS_VALUES] = {
     {
@@ -216,7 +217,9 @@ const uint64_t king_endgame_piece_square_tables[2][KING_ENDGAME_UNIQUE_PS_VALUES
 };
 
 /* End generated piece-square definitions. */
+#pragma endregion
 
+#pragma region partial evaluation functions
 /** @brief Sum the difference in piece-square values for two piece bitboards.
  * @param us Friendly pieces of one type.
  * @param them Opposing pieces of the same type.
@@ -263,3 +266,38 @@ int piece_square_values(const Board *board)
                               KING_MIDDLEGAME_UNIQUE_PS_VALUES, king_middlegame_ps_values,
                               king_middlegame_piece_square_tables[us], king_middlegame_piece_square_tables[them]);
 }
+
+/** @brief Evaluate pawn structure.
+ * @param board Valid position; not modified.
+ * @return Pawn structure score in centipawns, relative to the side to move.
+ */
+int pawn_structure_score(const Board *board)
+{
+    // we currently only look at whether pawns support each other
+    side_t us = board->side_to_move;
+    side_t them = us ^ 1;
+
+    int covered[2] = {};
+    for (side_t side = WHITE; side <= BLACK; side++)
+    {
+        uint64_t pawns = board->pieces[side][PIECE_PAWN];
+        uint64_t pawns_right = pawns & ~hfile;
+        uint64_t pawns_left = pawns & ~afile;
+
+        if (side == WHITE)
+        {
+            // Evaluate white pawn structure
+            pawns_right >>= 9;
+            pawns_left >>= 7;
+        }
+        else
+        {
+            // Evaluate black pawn structure
+            pawns_right <<= 7;
+            pawns_left <<= 9;
+        }
+        covered[side] = 10 * count(pawns & (pawns_right | pawns_left));
+    }
+    return covered[us] - covered[them];
+}
+#pragma endregion
