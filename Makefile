@@ -55,8 +55,8 @@ build/chessd_profile: $(ENGINE) $(UCI) $(OPTIONS) $(wildcard include/*.h)
 	$(CC) $(CPPFLAGS) $(PROFILE_CFLAGS) $(WARNINGS) $(filter %.c,$^) -o $@ $(LDLIBS) $(READLINE_LIBS)
 
 profile: build/chessd_profile
-	./scripts/record_profile.sh "$(PERF)" "$<" "$(PERF_DATA)" "$(PROFILE_DEPTH)"
-	python3 scripts/profile_summary.py "$(PERF)" "$(PERF_DATA)" "$<" "$(PROFILE_DEPTH)"
+	./scripts/record_profile.sh "$(PERF)" "$<" "$(PERF_DATA)" "$(PROFILE_DEPTH)" "$(BENCHMARK_POSITIONS)"
+	python3 scripts/profile_summary.py "$(PERF)" "$(PERF_DATA)" "$<" "$(PROFILE_DEPTH)" "$(BENCHMARK_POSITIONS)"
 
 benchmark: build/chessd
 	python3 scripts/run_benchmark.py --engine "$<" \

@@ -89,16 +89,21 @@ are reset before each run to avoid mixing stale or incompatible data.
 Normal engine and engine-test builds track header dependencies for incremental
 rebuilds. Targets that use search also link the shared UCI options definition.
 
-To profile a fixed-depth start-position search with Linux `perf`, run
-`make profile`. This builds an optimized, symbolized executable with frame
-pointers and records **user-space cycles and user call chains only** in
+To profile fixed-depth searches across every position in
+`scripts/benchmark_positions.fen` with Linux `perf`, run `make profile`.
+It searches the positions sequentially in one recording and reports progress.
+This builds an optimized, symbolized executable with frame pointers and records
+**user-space cycles and user call chains only** in
 `build/perf.data`; it does not collect kernel-call samples or kernel call
 chains. A summary of function and source-line self overhead is written to
 `benchmarks/<commit-hash>[-dirty]-chessd-profile-summary.md`. The report
-includes the executable's SHA-256 and links to the current source tree.
-Percentages describe the sampled search, not perft or a speed benchmark.
+includes the executable and position-suite SHA-256 hashes and links to the
+current source tree. Percentages describe the combined sampled searches, not
+perft or a speed benchmark; positions consuming more sampled cycles contribute
+more to the aggregate. The suite hash is taken when generating the report.
 Inspect the recording with `perf report -i build/perf.data`. Set
-`PROFILE_DEPTH` or `PERF_DATA` to override the defaults. Recording requires
+`PROFILE_DEPTH`, `PERF_DATA`, or `BENCHMARK_POSITIONS` to override the defaults.
+Recording requires
 permission to use perf's user-space hardware cycle event; permission failures
 are reported rather than silently switching events.
 
