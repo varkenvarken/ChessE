@@ -6,7 +6,51 @@
 
 // note that we have made all piece arrays too long, also in Board, because we mistakenly reserve space for PIECE_NONE
 
+/** @brief Material values in centipawns, indexed by piece type. */
 int piece_values[7] = {100, 300, 320, 500, 900, 30000, 0};
+
+/** @var const int pawn_ps_values[PAWN_UNIQUE_PS_VALUES]
+ * @brief Distinct pawn piece-square scores in centipawns.
+ */
+/** @var const uint64_t pawn_piece_square_tables[2][PAWN_UNIQUE_PS_VALUES]
+ * @brief Pawn square masks indexed by side and score.
+ */
+/** @var const int knight_ps_values[KNIGHT_UNIQUE_PS_VALUES]
+ * @brief Distinct knight piece-square scores in centipawns.
+ */
+/** @var const uint64_t knight_piece_square_tables[2][KNIGHT_UNIQUE_PS_VALUES]
+ * @brief Knight square masks indexed by side and score.
+ */
+/** @var const int bishop_ps_values[BISHOP_UNIQUE_PS_VALUES]
+ * @brief Distinct bishop piece-square scores in centipawns.
+ */
+/** @var const uint64_t bishop_piece_square_tables[2][BISHOP_UNIQUE_PS_VALUES]
+ * @brief Bishop square masks indexed by side and score.
+ */
+/** @var const int rook_ps_values[ROOK_UNIQUE_PS_VALUES]
+ * @brief Distinct rook piece-square scores in centipawns.
+ */
+/** @var const uint64_t rook_piece_square_tables[2][ROOK_UNIQUE_PS_VALUES]
+ * @brief Rook square masks indexed by side and score.
+ */
+/** @var const int queen_ps_values[QUEEN_UNIQUE_PS_VALUES]
+ * @brief Distinct queen piece-square scores in centipawns.
+ */
+/** @var const uint64_t queen_piece_square_tables[2][QUEEN_UNIQUE_PS_VALUES]
+ * @brief Queen square masks indexed by side and score.
+ */
+/** @var const int king_middlegame_ps_values[KING_MIDDLEGAME_UNIQUE_PS_VALUES]
+ * @brief Distinct middlegame king piece-square scores in centipawns.
+ */
+/** @var const uint64_t king_middlegame_piece_square_tables[2][KING_MIDDLEGAME_UNIQUE_PS_VALUES]
+ * @brief Middlegame king square masks indexed by side and score.
+ */
+/** @var const int king_endgame_ps_values[KING_ENDGAME_UNIQUE_PS_VALUES]
+ * @brief Distinct endgame king piece-square scores in centipawns.
+ */
+/** @var const uint64_t king_endgame_piece_square_tables[2][KING_ENDGAME_UNIQUE_PS_VALUES]
+ * @brief Endgame king square masks indexed by side and score.
+ */
 
 /// @brief Sum material and piece-square values from the side-to-move perspective.
 /// @param board Valid position; not modified.

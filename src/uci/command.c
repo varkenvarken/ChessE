@@ -1,3 +1,6 @@
+/** @file
+ * @brief UCI command dispatch, position setup, options, and debug output.
+ */
 #include "command.h"
 
 #include "display.h"
@@ -16,34 +19,37 @@
 #include <strings.h>
 #include <time.h>
 
-#define GET_MAX_TOKENS 6
-#define BITMAP_MAP_COUNT 2
-#define FEN_FIELD_COUNT 6
-#define DEFAULT_TEXT_FILENAME "out.txt"
-#define DEFAULT_SVG_FILENAME "out.svg"
-#define DEFAULT_PERFT_DEPTH 5
-#define NANOSECONDS_PER_SECOND 1000000000.0L
+#define GET_MAX_TOKENS 6                     /**< Maximum tokens accepted by the get command. */
+#define BITMAP_MAP_COUNT 2                   /**< Number of side-specific bitmaps. */
+#define FEN_FIELD_COUNT 6                    /**< Number of fields in a FEN position. */
+#define DEFAULT_TEXT_FILENAME "out.txt"      /**< Default redirected text output path. */
+#define DEFAULT_SVG_FILENAME "out.svg"       /**< Default SVG output path. */
+#define DEFAULT_PERFT_DEPTH 5                /**< Default perft depth in plies. */
+#define NANOSECONDS_PER_SECOND 1000000000.0L /**< Nanoseconds per second for perft timing. */
 
+/** @brief Target of the non-standard get command. */
 typedef enum
 {
-    GET_BOARD,
-    GET_BITMAP,
-    GET_FEN
+    GET_BOARD,  /**< Render the board. */
+    GET_BITMAP, /**< Render a pair of bitmaps. */
+    GET_FEN     /**< Render the FEN position. */
 } get_kind;
 
+/** @brief Derived bitmap selection for the get command. */
 typedef enum
 {
-    BM_DONTCARE,
-    BM_OCCUPIED,
-    BM_ATTACKED_BY,
+    BM_DONTCARE,    /**< The selected bitmap uses a piece type instead. */
+    BM_OCCUPIED,    /**< Occupancy by side. */
+    BM_ATTACKED_BY, /**< Attack map by side. */
 } bitmap_t;
 
+/** @brief Mapping from a get-command bitmap name to board data and labels. */
 typedef struct
 {
-    const char *name;
-    piece_t piece;
-    bitmap_t bitmap_type;
-    const char *labels[BITMAP_MAP_COUNT];
+    const char *name;                     /**< Accepted bitmap name. */
+    piece_t piece;                        /**< Piece type for piece-specific bitboards. */
+    bitmap_t bitmap_type;                 /**< Derived bitmap selector, when applicable. */
+    const char *labels[BITMAP_MAP_COUNT]; /**< Output labels for each side. */
 } bitmap_kind;
 
 static const bitmap_kind BITMAP_KINDS[] = {
@@ -57,6 +63,7 @@ static const bitmap_kind BITMAP_KINDS[] = {
     {"attacked_by", PIECE_NONE, BM_ATTACKED_BY, {"attacked_by white", "attacked_by black"}},
 };
 
+/** @brief Report a get-command error as a UCI info string. */
 static void report_get_error(const char *format, ...)
 {
     fputs("info string ", stdout);
@@ -67,6 +74,7 @@ static void report_get_error(const char *format, ...)
     fputc('\n', stdout);
 }
 
+/** @brief Split a mutable command into at most max_tokens whitespace-delimited tokens. */
 static bool split_whitespace_inplace(char *line, char **tokens,
                                      size_t max_tokens, size_t *token_count)
 {
@@ -97,6 +105,7 @@ static bool split_whitespace_inplace(char *line, char **tokens,
     return true;
 }
 
+/** @brief Parse the non-standard set loglevel command and report invalid input. */
 static void handle_set(char *line)
 {
     char *tokens[3];
@@ -119,8 +128,8 @@ static void handle_set(char *line)
 
     static const struct
     {
-        const char *name;
-        loglevel_t level;
+        const char *name; /**< Accepted log-level name. */
+        loglevel_t level; /**< Corresponding shared logging level. */
     } levels[] = {
         {"NONE", LOGLEVEL_NONE},
         {"CRITICAL", LOGLEVEL_CRITICAL},
@@ -141,6 +150,7 @@ static void handle_set(char *line)
     printf("info string invalid loglevel: %s\n", tokens[2]);
 }
 
+/** @brief Find a supported bitmap name, or return NULL. */
 static const bitmap_kind *find_bitmap_kind(const char *name)
 {
     for (size_t i = 0; i < sizeof(BITMAP_KINDS) / sizeof(BITMAP_KINDS[0]); ++i)
@@ -151,6 +161,7 @@ static const bitmap_kind *find_bitmap_kind(const char *name)
     return NULL;
 }
 
+/** @brief Write labeled side-specific bitmaps to a caller-owned stream. */
 static bool write_bitmap_text(FILE *output, const uint64_t *bitmaps,
                               const bitmap_kind *kind)
 {
@@ -165,6 +176,7 @@ static bool write_bitmap_text(FILE *output, const uint64_t *bitmaps,
     return true;
 }
 
+/** @brief Render the selected board view as text or SVG to a caller-owned stream. */
 static bool render_get_output(FILE *output, const Board *board, get_kind kind,
                               const bitmap_kind *bitmap, bool svg)
 {
@@ -211,6 +223,7 @@ static bool render_get_output(FILE *output, const Board *board, get_kind kind,
     return false;
 }
 
+/** @brief Parse get options and write the requested board view or an error. */
 static void handle_get(Board *board, char *line)
 {
     if (line == NULL)
@@ -305,6 +318,7 @@ static void handle_get(Board *board, char *line)
         printf("info wrote %s ok\n", filename);
 }
 
+/** @brief Apply a validated position command transactionally to the board. */
 static void handle_position(Board *board, char *line)
 {
     char *save = NULL;
@@ -376,6 +390,7 @@ static void handle_position(Board *board, char *line)
     *board = next;
 }
 
+/** @brief Run and report perft counts and elapsed wall-clock throughput. */
 static void handle_perft(const Board *board, char *line)
 {
     char *save = NULL;
@@ -439,6 +454,7 @@ static void handle_perft(const Board *board, char *line)
     printf("info perft NPS %.1Le\n", nps);
 }
 
+/** @brief Update book options after stopping any active worker. */
 static void handle_setoption(char *line, command_stop_fn stop_worker)
 {
     char *save = NULL;
@@ -490,6 +506,13 @@ static void handle_setoption(char *line, command_stop_fn stop_worker)
         puts("info string unknown option");
 }
 
+/** @brief Dispatch a UCI or supported diagnostic command.
+ * @param board Caller-owned position, updated by position and ucinewgame.
+ * @param line Mutable command text; parsing may overwrite it.
+ * @param stop_worker Callback to stop and join an active search before mutation.
+ * @return False for quit, true for all other commands.
+ * @note Responses and errors are written to standard output.
+ */
 bool handle_command(Board *board, char *line, command_stop_fn stop_worker)
 {
     char command[64] = {0};

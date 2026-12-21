@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// rays from field, not including self. usage: rays[int][dir_t]
+/** @brief Directional rays from each square, excluding the origin. */
 const uint64_t rays[64][8] = {
     {0x0101010101010100ULL, 0x8040201008040200ULL, 0x00000000000000feULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL},
     {0x0202020202020200ULL, 0x0080402010080400ULL, 0x00000000000000fcULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000001ULL, 0x0000000000000100ULL},
@@ -76,7 +76,7 @@ const uint64_t rays[64][8] = {
     {0x0000000000000000ULL, 0x0000000000000000ULL, 0x8000000000000000ULL, 0x0080000000000000ULL, 0x0040404040404040ULL, 0x0020100804020100ULL, 0x3f00000000000000ULL, 0x0000000000000000ULL},
     {0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0080808080808080ULL, 0x0040201008040201ULL, 0x7f00000000000000ULL, 0x0000000000000000ULL},
 };
-// rays from field, including self. usage: rays_self[int][dir_t]
+/** @brief Directional rays from each square, including the origin. */
 const uint64_t rays_self[64][8] = {
     {0x0101010101010101ULL, 0x8040201008040201ULL, 0x00000000000000ffULL, 0x0000000000000001ULL, 0x0000000000000001ULL, 0x0000000000000001ULL, 0x0000000000000001ULL, 0x0000000000000001ULL},
     {0x0202020202020202ULL, 0x0080402010080402ULL, 0x00000000000000feULL, 0x0000000000000002ULL, 0x0000000000000002ULL, 0x0000000000000002ULL, 0x0000000000000003ULL, 0x0000000000000102ULL},
@@ -144,7 +144,7 @@ const uint64_t rays_self[64][8] = {
     {0x8000000000000000ULL, 0x8000000000000000ULL, 0x8000000000000000ULL, 0x8000000000000000ULL, 0x8080808080808080ULL, 0x8040201008040201ULL, 0xff00000000000000ULL, 0x8000000000000000ULL},
 };
 
-// knight moves from field. usage: knight_destinations[int]
+/** @brief Knight destination masks indexed by origin square. */
 const uint64_t knight_destination[64] = {
     0x0000000000020400ULL,
     0x0000000000050800ULL,
@@ -212,7 +212,7 @@ const uint64_t knight_destination[64] = {
     0x0020400000000000ULL,
 };
 
-// king moves from field. usage: king_destinations[int]
+/** @brief King destination masks indexed by origin square. */
 const uint64_t king_destination[64] = {
     0x0000000000000302ULL,
     0x0000000000000705ULL,
@@ -315,10 +315,11 @@ uint64_t sliding_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_t
     return attack_mask;
 }
 
+/** @brief Index into the PEXT sliding-attack lookup table. */
 typedef struct
 {
-    uint64_t mask;
-    unsigned offset;
+    uint64_t mask;   /**< Relevant occupancy squares. */
+    unsigned offset; /**< First table entry for this square and slider type. */
 } SliderIndex;
 
 static SliderIndex rook_index[64], bishop_index[64];

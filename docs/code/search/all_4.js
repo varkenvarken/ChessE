@@ -1,25 +1,9 @@
 var searchData=
 [
-  ['d1_0',['d1',['../bitmap_8h.html#a1fe17aa2ff1722c937379044a27da68a',1,'bitmap.h']]],
-  ['d2_1',['d2',['../bitmap_8h.html#ae285311ed52dd83bff9d175ded67efb3',1,'bitmap.h']]],
-  ['d3_2',['d3',['../bitmap_8h.html#a7acd2af28e07089bfd7c09fb0292c0db',1,'bitmap.h']]],
-  ['d4_3',['d4',['../bitmap_8h.html#a307fa7a9ebf3c98ea1ee9815f096ef0f',1,'bitmap.h']]],
-  ['d5_4',['d5',['../bitmap_8h.html#ad5160e403b3418df0e8d4ef2c4b0aa2b',1,'bitmap.h']]],
-  ['d6_5',['d6',['../bitmap_8h.html#a70aef75046a2ffba1914261004ed8395',1,'bitmap.h']]],
-  ['d7_6',['d7',['../bitmap_8h.html#a2f9ad955dffae51f2c3957f1b9f75e17',1,'bitmap.h']]],
-  ['d8_7',['d8',['../bitmap_8h.html#a7944f16f1d6cf2d7c9b8874ad04fc5a9',1,'bitmap.h']]],
-  ['deadline_5fms_8',['deadline_ms',['../structSearchContext.html#ac49a4016c8c8aa52c8638b3d82e79ea3',1,'SearchContext']]],
-  ['depth_9',['depth',['../structSearchLimits.html#ae74b8fa2e8273f5fc636b3109d72e347',1,'SearchLimits::depth'],['../structSearchResult.html#af02ce1329735cd29bd510c3a286ee98d',1,'SearchResult::depth'],['../structTTEntry.html#a73396baff5b97fb589bec4d13117ebdf',1,'TTEntry::depth']]],
-  ['dfile_10',['dfile',['../bitmap_8h.html#ad9527987fcff04941182d5652b3c3d73',1,'bitmap.h']]],
-  ['dir_5fe_11',['DIR_E',['../bitmap_8h.html#a32db8bfae4e3fc9908e95d227f464ad0afee9b22b265a20314f71656bb2c745bf',1,'bitmap.h']]],
-  ['dir_5fn_12',['DIR_N',['../bitmap_8h.html#a32db8bfae4e3fc9908e95d227f464ad0a84ec9471a166475a634fe78e8db617a7',1,'bitmap.h']]],
-  ['dir_5fne_13',['DIR_NE',['../bitmap_8h.html#a32db8bfae4e3fc9908e95d227f464ad0abd66e26bbfa4c1f669c79f389760db8f',1,'bitmap.h']]],
-  ['dir_5fnw_14',['DIR_NW',['../bitmap_8h.html#a32db8bfae4e3fc9908e95d227f464ad0a4728c26cf0bb666ec5365c261a9dafff',1,'bitmap.h']]],
-  ['dir_5fs_15',['DIR_S',['../bitmap_8h.html#a32db8bfae4e3fc9908e95d227f464ad0aa9c5ccb161363cf1d262eac1d89d2fcb',1,'bitmap.h']]],
-  ['dir_5fse_16',['DIR_SE',['../bitmap_8h.html#a32db8bfae4e3fc9908e95d227f464ad0a972acd1e18a7d035dc5903c84b278ea2',1,'bitmap.h']]],
-  ['dir_5fsw_17',['DIR_SW',['../bitmap_8h.html#a32db8bfae4e3fc9908e95d227f464ad0a289487b17ea780bbcdfcc16b0699f260',1,'bitmap.h']]],
-  ['dir_5ft_18',['dir_t',['../bitmap_8h.html#a32db8bfae4e3fc9908e95d227f464ad0',1,'bitmap.h']]],
-  ['dir_5fw_19',['DIR_W',['../bitmap_8h.html#a32db8bfae4e3fc9908e95d227f464ad0aebcf952bf1e87a441a5d823d76e1f592',1,'bitmap.h']]],
-  ['display_2eh_20',['display.h',['../display_8h.html',1,'']]],
-  ['doxygen_2dmain_2emd_21',['doxygen-main.md',['../doxygen-main_8md.html',1,'']]]
+  ['deadline_5fms_0',['deadline_ms',['../structSearchContext.html#ac49a4016c8c8aa52c8638b3d82e79ea3',1,'SearchContext']]],
+  ['default_5fperft_5fdepth_1',['DEFAULT_PERFT_DEPTH',['../command_8c.html#ad0f1aba7b0442d4bd64cc8a72b347a1d',1,'command.c']]],
+  ['default_5fsvg_5ffilename_2',['DEFAULT_SVG_FILENAME',['../command_8c.html#ac6f22ce42d347c37cfb98ea9c0541736',1,'command.c']]],
+  ['default_5ftext_5ffilename_3',['DEFAULT_TEXT_FILENAME',['../command_8c.html#aaa91fca0c6bb92b6110fe287fa79d996',1,'command.c']]],
+  ['depth_4',['depth',['../structSearchLimits.html#ae74b8fa2e8273f5fc636b3109d72e347',1,'SearchLimits::depth'],['../structSearchResult.html#af02ce1329735cd29bd510c3a286ee98d',1,'SearchResult::depth'],['../structTTEntry.html#a73396baff5b97fb589bec4d13117ebdf',1,'TTEntry::depth']]],
+  ['display_2ec_5',['display.c',['../display_8c.html',1,'']]]
 ];

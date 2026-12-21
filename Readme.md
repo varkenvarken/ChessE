@@ -51,7 +51,7 @@ make coverage
 make docs
 ```
 
-`make docs` uses Doxygen to generate the engine source reference in
+`make docs` uses Doxygen to generate the engine and UCI source reference in
 `docs/code/index.html`. Doxygen is installed in the dev container; install it
 separately when building documentation outside the container. Generated HTML
 uses the site theme and footer defined in `docs/chesse-doxygen.css` and

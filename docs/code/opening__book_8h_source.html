@@ -73,7 +73,7 @@ $(function() {
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li>  </ul>
+<li class="navelem"><b>include</b></li>  </ul>
 </div>
 </div><!-- top -->
 <div id="doc-content">
@@ -81,10 +81,10 @@ $(function() {
   <div class="headertitle"><div class="title">opening_book.h</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="opening__book_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#ifndef OPENING_BOOK_H</span></div>
+<div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#ifndef OPENING_BOOK_H</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="preprocessor">#define OPENING_BOOK_H</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="chess_8h.html">chess.h</a>&quot;</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;chess.h&quot;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;stdbool.h&gt;</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;stddef.h&gt;</span></div>
@@ -93,23 +93,19 @@ $(function() {
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment"> * path names the archive; error points to a buffer of error_size bytes.</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="comment"> * Returns false and writes an error when the archive cannot be used.</span></div>
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="comment"> * Requires the unzip executable. Call only when no book operation is running. */</span></div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="opening__book_8h.html#a821871b30885642aac127ac700743887">   13</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="opening__book_8h.html#a821871b30885642aac127ac700743887">opening_book_load</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *path, <span class="keywordtype">char</span> *error, <span class="keywordtype">size_t</span> error_size);</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keywordtype">bool</span> opening_book_load(<span class="keyword">const</span> <span class="keywordtype">char</span> *path, <span class="keywordtype">char</span> *error, <span class="keywordtype">size_t</span> error_size);</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="comment">/* Release the loaded book; no book operation may be running. */</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno"><a class="line" href="opening__book_8h.html#aa9ed5fa0c4b719ae89ba2dbd327335ef">   15</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="opening__book_8h.html#aa9ed5fa0c4b719ae89ba2dbd327335ef">opening_book_clear</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="keywordtype">void</span> <a class="code hl_function" href="opening__book_8c.html#aa9ed5fa0c4b719ae89ba2dbd327335ef">opening_book_clear</a>(<span class="keywordtype">void</span>);</div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="comment">/* Enable or disable book lookup without unloading the book. */</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="opening__book_8h.html#a73b2caf36132bdc74857f87c8b96a653">   17</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="opening__book_8h.html#a73b2caf36132bdc74857f87c8b96a653">opening_book_enable</a>(<span class="keywordtype">bool</span> enabled);</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keywordtype">void</span> opening_book_enable(<span class="keywordtype">bool</span> enabled);</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="comment">/* Select a legal, positive-weight move through ply six without changing board.</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment"> * Returns true and writes move on a hit, false on a miss or when disabled. */</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="opening__book_8h.html#ac4fa6ee8f4dcd98c406bcf43eb2661f1">   20</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="opening__book_8h.html#ac4fa6ee8f4dcd98c406bcf43eb2661f1">opening_book_move</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structBoard.html">Board</a> *board, <a class="code hl_struct" href="structMove.html">Move</a> *move);</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keywordtype">bool</span> opening_book_move(<span class="keyword">const</span> <a class="code hl_struct" href="structBoard.html">Board</a> *board, <a class="code hl_struct" href="structMove.html">Move</a> *move);</div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#endif</span></div>
-<div class="ttc" id="achess_8h_html"><div class="ttname"><a href="chess_8h.html">chess.h</a></div></div>
-<div class="ttc" id="aopening__book_8h_html_a73b2caf36132bdc74857f87c8b96a653"><div class="ttname"><a href="opening__book_8h.html#a73b2caf36132bdc74857f87c8b96a653">opening_book_enable</a></div><div class="ttdeci">void opening_book_enable(bool enabled)</div></div>
-<div class="ttc" id="aopening__book_8h_html_a821871b30885642aac127ac700743887"><div class="ttname"><a href="opening__book_8h.html#a821871b30885642aac127ac700743887">opening_book_load</a></div><div class="ttdeci">bool opening_book_load(const char *path, char *error, size_t error_size)</div></div>
-<div class="ttc" id="aopening__book_8h_html_aa9ed5fa0c4b719ae89ba2dbd327335ef"><div class="ttname"><a href="opening__book_8h.html#aa9ed5fa0c4b719ae89ba2dbd327335ef">opening_book_clear</a></div><div class="ttdeci">void opening_book_clear(void)</div></div>
-<div class="ttc" id="aopening__book_8h_html_ac4fa6ee8f4dcd98c406bcf43eb2661f1"><div class="ttname"><a href="opening__book_8h.html#ac4fa6ee8f4dcd98c406bcf43eb2661f1">opening_book_move</a></div><div class="ttdeci">bool opening_book_move(const Board *board, Move *move)</div></div>
-<div class="ttc" id="astructBoard_html"><div class="ttname"><a href="structBoard.html">Board</a></div><div class="ttdef"><b>Definition</b> <a href="chess_8h_source.html#l00042">chess.h:42</a></div></div>
-<div class="ttc" id="astructMove_html"><div class="ttname"><a href="structMove.html">Move</a></div><div class="ttdef"><b>Definition</b> <a href="chess_8h_source.html#l00031">chess.h:31</a></div></div>
+<div class="ttc" id="aopening__book_8c_html_aa9ed5fa0c4b719ae89ba2dbd327335ef"><div class="ttname"><a href="opening__book_8c.html#aa9ed5fa0c4b719ae89ba2dbd327335ef">opening_book_clear</a></div><div class="ttdeci">void opening_book_clear(void)</div><div class="ttdoc">Free the loaded book; no other book operation may be running.</div><div class="ttdef"><b>Definition</b> <a href="opening__book_8c_source.html#l00175">opening_book.c:175</a></div></div>
+<div class="ttc" id="astructBoard_html"><div class="ttname"><a href="structBoard.html">Board</a></div><div class="ttdoc">Complete chess position and its derived occupancy, attacks, and key.</div><div class="ttdef"><b>Definition</b> <a href="chess_8h_source.html#l00046">chess.h:46</a></div></div>
+<div class="ttc" id="astructMove_html"><div class="ttname"><a href="structMove.html">Move</a></div><div class="ttdoc">Internal move represented by single-bit origin and destination squares.</div><div class="ttdef"><b>Definition</b> <a href="chess_8h_source.html#l00032">chess.h:32</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <footer class="chesse-footer">
     <p>Documentation written by Michel Anders and CoPilot.</p>

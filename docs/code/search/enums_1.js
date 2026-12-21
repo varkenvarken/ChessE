@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['loglevel_5ft_0',['loglevel_t',['../options_8h.html#a24e101a095456e946efea0b971fc2ee3',1,'options.h']]]
+  ['get_5fkind_0',['get_kind',['../command_8c.html#ad4f14627106486458286226a0b336740',1,'command.c']]]
 ];

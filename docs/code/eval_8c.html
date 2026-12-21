@@ -73,7 +73,7 @@ $(function() {
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_2052808828190f934b76e979ee65af8a.html">engine</a></li>  </ul>
+<li class="navelem"><b>src</b></li><li class="navelem"><b>engine</b></li>  </ul>
 </div>
 </div><!-- top -->
 <div id="doc-content">
@@ -87,8 +87,8 @@ $(function() {
 
 <p>Material and piece-square evaluation from the side-to-move perspective.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="eval_8h_source.html">eval.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="bitmap_8h_source.html">bitmap.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;eval.h&quot;</code><br />
+<code>#include &quot;bitmap.h&quot;</code><br />
 </div>
 <p><a href="eval_8c_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -96,28 +96,41 @@ $(function() {
 Functions</h2></td></tr>
 <tr class="memitem:a177922438c883b6860202cf574fb0034" id="r_a177922438c883b6860202cf574fb0034"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a177922438c883b6860202cf574fb0034">eval_position</a> (const <a class="el" href="structBoard.html">Board</a> *board)</td></tr>
 <tr class="memdesc:a177922438c883b6860202cf574fb0034"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sum material and piece-square values from the side-to-move perspective.  <br /></td></tr>
-<tr class="memitem:a65cca95eda36c8f8fd213714588fb6d0" id="r_a65cca95eda36c8f8fd213714588fb6d0"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a65cca95eda36c8f8fd213714588fb6d0">piece_square_score</a> (uint64_t us, uint64_t them, int size, const int values[], const uint64_t our_masks[], const uint64_t their_masks[])</td></tr>
-<tr class="memdesc:a65cca95eda36c8f8fd213714588fb6d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sum the difference in piece-square values for two piece bitboards.  <br /></td></tr>
 <tr class="memitem:ac10a4578da1b12cc3fd9ab6e3b6c58e2" id="r_ac10a4578da1b12cc3fd9ab6e3b6c58e2"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac10a4578da1b12cc3fd9ab6e3b6c58e2">piece_square_values</a> (const <a class="el" href="structBoard.html">Board</a> *board)</td></tr>
 <tr class="memdesc:ac10a4578da1b12cc3fd9ab6e3b6c58e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate piece placement using the middlegame king table.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:acfdfcf1ee8b9b9c35e1cd3b1f58d18bb" id="r_acfdfcf1ee8b9b9c35e1cd3b1f58d18bb"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acfdfcf1ee8b9b9c35e1cd3b1f58d18bb">piece_values</a> [7] = {100, 300, 320, 500, 900, 30000, 0}</td></tr>
-<tr class="memitem:a6d5ea029d7e2fac25bc95d7401b40092" id="r_a6d5ea029d7e2fac25bc95d7401b40092"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d5ea029d7e2fac25bc95d7401b40092">pawn_ps_values</a> [<a class="el" href="eval_8h.html#a4cf1d66a0c072b638ae248e7a86b7c18">PAWN_UNIQUE_PS_VALUES</a>] = {-20, -10, -5, 5, 10, 20, 25, 30, 50}</td></tr>
-<tr class="memitem:a338e64a9a0c2684853593357394ebfc5" id="r_a338e64a9a0c2684853593357394ebfc5"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a338e64a9a0c2684853593357394ebfc5">pawn_piece_square_tables</a> [2][<a class="el" href="eval_8h.html#a4cf1d66a0c072b638ae248e7a86b7c18">PAWN_UNIQUE_PS_VALUES</a>]</td></tr>
-<tr class="memitem:a97a5e6b20c90e5398181eeab849cdcbb" id="r_a97a5e6b20c90e5398181eeab849cdcbb"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a97a5e6b20c90e5398181eeab849cdcbb">knight_ps_values</a> [<a class="el" href="eval_8h.html#ae3f46548b1f9b6240dea010e5fe3416f">KNIGHT_UNIQUE_PS_VALUES</a>] = {-50, -40, -30, -20, 5, 10, 15, 20}</td></tr>
-<tr class="memitem:adae479063b80bc11c5c7995b5b60d8b3" id="r_adae479063b80bc11c5c7995b5b60d8b3"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adae479063b80bc11c5c7995b5b60d8b3">knight_piece_square_tables</a> [2][<a class="el" href="eval_8h.html#ae3f46548b1f9b6240dea010e5fe3416f">KNIGHT_UNIQUE_PS_VALUES</a>]</td></tr>
-<tr class="memitem:a2674f52901576e9fbb254832891b513a" id="r_a2674f52901576e9fbb254832891b513a"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2674f52901576e9fbb254832891b513a">bishop_ps_values</a> [<a class="el" href="eval_8h.html#a062674f795f790307db2fb19e1ddb173">BISHOP_UNIQUE_PS_VALUES</a>] = {-20, -10, 5, 10}</td></tr>
-<tr class="memitem:af4835c5092818c4ada32e2aa0194c71b" id="r_af4835c5092818c4ada32e2aa0194c71b"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4835c5092818c4ada32e2aa0194c71b">bishop_piece_square_tables</a> [2][<a class="el" href="eval_8h.html#a062674f795f790307db2fb19e1ddb173">BISHOP_UNIQUE_PS_VALUES</a>]</td></tr>
-<tr class="memitem:a958cbd28f694f6cc1cfcd0b0c75e8f3a" id="r_a958cbd28f694f6cc1cfcd0b0c75e8f3a"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a958cbd28f694f6cc1cfcd0b0c75e8f3a">rook_ps_values</a> [<a class="el" href="eval_8h.html#aee42d86953fef8625b9116243998cbd1">ROOK_UNIQUE_PS_VALUES</a>] = {-5, 5, 10}</td></tr>
-<tr class="memitem:a87f06936b51032dbfe75869d880ff291" id="r_a87f06936b51032dbfe75869d880ff291"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87f06936b51032dbfe75869d880ff291">rook_piece_square_tables</a> [2][<a class="el" href="eval_8h.html#aee42d86953fef8625b9116243998cbd1">ROOK_UNIQUE_PS_VALUES</a>]</td></tr>
-<tr class="memitem:ad160e4277df5a6b9e6a26ef212d87ec6" id="r_ad160e4277df5a6b9e6a26ef212d87ec6"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad160e4277df5a6b9e6a26ef212d87ec6">queen_ps_values</a> [<a class="el" href="eval_8h.html#ad6719846b761ea76347c8e6f763c1507">QUEEN_UNIQUE_PS_VALUES</a>] = {-20, -10, -5, 5}</td></tr>
-<tr class="memitem:af24ce458c0660b807a22992555937eb4" id="r_af24ce458c0660b807a22992555937eb4"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af24ce458c0660b807a22992555937eb4">queen_piece_square_tables</a> [2][<a class="el" href="eval_8h.html#ad6719846b761ea76347c8e6f763c1507">QUEEN_UNIQUE_PS_VALUES</a>]</td></tr>
-<tr class="memitem:af9224604bd34418b87832e9e8bab801c" id="r_af9224604bd34418b87832e9e8bab801c"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9224604bd34418b87832e9e8bab801c">king_middlegame_ps_values</a> [<a class="el" href="eval_8h.html#a39458618355521eef7267afc32739937">KING_MIDDLEGAME_UNIQUE_PS_VALUES</a>] = {-50, -40, -30, -20, -10, 10, 20, 30}</td></tr>
-<tr class="memitem:a2ac92b404d2e4c1d01b87bb50dc109fa" id="r_a2ac92b404d2e4c1d01b87bb50dc109fa"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ac92b404d2e4c1d01b87bb50dc109fa">king_middlegame_piece_square_tables</a> [2][<a class="el" href="eval_8h.html#a39458618355521eef7267afc32739937">KING_MIDDLEGAME_UNIQUE_PS_VALUES</a>]</td></tr>
-<tr class="memitem:a2d0b78e7a874328355378e0349327a0e" id="r_a2d0b78e7a874328355378e0349327a0e"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d0b78e7a874328355378e0349327a0e">king_endgame_ps_values</a> [<a class="el" href="eval_8h.html#a6a1a5092f9ac3e9e009a430faea864c4">KING_ENDGAME_UNIQUE_PS_VALUES</a>] = {-50, -40, -30, -20, -10, 20, 30, 40}</td></tr>
-<tr class="memitem:a06d6b08c0fbcdef2564c0f6b6b5941d5" id="r_a06d6b08c0fbcdef2564c0f6b6b5941d5"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06d6b08c0fbcdef2564c0f6b6b5941d5">king_endgame_piece_square_tables</a> [2][<a class="el" href="eval_8h.html#a6a1a5092f9ac3e9e009a430faea864c4">KING_ENDGAME_UNIQUE_PS_VALUES</a>]</td></tr>
+<tr class="memdesc:acfdfcf1ee8b9b9c35e1cd3b1f58d18bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Material values in centipawns, indexed by piece type.  <br /></td></tr>
+<tr class="memitem:a6d5ea029d7e2fac25bc95d7401b40092" id="r_a6d5ea029d7e2fac25bc95d7401b40092"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d5ea029d7e2fac25bc95d7401b40092">pawn_ps_values</a> [PAWN_UNIQUE_PS_VALUES] = {-20, -10, -5, 5, 10, 20, 25, 30, 50}</td></tr>
+<tr class="memdesc:a6d5ea029d7e2fac25bc95d7401b40092"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distinct pawn piece-square scores in centipawns.  <br /></td></tr>
+<tr class="memitem:a338e64a9a0c2684853593357394ebfc5" id="r_a338e64a9a0c2684853593357394ebfc5"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a338e64a9a0c2684853593357394ebfc5">pawn_piece_square_tables</a> [2][PAWN_UNIQUE_PS_VALUES]</td></tr>
+<tr class="memdesc:a338e64a9a0c2684853593357394ebfc5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pawn square masks indexed by side and score.  <br /></td></tr>
+<tr class="memitem:a97a5e6b20c90e5398181eeab849cdcbb" id="r_a97a5e6b20c90e5398181eeab849cdcbb"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a97a5e6b20c90e5398181eeab849cdcbb">knight_ps_values</a> [KNIGHT_UNIQUE_PS_VALUES] = {-50, -40, -30, -20, 5, 10, 15, 20}</td></tr>
+<tr class="memdesc:a97a5e6b20c90e5398181eeab849cdcbb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distinct knight piece-square scores in centipawns.  <br /></td></tr>
+<tr class="memitem:adae479063b80bc11c5c7995b5b60d8b3" id="r_adae479063b80bc11c5c7995b5b60d8b3"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adae479063b80bc11c5c7995b5b60d8b3">knight_piece_square_tables</a> [2][KNIGHT_UNIQUE_PS_VALUES]</td></tr>
+<tr class="memdesc:adae479063b80bc11c5c7995b5b60d8b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Knight square masks indexed by side and score.  <br /></td></tr>
+<tr class="memitem:a2674f52901576e9fbb254832891b513a" id="r_a2674f52901576e9fbb254832891b513a"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2674f52901576e9fbb254832891b513a">bishop_ps_values</a> [BISHOP_UNIQUE_PS_VALUES] = {-20, -10, 5, 10}</td></tr>
+<tr class="memdesc:a2674f52901576e9fbb254832891b513a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distinct bishop piece-square scores in centipawns.  <br /></td></tr>
+<tr class="memitem:af4835c5092818c4ada32e2aa0194c71b" id="r_af4835c5092818c4ada32e2aa0194c71b"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4835c5092818c4ada32e2aa0194c71b">bishop_piece_square_tables</a> [2][BISHOP_UNIQUE_PS_VALUES]</td></tr>
+<tr class="memdesc:af4835c5092818c4ada32e2aa0194c71b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bishop square masks indexed by side and score.  <br /></td></tr>
+<tr class="memitem:a958cbd28f694f6cc1cfcd0b0c75e8f3a" id="r_a958cbd28f694f6cc1cfcd0b0c75e8f3a"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a958cbd28f694f6cc1cfcd0b0c75e8f3a">rook_ps_values</a> [ROOK_UNIQUE_PS_VALUES] = {-5, 5, 10}</td></tr>
+<tr class="memdesc:a958cbd28f694f6cc1cfcd0b0c75e8f3a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distinct rook piece-square scores in centipawns.  <br /></td></tr>
+<tr class="memitem:a87f06936b51032dbfe75869d880ff291" id="r_a87f06936b51032dbfe75869d880ff291"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87f06936b51032dbfe75869d880ff291">rook_piece_square_tables</a> [2][ROOK_UNIQUE_PS_VALUES]</td></tr>
+<tr class="memdesc:a87f06936b51032dbfe75869d880ff291"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rook square masks indexed by side and score.  <br /></td></tr>
+<tr class="memitem:ad160e4277df5a6b9e6a26ef212d87ec6" id="r_ad160e4277df5a6b9e6a26ef212d87ec6"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad160e4277df5a6b9e6a26ef212d87ec6">queen_ps_values</a> [QUEEN_UNIQUE_PS_VALUES] = {-20, -10, -5, 5}</td></tr>
+<tr class="memdesc:ad160e4277df5a6b9e6a26ef212d87ec6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distinct queen piece-square scores in centipawns.  <br /></td></tr>
+<tr class="memitem:af24ce458c0660b807a22992555937eb4" id="r_af24ce458c0660b807a22992555937eb4"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af24ce458c0660b807a22992555937eb4">queen_piece_square_tables</a> [2][QUEEN_UNIQUE_PS_VALUES]</td></tr>
+<tr class="memdesc:af24ce458c0660b807a22992555937eb4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Queen square masks indexed by side and score.  <br /></td></tr>
+<tr class="memitem:af9224604bd34418b87832e9e8bab801c" id="r_af9224604bd34418b87832e9e8bab801c"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9224604bd34418b87832e9e8bab801c">king_middlegame_ps_values</a> [KING_MIDDLEGAME_UNIQUE_PS_VALUES] = {-50, -40, -30, -20, -10, 10, 20, 30}</td></tr>
+<tr class="memdesc:af9224604bd34418b87832e9e8bab801c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distinct middlegame king piece-square scores in centipawns.  <br /></td></tr>
+<tr class="memitem:a2ac92b404d2e4c1d01b87bb50dc109fa" id="r_a2ac92b404d2e4c1d01b87bb50dc109fa"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ac92b404d2e4c1d01b87bb50dc109fa">king_middlegame_piece_square_tables</a> [2][KING_MIDDLEGAME_UNIQUE_PS_VALUES]</td></tr>
+<tr class="memdesc:a2ac92b404d2e4c1d01b87bb50dc109fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Middlegame king square masks indexed by side and score.  <br /></td></tr>
+<tr class="memitem:a2d0b78e7a874328355378e0349327a0e" id="r_a2d0b78e7a874328355378e0349327a0e"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d0b78e7a874328355378e0349327a0e">king_endgame_ps_values</a> [KING_ENDGAME_UNIQUE_PS_VALUES] = {-50, -40, -30, -20, -10, 20, 30, 40}</td></tr>
+<tr class="memdesc:a2d0b78e7a874328355378e0349327a0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distinct endgame king piece-square scores in centipawns.  <br /></td></tr>
+<tr class="memitem:a06d6b08c0fbcdef2564c0f6b6b5941d5" id="r_a06d6b08c0fbcdef2564c0f6b6b5941d5"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06d6b08c0fbcdef2564c0f6b6b5941d5">king_endgame_piece_square_tables</a> [2][KING_ENDGAME_UNIQUE_PS_VALUES]</td></tr>
+<tr class="memdesc:a06d6b08c0fbcdef2564c0f6b6b5941d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Endgame king square masks indexed by side and score.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Material and piece-square evaluation from the side-to-move perspective. </p>
@@ -148,72 +161,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Material plus piece-square score in centipawns, relative to the side to move. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00014">14</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
-
-</div>
-</div>
-<a id="a65cca95eda36c8f8fd213714588fb6d0" name="a65cca95eda36c8f8fd213714588fb6d0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a65cca95eda36c8f8fd213714588fb6d0">&#9670;&#160;</a></span>piece_square_score()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">int piece_square_score </td>
-          <td>(</td>
-          <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>us</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>them</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>size</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const int</td>          <td class="paramname"><span class="paramname"><em>values</em></span>[], </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const uint64_t</td>          <td class="paramname"><span class="paramname"><em>our_masks</em></span>[], </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const uint64_t</td>          <td class="paramname"><span class="paramname"><em>their_masks</em></span>[]&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Sum the difference in piece-square values for two piece bitboards. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">us</td><td>Friendly pieces of one type. </td></tr>
-    <tr><td class="paramname">them</td><td>Opposing pieces of the same type. </td></tr>
-    <tr><td class="paramname">size</td><td>Number of value and mask entries. </td></tr>
-    <tr><td class="paramname">values</td><td>Centipawn value of each mask. </td></tr>
-    <tr><td class="paramname">our_masks</td><td>Masks oriented for the friendly side. </td></tr>
-    <tr><td class="paramname">their_masks</td><td>Masks oriented for the opposing side. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Relative piece-square score in centipawns. </dd></dl>
-
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00185">185</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00058">58</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -241,7 +189,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Piece-square score in centipawns, relative to the side to move. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00199">199</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00243">243</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -253,7 +201,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const uint64_t bishop_piece_square_tables[2][<a class="el" href="eval_8h.html#a062674f795f790307db2fb19e1ddb173">BISHOP_UNIQUE_PS_VALUES</a>]</td>
+          <td class="memname">const uint64_t bishop_piece_square_tables[2][BISHOP_UNIQUE_PS_VALUES]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -272,7 +220,9 @@ Variables</h2></td></tr>
 <div class="line">    },</div>
 <div class="line">}</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00081">81</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Bishop square masks indexed by side and score. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00125">125</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -283,12 +233,14 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const int bishop_ps_values[<a class="el" href="eval_8h.html#a062674f795f790307db2fb19e1ddb173">BISHOP_UNIQUE_PS_VALUES</a>] = {-20, -10, 5, 10}</td>
+          <td class="memname">const int bishop_ps_values[BISHOP_UNIQUE_PS_VALUES] = {-20, -10, 5, 10}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00080">80</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Distinct bishop piece-square scores in centipawns. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00124">124</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -299,7 +251,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const uint64_t king_endgame_piece_square_tables[2][<a class="el" href="eval_8h.html#a6a1a5092f9ac3e9e009a430faea864c4">KING_ENDGAME_UNIQUE_PS_VALUES</a>]</td>
+          <td class="memname">const uint64_t king_endgame_piece_square_tables[2][KING_ENDGAME_UNIQUE_PS_VALUES]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -326,7 +278,9 @@ Variables</h2></td></tr>
 <div class="line">    },</div>
 <div class="line">}</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00151">151</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Endgame king square masks indexed by side and score. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00195">195</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -337,12 +291,14 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const int king_endgame_ps_values[<a class="el" href="eval_8h.html#a6a1a5092f9ac3e9e009a430faea864c4">KING_ENDGAME_UNIQUE_PS_VALUES</a>] = {-50, -40, -30, -20, -10, 20, 30, 40}</td>
+          <td class="memname">const int king_endgame_ps_values[KING_ENDGAME_UNIQUE_PS_VALUES] = {-50, -40, -30, -20, -10, 20, 30, 40}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00150">150</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Distinct endgame king piece-square scores in centipawns. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00194">194</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -353,7 +309,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const uint64_t king_middlegame_piece_square_tables[2][<a class="el" href="eval_8h.html#a39458618355521eef7267afc32739937">KING_MIDDLEGAME_UNIQUE_PS_VALUES</a>]</td>
+          <td class="memname">const uint64_t king_middlegame_piece_square_tables[2][KING_MIDDLEGAME_UNIQUE_PS_VALUES]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -380,7 +336,9 @@ Variables</h2></td></tr>
 <div class="line">    },</div>
 <div class="line">}</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00127">127</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Middlegame king square masks indexed by side and score. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00171">171</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -391,12 +349,14 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const int king_middlegame_ps_values[<a class="el" href="eval_8h.html#a39458618355521eef7267afc32739937">KING_MIDDLEGAME_UNIQUE_PS_VALUES</a>] = {-50, -40, -30, -20, -10, 10, 20, 30}</td>
+          <td class="memname">const int king_middlegame_ps_values[KING_MIDDLEGAME_UNIQUE_PS_VALUES] = {-50, -40, -30, -20, -10, 10, 20, 30}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00126">126</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Distinct middlegame king piece-square scores in centipawns. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00170">170</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -407,7 +367,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const uint64_t knight_piece_square_tables[2][<a class="el" href="eval_8h.html#ae3f46548b1f9b6240dea010e5fe3416f">KNIGHT_UNIQUE_PS_VALUES</a>]</td>
+          <td class="memname">const uint64_t knight_piece_square_tables[2][KNIGHT_UNIQUE_PS_VALUES]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -434,7 +394,9 @@ Variables</h2></td></tr>
 <div class="line">    },</div>
 <div class="line">}</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00057">57</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Knight square masks indexed by side and score. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00101">101</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -445,12 +407,14 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const int knight_ps_values[<a class="el" href="eval_8h.html#ae3f46548b1f9b6240dea010e5fe3416f">KNIGHT_UNIQUE_PS_VALUES</a>] = {-50, -40, -30, -20, 5, 10, 15, 20}</td>
+          <td class="memname">const int knight_ps_values[KNIGHT_UNIQUE_PS_VALUES] = {-50, -40, -30, -20, 5, 10, 15, 20}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00056">56</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Distinct knight piece-square scores in centipawns. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00100">100</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -461,7 +425,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const uint64_t pawn_piece_square_tables[2][<a class="el" href="eval_8h.html#a4cf1d66a0c072b638ae248e7a86b7c18">PAWN_UNIQUE_PS_VALUES</a>]</td>
+          <td class="memname">const uint64_t pawn_piece_square_tables[2][PAWN_UNIQUE_PS_VALUES]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -490,7 +454,9 @@ Variables</h2></td></tr>
 <div class="line">    },</div>
 <div class="line">}</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00031">31</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Pawn square masks indexed by side and score. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00075">75</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -501,12 +467,14 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const int pawn_ps_values[<a class="el" href="eval_8h.html#a4cf1d66a0c072b638ae248e7a86b7c18">PAWN_UNIQUE_PS_VALUES</a>] = {-20, -10, -5, 5, 10, 20, 25, 30, 50}</td>
+          <td class="memname">const int pawn_ps_values[PAWN_UNIQUE_PS_VALUES] = {-20, -10, -5, 5, 10, 20, 25, 30, 50}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00030">30</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Distinct pawn piece-square scores in centipawns. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00074">74</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -522,7 +490,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00009">9</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Material values in centipawns, indexed by piece type. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00010">10</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -533,7 +503,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const uint64_t queen_piece_square_tables[2][<a class="el" href="eval_8h.html#ad6719846b761ea76347c8e6f763c1507">QUEEN_UNIQUE_PS_VALUES</a>]</td>
+          <td class="memname">const uint64_t queen_piece_square_tables[2][QUEEN_UNIQUE_PS_VALUES]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -552,7 +522,9 @@ Variables</h2></td></tr>
 <div class="line">    },</div>
 <div class="line">}</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00111">111</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Queen square masks indexed by side and score. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00155">155</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -563,12 +535,14 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const int queen_ps_values[<a class="el" href="eval_8h.html#ad6719846b761ea76347c8e6f763c1507">QUEEN_UNIQUE_PS_VALUES</a>] = {-20, -10, -5, 5}</td>
+          <td class="memname">const int queen_ps_values[QUEEN_UNIQUE_PS_VALUES] = {-20, -10, -5, 5}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00110">110</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Distinct queen piece-square scores in centipawns. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00154">154</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -579,7 +553,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const uint64_t rook_piece_square_tables[2][<a class="el" href="eval_8h.html#aee42d86953fef8625b9116243998cbd1">ROOK_UNIQUE_PS_VALUES</a>]</td>
+          <td class="memname">const uint64_t rook_piece_square_tables[2][ROOK_UNIQUE_PS_VALUES]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -596,7 +570,9 @@ Variables</h2></td></tr>
 <div class="line">    },</div>
 <div class="line">}</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00097">97</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Rook square masks indexed by side and score. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00141">141</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>
@@ -607,12 +583,14 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const int rook_ps_values[<a class="el" href="eval_8h.html#aee42d86953fef8625b9116243998cbd1">ROOK_UNIQUE_PS_VALUES</a>] = {-5, 5, 10}</td>
+          <td class="memname">const int rook_ps_values[ROOK_UNIQUE_PS_VALUES] = {-5, 5, 10}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00096">96</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
+<p>Distinct rook piece-square scores in centipawns. </p>
+
+<p class="definition">Definition at line <a class="el" href="eval_8c_source.html#l00140">140</a> of file <a class="el" href="eval_8c_source.html">eval.c</a>.</p>
 
 </div>
 </div>

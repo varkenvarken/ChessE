@@ -73,7 +73,7 @@ $(function() {
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_2052808828190f934b76e979ee65af8a.html">engine</a></li>  </ul>
+<li class="navelem"><b>src</b></li><li class="navelem"><b>engine</b></li>  </ul>
 </div>
 </div><!-- top -->
 <div id="doc-content">
@@ -82,14 +82,13 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <a href="bitmap_8c.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span></div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &quot;<a class="code" href="bitmap_8h.html">bitmap.h</a>&quot;</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &quot;bitmap.h&quot;</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;immintrin.h&gt;</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;stdio.h&gt;</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;stdlib.h&gt;</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="comment">// rays from field, not including self. usage: rays[int][dir_t]</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span></div>
 <div class="foldopen" id="foldopen00013" data-start="{" data-end="};">
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="bitmap_8h.html#add4fa3090eca77904e4af2f34bc0e707">   13</a></span><span class="keyword">const</span> uint64_t <a class="code hl_variable" href="bitmap_8h.html#add4fa3090eca77904e4af2f34bc0e707">rays</a>[64][8] = {</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="bitmap_8c.html#add4fa3090eca77904e4af2f34bc0e707">   13</a></span><span class="keyword">const</span> uint64_t rays[64][8] = {</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    {0x0101010101010100ULL, 0x8040201008040200ULL, 0x00000000000000feULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL},</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    {0x0202020202020200ULL, 0x0080402010080400ULL, 0x00000000000000fcULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000001ULL, 0x0000000000000100ULL},</div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    {0x0404040404040400ULL, 0x0000804020100800ULL, 0x00000000000000f8ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000003ULL, 0x0000000000010200ULL},</div>
@@ -156,9 +155,9 @@ $(function() {
 <div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    {0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0080808080808080ULL, 0x0040201008040201ULL, 0x7f00000000000000ULL, 0x0000000000000000ULL},</div>
 <div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>};</div>
 </div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span><span class="comment">// rays from field, including self. usage: rays_self[int][dir_t]</span></div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span></div>
 <div class="foldopen" id="foldopen00080" data-start="{" data-end="};">
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno"><a class="line" href="bitmap_8h.html#a06e8dc25a92da88d83e69237604a8c2d">   80</a></span><span class="keyword">const</span> uint64_t <a class="code hl_variable" href="bitmap_8h.html#a06e8dc25a92da88d83e69237604a8c2d">rays_self</a>[64][8] = {</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno"><a class="line" href="bitmap_8c.html#a06e8dc25a92da88d83e69237604a8c2d">   80</a></span><span class="keyword">const</span> uint64_t rays_self[64][8] = {</div>
 <div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    {0x0101010101010101ULL, 0x8040201008040201ULL, 0x00000000000000ffULL, 0x0000000000000001ULL, 0x0000000000000001ULL, 0x0000000000000001ULL, 0x0000000000000001ULL, 0x0000000000000001ULL},</div>
 <div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    {0x0202020202020202ULL, 0x0080402010080402ULL, 0x00000000000000feULL, 0x0000000000000002ULL, 0x0000000000000002ULL, 0x0000000000000002ULL, 0x0000000000000003ULL, 0x0000000000000102ULL},</div>
 <div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    {0x0404040404040404ULL, 0x0000804020100804ULL, 0x00000000000000fcULL, 0x0000000000000004ULL, 0x0000000000000004ULL, 0x0000000000000004ULL, 0x0000000000000007ULL, 0x0000000000010204ULL},</div>
@@ -225,10 +224,9 @@ $(function() {
 <div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    {0x8000000000000000ULL, 0x8000000000000000ULL, 0x8000000000000000ULL, 0x8000000000000000ULL, 0x8080808080808080ULL, 0x8040201008040201ULL, 0xff00000000000000ULL, 0x8000000000000000ULL},</div>
 <div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>};</div>
 </div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span> </div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span><span class="comment">// knight moves from field. usage: knight_destinations[int]</span></div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span></div>
 <div class="foldopen" id="foldopen00148" data-start="{" data-end="};">
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno"><a class="line" href="bitmap_8h.html#a2f58600b83f5e6868b33ab554f592e30">  148</a></span><span class="keyword">const</span> uint64_t <a class="code hl_variable" href="bitmap_8h.html#a2f58600b83f5e6868b33ab554f592e30">knight_destination</a>[64] = {</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno"><a class="line" href="bitmap_8c.html#a2f58600b83f5e6868b33ab554f592e30">  148</a></span><span class="keyword">const</span> uint64_t knight_destination[64] = {</div>
 <div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    0x0000000000020400ULL,</div>
 <div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    0x0000000000050800ULL,</div>
 <div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    0x00000000000a1100ULL,</div>
@@ -295,10 +293,9 @@ $(function() {
 <div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    0x0020400000000000ULL,</div>
 <div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>};</div>
 </div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span> </div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span><span class="comment">// king moves from field. usage: king_destinations[int]</span></div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span></div>
 <div class="foldopen" id="foldopen00216" data-start="{" data-end="};">
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno"><a class="line" href="bitmap_8h.html#a02d097cfed6b21a56894bdb680a2feac">  216</a></span><span class="keyword">const</span> uint64_t <a class="code hl_variable" href="bitmap_8h.html#a02d097cfed6b21a56894bdb680a2feac">king_destination</a>[64] = {</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno"><a class="line" href="bitmap_8c.html#a02d097cfed6b21a56894bdb680a2feac">  216</a></span><span class="keyword">const</span> uint64_t king_destination[64] = {</div>
 <div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    0x0000000000000302ULL,</div>
 <div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    0x0000000000000705ULL,</div>
 <div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    0x0000000000000e0aULL,</div>
@@ -367,19 +364,19 @@ $(function() {
 </div>
 <div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span></div>
 <div class="foldopen" id="foldopen00290" data-start="{" data-end="}">
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno"><a class="line" href="bitmap_8h.html#ae02e02a705fa1223ade489aeaa7cd593">  290</a></span>uint64_t <a class="code hl_function" href="bitmap_8c.html#ae02e02a705fa1223ade489aeaa7cd593">sliding_attacks</a>(<span class="keywordtype">int</span> square, uint64_t occupancy_us, uint64_t occupancy_them, <span class="keywordtype">int</span> direction)</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno"><a class="line" href="bitmap_8c.html#ae02e02a705fa1223ade489aeaa7cd593">  290</a></span>uint64_t <a class="code hl_function" href="bitmap_8c.html#ae02e02a705fa1223ade489aeaa7cd593">sliding_attacks</a>(<span class="keywordtype">int</span> square, uint64_t occupancy_us, uint64_t occupancy_them, <span class="keywordtype">int</span> direction)</div>
 <div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>{</div>
 <div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>    <span class="comment">// Implement sliding attacks based on direction and occupancy</span></div>
 <div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>    <span class="comment">// first, determine the attack mask for the given direction and square</span></div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>    uint64_t attack_mask = <a class="code hl_variable" href="bitmap_8h.html#add4fa3090eca77904e4af2f34bc0e707">rays</a>[square][direction];</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>    uint64_t attack_mask = rays[square][direction];</div>
 <div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>    <span class="comment">// calculate the occupancy relevant to the attack mask</span></div>
 <div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>    uint64_t blockers = occupancy_us &amp; attack_mask;</div>
 <div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span> </div>
 <div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>    <span class="comment">// filter out &#39;shadowed&#39; fields, i.e. fields we cannot reach because blocked by our own side</span></div>
 <div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>    <span class="keywordflow">while</span> (blockers)</div>
 <div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>    {</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>        <span class="keywordtype">int</span> blocker = <a class="code hl_function" href="bitmap_8h.html#afb13bdb0bf2b256e031c7c4a84fc3450">pop_lsb</a>(&amp;blockers);</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>        uint64_t shadow = <a class="code hl_variable" href="bitmap_8h.html#a06e8dc25a92da88d83e69237604a8c2d">rays_self</a>[blocker][direction];</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>        <span class="keywordtype">int</span> blocker = pop_lsb(&amp;blockers);</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>        uint64_t shadow = rays_self[blocker][direction];</div>
 <div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>        attack_mask &amp;= ~shadow;</div>
 <div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    }</div>
 <div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span> </div>
@@ -387,120 +384,104 @@ $(function() {
 <div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    blockers = occupancy_them &amp; attack_mask;</div>
 <div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    <span class="keywordflow">while</span> (blockers)</div>
 <div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>    {</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>        <span class="keywordtype">int</span> blocker = <a class="code hl_function" href="bitmap_8h.html#afb13bdb0bf2b256e031c7c4a84fc3450">pop_lsb</a>(&amp;blockers);</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>        uint64_t shadow = <a class="code hl_variable" href="bitmap_8h.html#add4fa3090eca77904e4af2f34bc0e707">rays</a>[blocker][direction];</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>        <span class="keywordtype">int</span> blocker = pop_lsb(&amp;blockers);</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>        uint64_t shadow = rays[blocker][direction];</div>
 <div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>        attack_mask &amp;= ~shadow;</div>
 <div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>    }</div>
 <div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span> </div>
 <div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>    <span class="keywordflow">return</span> attack_mask;</div>
 <div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>}</div>
 </div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span> </div>
-<div class="foldopen" id="foldopen00318" data-start="{" data-end="};">
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno"><a class="line" href="structSliderIndex.html">  318</a></span><span class="keyword">typedef</span> <span class="keyword">struct</span></div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>{</div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno"><a class="line" href="structSliderIndex.html#aa6f572cccc86d446547945c710c98761">  320</a></span>    uint64_t <a class="code hl_variable" href="structSliderIndex.html#aa6f572cccc86d446547945c710c98761">mask</a>;</div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno"><a class="line" href="structSliderIndex.html#a20c20288b3f0aed23f32b87de80d6d90">  321</a></span>    <span class="keywordtype">unsigned</span> <a class="code hl_variable" href="structSliderIndex.html#a20c20288b3f0aed23f32b87de80d6d90">offset</a>;</div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>} <a class="code hl_struct" href="structSliderIndex.html">SliderIndex</a>;</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span></div>
+<div class="foldopen" id="foldopen00319" data-start="{" data-end="};">
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno"><a class="line" href="structSliderIndex.html">  319</a></span><span class="keyword">typedef</span> <span class="keyword">struct</span></div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>{</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno"><a class="line" href="structSliderIndex.html#aa6f572cccc86d446547945c710c98761">  321</a></span>    uint64_t <a class="code hl_variable" href="structSliderIndex.html#aa6f572cccc86d446547945c710c98761">mask</a>;   </div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno"><a class="line" href="structSliderIndex.html#a20c20288b3f0aed23f32b87de80d6d90">  322</a></span>    <span class="keywordtype">unsigned</span> <a class="code hl_variable" href="structSliderIndex.html#a20c20288b3f0aed23f32b87de80d6d90">offset</a>; </div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>} <a class="code hl_struct" href="structSliderIndex.html">SliderIndex</a>;</div>
 </div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span> </div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno"><a class="line" href="bitmap_8c.html#a0946e810f71466a789a29b54bfb0a055">  324</a></span><span class="keyword">static</span> <a class="code hl_struct" href="structSliderIndex.html">SliderIndex</a> <a class="code hl_variable" href="bitmap_8c.html#a91a45a7663617ab658b2ff28b28f732a">rook_index</a>[64], <a class="code hl_variable" href="bitmap_8c.html#a0946e810f71466a789a29b54bfb0a055">bishop_index</a>[64];</div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno"><a class="line" href="bitmap_8c.html#aa8dc477cb1fa21a7ba88d20e1152f19e">  325</a></span><span class="keyword">static</span> uint64_t <a class="code hl_variable" href="bitmap_8c.html#aa8dc477cb1fa21a7ba88d20e1152f19e">slider_table</a>[107648];</div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span> </div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span><span class="comment">/* Terminal squares need not be indexed: they are attacked whether occupied</span></div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span><span class="comment"> * or empty. The stored attacks include the first blocker of either color. */</span></div>
-<div class="foldopen" id="foldopen00336" data-start="{" data-end="}">
-<div class="line"><a id="l00336" name="l00336"></a><span class="lineno"><a class="line" href="bitmap_8c.html#a9400e73f5dd0af06d5dcf74dbeb9b2a0">  336</a></span><span class="keyword">static</span> uint64_t <a class="code hl_function" href="bitmap_8c.html#a9400e73f5dd0af06d5dcf74dbeb9b2a0">walk_slider</a>(<span class="keywordtype">int</span> square, uint64_t occupied, <span class="keywordtype">bool</span> diagonal, <span class="keywordtype">bool</span> mask)</div>
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>{</div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>    <span class="keyword">static</span> <span class="keyword">const</span> <span class="keywordtype">int</span> df[8] = {0, 1, 0, -1, 1, 1, -1, -1};</div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>    <span class="keyword">static</span> <span class="keyword">const</span> <span class="keywordtype">int</span> dr[8] = {1, 0, -1, 0, 1, -1, -1, 1};</div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>    uint64_t result = 0;</div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>    <span class="keywordtype">int</span> start = diagonal ? 4 : 0;</div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> d = start; d &lt; start + 4; ++d)</div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>    {</div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>        <span class="keywordtype">int</span> f = square % 8 + df[d], r = square / 8 + dr[d];</div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>        <span class="keywordflow">while</span> (f &gt;= 0 &amp;&amp; f &lt; 8 &amp;&amp; r &gt;= 0 &amp;&amp; r &lt; 8)</div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>        {</div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>            <span class="keywordtype">int</span> next_f = f + df[d], next_r = r + dr[d];</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>            uint64_t bit = UINT64_C(1) &lt;&lt; (r * 8 + f);</div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>            <span class="keywordflow">if</span> (!mask || (next_f &gt;= 0 &amp;&amp; next_f &lt; 8 &amp;&amp; next_r &gt;= 0 &amp;&amp; next_r &lt; 8))</div>
-<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>                result |= bit;</div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>            <span class="keywordflow">if</span> (occupied &amp; bit)</div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>                <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>            f = next_f;</div>
-<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>            r = next_r;</div>
-<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>        }</div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>    }</div>
-<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>    <span class="keywordflow">return</span> result;</div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>}</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span> </div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span><span class="keyword">static</span> <a class="code hl_struct" href="structSliderIndex.html">SliderIndex</a> rook_index[64], bishop_index[64];</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span><span class="keyword">static</span> uint64_t slider_table[107648];</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span> </div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span><span class="comment">/* Terminal squares need not be indexed: they are attacked whether occupied</span></div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span><span class="comment"> * or empty. The stored attacks include the first blocker of either color. */</span></div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span><span class="keyword">static</span> uint64_t walk_slider(<span class="keywordtype">int</span> square, uint64_t occupied, <span class="keywordtype">bool</span> diagonal, <span class="keywordtype">bool</span> mask)</div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>{</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>    <span class="keyword">static</span> <span class="keyword">const</span> <span class="keywordtype">int</span> df[8] = {0, 1, 0, -1, 1, 1, -1, -1};</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>    <span class="keyword">static</span> <span class="keyword">const</span> <span class="keywordtype">int</span> dr[8] = {1, 0, -1, 0, 1, -1, -1, 1};</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>    uint64_t result = 0;</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>    <span class="keywordtype">int</span> start = diagonal ? 4 : 0;</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> d = start; d &lt; start + 4; ++d)</div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>    {</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>        <span class="keywordtype">int</span> f = square % 8 + df[d], r = square / 8 + dr[d];</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>        <span class="keywordflow">while</span> (f &gt;= 0 &amp;&amp; f &lt; 8 &amp;&amp; r &gt;= 0 &amp;&amp; r &lt; 8)</div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>        {</div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>            <span class="keywordtype">int</span> next_f = f + df[d], next_r = r + dr[d];</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>            uint64_t bit = UINT64_C(1) &lt;&lt; (r * 8 + f);</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>            <span class="keywordflow">if</span> (!mask || (next_f &gt;= 0 &amp;&amp; next_f &lt; 8 &amp;&amp; next_r &gt;= 0 &amp;&amp; next_r &lt; 8))</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>                result |= bit;</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>            <span class="keywordflow">if</span> (occupied &amp; bit)</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>                <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>            f = next_f;</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>            r = next_r;</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>        }</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>    }</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>    <span class="keywordflow">return</span> result;</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>}</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span> </div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span><span class="comment">/* GCC/Clang constructor runs before main and before search threads start.</span></div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span><span class="comment"> * The table is read-only after initialization, with no hot-path locking. */</span></div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span><span class="keyword">static</span> <span class="keywordtype">void</span> init_slider_table(<span class="keywordtype">void</span>) __attribute__((constructor));</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span><span class="keyword">static</span> <span class="keywordtype">void</span> init_slider_table(<span class="keywordtype">void</span>)</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>{</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>    <span class="keywordtype">unsigned</span> offset = 0;</div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> diagonal = 0; diagonal &lt; 2; ++diagonal)</div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>    {</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>        <a class="code hl_struct" href="structSliderIndex.html">SliderIndex</a> *indices = diagonal ? bishop_index : rook_index;</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> square = 0; square &lt; 64; ++square)</div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>        {</div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>            uint64_t mask = walk_slider(square, 0, diagonal, <span class="keyword">true</span>);</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>            <span class="keywordtype">unsigned</span> size = 1u &lt;&lt; count(mask);</div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>            <span class="keywordflow">if</span> (offset &gt; <span class="keyword">sizeof</span>(slider_table) / <span class="keyword">sizeof</span>(slider_table[0]) - size)</div>
+<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>            {</div>
+<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>                fputs(<span class="stringliteral">&quot;slider table capacity exceeded\n&quot;</span>, stderr);</div>
+<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>                abort();</div>
+<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>            }</div>
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>            indices[square] = (<a class="code hl_struct" href="structSliderIndex.html">SliderIndex</a>){mask, offset};</div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>            uint64_t subset = 0;</div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>            <span class="keywordflow">do</span></div>
+<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>            {</div>
+<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>                <span class="keywordtype">unsigned</span> index = (unsigned)_pext_u64(subset, mask);</div>
+<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>                slider_table[offset + index] = walk_slider(square, subset, diagonal, <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>                subset = (subset - mask) &amp; mask;</div>
+<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>            } <span class="keywordflow">while</span> (subset);</div>
+<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>            offset += size;</div>
+<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>        }</div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>    }</div>
+<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>}</div>
+<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span></div>
+<div class="foldopen" id="foldopen00399" data-start="{" data-end="}">
+<div class="line"><a id="l00399" name="l00399"></a><span class="lineno"><a class="line" href="bitmap_8c.html#a0188956810888d23e7f5d66ccf4e5b8e">  399</a></span>uint64_t <a class="code hl_function" href="bitmap_8c.html#a0188956810888d23e7f5d66ccf4e5b8e">rook_attacks</a>(<span class="keywordtype">int</span> square, uint64_t occupancy_us, uint64_t occupancy_them)</div>
+<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>{</div>
+<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>    <a class="code hl_struct" href="structSliderIndex.html">SliderIndex</a> entry = rook_index[square];</div>
+<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>    <span class="keywordflow">return</span> slider_table[entry.<a class="code hl_variable" href="structSliderIndex.html#a20c20288b3f0aed23f32b87de80d6d90">offset</a> + _pext_u64(occupancy_us | occupancy_them, entry.<a class="code hl_variable" href="structSliderIndex.html#aa6f572cccc86d446547945c710c98761">mask</a>)] &amp; ~occupancy_us;</div>
+<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>}</div>
 </div>
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span> </div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span><span class="comment">/* GCC/Clang constructor runs before main and before search threads start.</span></div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span><span class="comment"> * The table is read-only after initialization, with no hot-path locking. */</span></div>
-<div class="foldopen" id="foldopen00363" data-start="{" data-end="}">
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno"><a class="line" href="bitmap_8c.html#aac9519d1c36b4d2419e382da166ff456">  363</a></span><span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code hl_function" href="bitmap_8c.html#aac9519d1c36b4d2419e382da166ff456">init_slider_table</a>(<span class="keywordtype">void</span>) __attribute__((constructor));</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span><span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code hl_function" href="bitmap_8c.html#aac9519d1c36b4d2419e382da166ff456">init_slider_table</a>(<span class="keywordtype">void</span>)</div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>{</div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>    <span class="keywordtype">unsigned</span> offset = 0;</div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> diagonal = 0; diagonal &lt; 2; ++diagonal)</div>
-<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>    {</div>
-<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>        <a class="code hl_struct" href="structSliderIndex.html">SliderIndex</a> *indices = diagonal ? <a class="code hl_variable" href="bitmap_8c.html#a0946e810f71466a789a29b54bfb0a055">bishop_index</a> : <a class="code hl_variable" href="bitmap_8c.html#a91a45a7663617ab658b2ff28b28f732a">rook_index</a>;</div>
-<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> square = 0; square &lt; 64; ++square)</div>
-<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>        {</div>
-<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>            uint64_t mask = <a class="code hl_function" href="bitmap_8c.html#a9400e73f5dd0af06d5dcf74dbeb9b2a0">walk_slider</a>(square, 0, diagonal, <span class="keyword">true</span>);</div>
-<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>            <span class="keywordtype">unsigned</span> size = 1u &lt;&lt; <a class="code hl_function" href="bitmap_8h.html#a8af3cb274504aeb902db50c8c34c92c5">count</a>(mask);</div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>            <span class="keywordflow">if</span> (offset &gt; <span class="keyword">sizeof</span>(<a class="code hl_variable" href="bitmap_8c.html#aa8dc477cb1fa21a7ba88d20e1152f19e">slider_table</a>) / <span class="keyword">sizeof</span>(<a class="code hl_variable" href="bitmap_8c.html#aa8dc477cb1fa21a7ba88d20e1152f19e">slider_table</a>[0]) - size)</div>
-<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>            {</div>
-<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>                fputs(<span class="stringliteral">&quot;slider table capacity exceeded\n&quot;</span>, stderr);</div>
-<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>                abort();</div>
-<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>            }</div>
-<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>            indices[square] = (<a class="code hl_struct" href="structSliderIndex.html">SliderIndex</a>){mask, offset};</div>
-<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>            uint64_t subset = 0;</div>
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>            <span class="keywordflow">do</span></div>
-<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>            {</div>
-<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>                <span class="keywordtype">unsigned</span> index = (unsigned)_pext_u64(subset, mask);</div>
-<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>                <a class="code hl_variable" href="bitmap_8c.html#aa8dc477cb1fa21a7ba88d20e1152f19e">slider_table</a>[offset + index] = <a class="code hl_function" href="bitmap_8c.html#a9400e73f5dd0af06d5dcf74dbeb9b2a0">walk_slider</a>(square, subset, diagonal, <span class="keyword">false</span>);</div>
-<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>                subset = (subset - mask) &amp; mask;</div>
-<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>            } <span class="keywordflow">while</span> (subset);</div>
-<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>            offset += size;</div>
-<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>        }</div>
-<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>    }</div>
-<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>}</div>
+<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span></div>
+<div class="foldopen" id="foldopen00411" data-start="{" data-end="}">
+<div class="line"><a id="l00411" name="l00411"></a><span class="lineno"><a class="line" href="bitmap_8c.html#ae3cd156dc428c12e8d0fffb9f842a204">  411</a></span>uint64_t <a class="code hl_function" href="bitmap_8c.html#ae3cd156dc428c12e8d0fffb9f842a204">bishop_attacks</a>(<span class="keywordtype">int</span> square, uint64_t occupancy_us, uint64_t occupancy_them)</div>
+<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>{</div>
+<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>    <a class="code hl_struct" href="structSliderIndex.html">SliderIndex</a> entry = bishop_index[square];</div>
+<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>    <span class="keywordflow">return</span> slider_table[entry.<a class="code hl_variable" href="structSliderIndex.html#a20c20288b3f0aed23f32b87de80d6d90">offset</a> + _pext_u64(occupancy_us | occupancy_them, entry.<a class="code hl_variable" href="structSliderIndex.html#aa6f572cccc86d446547945c710c98761">mask</a>)] &amp; ~occupancy_us;</div>
+<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>}</div>
 </div>
-<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span></div>
-<div class="foldopen" id="foldopen00398" data-start="{" data-end="}">
-<div class="line"><a id="l00398" name="l00398"></a><span class="lineno"><a class="line" href="bitmap_8h.html#a0188956810888d23e7f5d66ccf4e5b8e">  398</a></span>uint64_t <a class="code hl_function" href="bitmap_8c.html#a0188956810888d23e7f5d66ccf4e5b8e">rook_attacks</a>(<span class="keywordtype">int</span> square, uint64_t occupancy_us, uint64_t occupancy_them)</div>
-<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>{</div>
-<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>    <a class="code hl_struct" href="structSliderIndex.html">SliderIndex</a> entry = <a class="code hl_variable" href="bitmap_8c.html#a91a45a7663617ab658b2ff28b28f732a">rook_index</a>[square];</div>
-<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="bitmap_8c.html#aa8dc477cb1fa21a7ba88d20e1152f19e">slider_table</a>[entry.<a class="code hl_variable" href="structSliderIndex.html#a20c20288b3f0aed23f32b87de80d6d90">offset</a> + _pext_u64(occupancy_us | occupancy_them, entry.<a class="code hl_variable" href="structSliderIndex.html#aa6f572cccc86d446547945c710c98761">mask</a>)] &amp; ~occupancy_us;</div>
-<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>}</div>
-</div>
-<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span></div>
-<div class="foldopen" id="foldopen00410" data-start="{" data-end="}">
-<div class="line"><a id="l00410" name="l00410"></a><span class="lineno"><a class="line" href="bitmap_8h.html#ae3cd156dc428c12e8d0fffb9f842a204">  410</a></span>uint64_t <a class="code hl_function" href="bitmap_8c.html#ae3cd156dc428c12e8d0fffb9f842a204">bishop_attacks</a>(<span class="keywordtype">int</span> square, uint64_t occupancy_us, uint64_t occupancy_them)</div>
-<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>{</div>
-<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>    <a class="code hl_struct" href="structSliderIndex.html">SliderIndex</a> entry = <a class="code hl_variable" href="bitmap_8c.html#a0946e810f71466a789a29b54bfb0a055">bishop_index</a>[square];</div>
-<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="bitmap_8c.html#aa8dc477cb1fa21a7ba88d20e1152f19e">slider_table</a>[entry.<a class="code hl_variable" href="structSliderIndex.html#a20c20288b3f0aed23f32b87de80d6d90">offset</a> + _pext_u64(occupancy_us | occupancy_them, entry.<a class="code hl_variable" href="structSliderIndex.html#aa6f572cccc86d446547945c710c98761">mask</a>)] &amp; ~occupancy_us;</div>
-<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>}</div>
-</div>
-<div class="ttc" id="abitmap_8c_html_a0188956810888d23e7f5d66ccf4e5b8e"><div class="ttname"><a href="bitmap_8c.html#a0188956810888d23e7f5d66ccf4e5b8e">rook_attacks</a></div><div class="ttdeci">uint64_t rook_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them)</div><div class="ttdoc">Compute rook destinations using the initialized PEXT table.</div><div class="ttdef"><b>Definition</b> <a href="#l00398">bitmap.c:398</a></div></div>
-<div class="ttc" id="abitmap_8c_html_a0946e810f71466a789a29b54bfb0a055"><div class="ttname"><a href="bitmap_8c.html#a0946e810f71466a789a29b54bfb0a055">bishop_index</a></div><div class="ttdeci">static SliderIndex bishop_index[64]</div><div class="ttdef"><b>Definition</b> <a href="#l00324">bitmap.c:324</a></div></div>
-<div class="ttc" id="abitmap_8c_html_a91a45a7663617ab658b2ff28b28f732a"><div class="ttname"><a href="bitmap_8c.html#a91a45a7663617ab658b2ff28b28f732a">rook_index</a></div><div class="ttdeci">static SliderIndex rook_index[64]</div><div class="ttdef"><b>Definition</b> <a href="#l00324">bitmap.c:324</a></div></div>
-<div class="ttc" id="abitmap_8c_html_a9400e73f5dd0af06d5dcf74dbeb9b2a0"><div class="ttname"><a href="bitmap_8c.html#a9400e73f5dd0af06d5dcf74dbeb9b2a0">walk_slider</a></div><div class="ttdeci">static uint64_t walk_slider(int square, uint64_t occupied, bool diagonal, bool mask)</div><div class="ttdoc">Build a slider attack or interior occupancy mask by walking rays.</div><div class="ttdef"><b>Definition</b> <a href="#l00336">bitmap.c:336</a></div></div>
-<div class="ttc" id="abitmap_8c_html_aa8dc477cb1fa21a7ba88d20e1152f19e"><div class="ttname"><a href="bitmap_8c.html#aa8dc477cb1fa21a7ba88d20e1152f19e">slider_table</a></div><div class="ttdeci">static uint64_t slider_table[107648]</div><div class="ttdef"><b>Definition</b> <a href="#l00325">bitmap.c:325</a></div></div>
-<div class="ttc" id="abitmap_8c_html_aac9519d1c36b4d2419e382da166ff456"><div class="ttname"><a href="bitmap_8c.html#aac9519d1c36b4d2419e382da166ff456">init_slider_table</a></div><div class="ttdeci">static void init_slider_table(void)</div><div class="ttdoc">Populate the PEXT slider tables before main; abort if capacity is exceeded.</div><div class="ttdef"><b>Definition</b> <a href="#l00363">bitmap.c:363</a></div></div>
+<div class="ttc" id="abitmap_8c_html_a0188956810888d23e7f5d66ccf4e5b8e"><div class="ttname"><a href="bitmap_8c.html#a0188956810888d23e7f5d66ccf4e5b8e">rook_attacks</a></div><div class="ttdeci">uint64_t rook_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them)</div><div class="ttdoc">Compute rook destinations using the initialized PEXT table.</div><div class="ttdef"><b>Definition</b> <a href="#l00399">bitmap.c:399</a></div></div>
 <div class="ttc" id="abitmap_8c_html_ae02e02a705fa1223ade489aeaa7cd593"><div class="ttname"><a href="bitmap_8c.html#ae02e02a705fa1223ade489aeaa7cd593">sliding_attacks</a></div><div class="ttdeci">uint64_t sliding_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them, int direction)</div><div class="ttdoc">Find reachable squares along one ray.</div><div class="ttdef"><b>Definition</b> <a href="#l00290">bitmap.c:290</a></div></div>
-<div class="ttc" id="abitmap_8c_html_ae3cd156dc428c12e8d0fffb9f842a204"><div class="ttname"><a href="bitmap_8c.html#ae3cd156dc428c12e8d0fffb9f842a204">bishop_attacks</a></div><div class="ttdeci">uint64_t bishop_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them)</div><div class="ttdoc">Compute bishop destinations using the initialized PEXT table.</div><div class="ttdef"><b>Definition</b> <a href="#l00410">bitmap.c:410</a></div></div>
-<div class="ttc" id="abitmap_8h_html"><div class="ttname"><a href="bitmap_8h.html">bitmap.h</a></div></div>
-<div class="ttc" id="abitmap_8h_html_a02d097cfed6b21a56894bdb680a2feac"><div class="ttname"><a href="bitmap_8h.html#a02d097cfed6b21a56894bdb680a2feac">king_destination</a></div><div class="ttdeci">const uint64_t king_destination[64]</div><div class="ttdef"><b>Definition</b> <a href="#l00216">bitmap.c:216</a></div></div>
-<div class="ttc" id="abitmap_8h_html_a06e8dc25a92da88d83e69237604a8c2d"><div class="ttname"><a href="bitmap_8h.html#a06e8dc25a92da88d83e69237604a8c2d">rays_self</a></div><div class="ttdeci">const uint64_t rays_self[64][8]</div><div class="ttdef"><b>Definition</b> <a href="#l00080">bitmap.c:80</a></div></div>
-<div class="ttc" id="abitmap_8h_html_a2f58600b83f5e6868b33ab554f592e30"><div class="ttname"><a href="bitmap_8h.html#a2f58600b83f5e6868b33ab554f592e30">knight_destination</a></div><div class="ttdeci">const uint64_t knight_destination[64]</div><div class="ttdef"><b>Definition</b> <a href="#l00148">bitmap.c:148</a></div></div>
-<div class="ttc" id="abitmap_8h_html_a8af3cb274504aeb902db50c8c34c92c5"><div class="ttname"><a href="bitmap_8h.html#a8af3cb274504aeb902db50c8c34c92c5">count</a></div><div class="ttdeci">static int count(uint64_t x)</div><div class="ttdef"><b>Definition</b> <a href="bitmap_8h_source.html#l00007">bitmap.h:7</a></div></div>
-<div class="ttc" id="abitmap_8h_html_add4fa3090eca77904e4af2f34bc0e707"><div class="ttname"><a href="bitmap_8h.html#add4fa3090eca77904e4af2f34bc0e707">rays</a></div><div class="ttdeci">const uint64_t rays[64][8]</div><div class="ttdef"><b>Definition</b> <a href="#l00013">bitmap.c:13</a></div></div>
-<div class="ttc" id="abitmap_8h_html_afb13bdb0bf2b256e031c7c4a84fc3450"><div class="ttname"><a href="bitmap_8h.html#afb13bdb0bf2b256e031c7c4a84fc3450">pop_lsb</a></div><div class="ttdeci">static int pop_lsb(uint64_t *bits)</div><div class="ttdef"><b>Definition</b> <a href="bitmap_8h_source.html#l00022">bitmap.h:22</a></div></div>
-<div class="ttc" id="astructSliderIndex_html"><div class="ttname"><a href="structSliderIndex.html">SliderIndex</a></div><div class="ttdef"><b>Definition</b> <a href="#l00318">bitmap.c:319</a></div></div>
-<div class="ttc" id="astructSliderIndex_html_a20c20288b3f0aed23f32b87de80d6d90"><div class="ttname"><a href="structSliderIndex.html#a20c20288b3f0aed23f32b87de80d6d90">SliderIndex::offset</a></div><div class="ttdeci">unsigned offset</div><div class="ttdef"><b>Definition</b> <a href="#l00321">bitmap.c:321</a></div></div>
-<div class="ttc" id="astructSliderIndex_html_aa6f572cccc86d446547945c710c98761"><div class="ttname"><a href="structSliderIndex.html#aa6f572cccc86d446547945c710c98761">SliderIndex::mask</a></div><div class="ttdeci">uint64_t mask</div><div class="ttdef"><b>Definition</b> <a href="#l00320">bitmap.c:320</a></div></div>
+<div class="ttc" id="abitmap_8c_html_ae3cd156dc428c12e8d0fffb9f842a204"><div class="ttname"><a href="bitmap_8c.html#ae3cd156dc428c12e8d0fffb9f842a204">bishop_attacks</a></div><div class="ttdeci">uint64_t bishop_attacks(int square, uint64_t occupancy_us, uint64_t occupancy_them)</div><div class="ttdoc">Compute bishop destinations using the initialized PEXT table.</div><div class="ttdef"><b>Definition</b> <a href="#l00411">bitmap.c:411</a></div></div>
+<div class="ttc" id="astructSliderIndex_html"><div class="ttname"><a href="structSliderIndex.html">SliderIndex</a></div><div class="ttdoc">Index into the PEXT sliding-attack lookup table.</div><div class="ttdef"><b>Definition</b> <a href="#l00319">bitmap.c:320</a></div></div>
+<div class="ttc" id="astructSliderIndex_html_a20c20288b3f0aed23f32b87de80d6d90"><div class="ttname"><a href="structSliderIndex.html#a20c20288b3f0aed23f32b87de80d6d90">SliderIndex::offset</a></div><div class="ttdeci">unsigned offset</div><div class="ttdef"><b>Definition</b> <a href="#l00322">bitmap.c:322</a></div></div>
+<div class="ttc" id="astructSliderIndex_html_aa6f572cccc86d446547945c710c98761"><div class="ttname"><a href="structSliderIndex.html#aa6f572cccc86d446547945c710c98761">SliderIndex::mask</a></div><div class="ttdeci">uint64_t mask</div><div class="ttdef"><b>Definition</b> <a href="#l00321">bitmap.c:321</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <footer class="chesse-footer">
     <p>Documentation written by Michel Anders and CoPilot.</p>

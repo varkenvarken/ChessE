@@ -81,6 +81,9 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
+<p>Complete chess position and its derived occupancy, attacks, and key.  
+ <a href="#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="chess_8h_source.html">chess.h</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
@@ -95,11 +98,12 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a1485db29ded5b172beec075651037000" id="r_a1485db29ded5b172beec075651037000"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1485db29ded5b172beec075651037000">halfmove_number</a></td></tr>
 <tr class="memitem:a4eb3808565d17260890508aa1c444759" id="r_a4eb3808565d17260890508aa1c444759"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4eb3808565d17260890508aa1c444759">king_castling</a> [2]</td></tr>
 <tr class="memitem:a75858d1ecf5a653d7fd4959104d28c1d" id="r_a75858d1ecf5a653d7fd4959104d28c1d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75858d1ecf5a653d7fd4959104d28c1d">queen_castling</a> [2]</td></tr>
-<tr class="memitem:af3347b005ca427003c97f03bd6f6c989" id="r_af3347b005ca427003c97f03bd6f6c989"><td class="memItemLeft" align="right" valign="top"><a class="el" href="chess_8h.html#a83ed93787159888ad0378ebb177d9763">side_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3347b005ca427003c97f03bd6f6c989">side_to_move</a></td></tr>
+<tr class="memitem:af3347b005ca427003c97f03bd6f6c989" id="r_af3347b005ca427003c97f03bd6f6c989"><td class="memItemLeft" align="right" valign="top">side_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3347b005ca427003c97f03bd6f6c989">side_to_move</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock">
-<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00042">42</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
+<div class="textblock"><p>Complete chess position and its derived occupancy, attacks, and key. </p>
+
+<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00046">46</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="af4b0614cc5f5155f909021c29fd2e7ad" name="af4b0614cc5f5155f909021c29fd2e7ad"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af4b0614cc5f5155f909021c29fd2e7ad">&#9670;&#160;</a></span>attacked_by</h2>
@@ -112,8 +116,9 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Attack maps by side. </p>
 
-<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00045">45</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00049">49</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
 
 </div>
 </div>
@@ -128,8 +133,9 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>En-passant target square, or zero. </p>
 
-<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00049">49</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00053">53</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
 
 </div>
 </div>
@@ -144,8 +150,9 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>FEN fullmove number, starting at one. </p>
 
-<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00051">51</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00055">55</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
 
 </div>
 </div>
@@ -160,8 +167,9 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Plies since the last pawn move or capture. </p>
 
-<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00052">52</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00056">56</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
 
 </div>
 </div>
@@ -176,8 +184,9 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Kingside castling rights by side. </p>
 
-<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00053">53</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00057">57</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
 
 </div>
 </div>
@@ -192,8 +201,9 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Squares recorded as move origins, used for castling. </p>
 
-<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00050">50</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00054">54</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
 
 </div>
 </div>
@@ -208,8 +218,9 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Occupied squares by side. </p>
 
-<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00044">44</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00048">48</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
 
 </div>
 </div>
@@ -224,8 +235,9 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Piece bitboards indexed by side and piece type. </p>
 
-<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00048">48</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00052">52</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
 
 </div>
 </div>
@@ -240,8 +252,9 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Queenside castling rights by side. </p>
 
-<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00054">54</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00058">58</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
 
 </div>
 </div>
@@ -252,12 +265,13 @@ Public Attributes</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="chess_8h.html#a83ed93787159888ad0378ebb177d9763">side_t</a> Board::side_to_move</td>
+          <td class="memname">side_t Board::side_to_move</td>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Side whose turn it is. </p>
 
-<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00055">55</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00059">59</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
 
 </div>
 </div>
@@ -272,8 +286,9 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Position and halfmove-count key for search. </p>
 
-<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00046">46</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="chess_8h_source.html#l00050">50</a> of file <a class="el" href="chess_8h_source.html">chess.h</a>.</p>
 
 </div>
 </div>

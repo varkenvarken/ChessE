@@ -73,7 +73,7 @@ $(function() {
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_2052808828190f934b76e979ee65af8a.html">engine</a></li>  </ul>
+<li class="navelem"><b>src</b></li><li class="navelem"><b>engine</b></li>  </ul>
 </div>
 </div><!-- top -->
 <div id="doc-content">
@@ -88,7 +88,7 @@ $(function() {
 
 <p>Bitboard rays, destination masks, and sliding-piece attack lookups.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="bitmap_8h_source.html">bitmap.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;bitmap.h&quot;</code><br />
 <code>#include &lt;immintrin.h&gt;</code><br />
 <code>#include &lt;stdio.h&gt;</code><br />
 <code>#include &lt;stdlib.h&gt;</code><br />
@@ -98,15 +98,12 @@ $(function() {
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:SliderIndex" id="r_SliderIndex"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structSliderIndex.html">SliderIndex</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Index into the PEXT sliding-attack lookup table.  <a href="structSliderIndex.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ae02e02a705fa1223ade489aeaa7cd593" id="r_ae02e02a705fa1223ade489aeaa7cd593"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae02e02a705fa1223ade489aeaa7cd593">sliding_attacks</a> (int square, uint64_t occupancy_us, uint64_t occupancy_them, int direction)</td></tr>
 <tr class="memdesc:ae02e02a705fa1223ade489aeaa7cd593"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find reachable squares along one ray.  <br /></td></tr>
-<tr class="memitem:a9400e73f5dd0af06d5dcf74dbeb9b2a0" id="r_a9400e73f5dd0af06d5dcf74dbeb9b2a0"><td class="memItemLeft" align="right" valign="top">static uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9400e73f5dd0af06d5dcf74dbeb9b2a0">walk_slider</a> (int square, uint64_t occupied, bool diagonal, bool mask)</td></tr>
-<tr class="memdesc:a9400e73f5dd0af06d5dcf74dbeb9b2a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build a slider attack or interior occupancy mask by walking rays.  <br /></td></tr>
-<tr class="memitem:aac9519d1c36b4d2419e382da166ff456" id="r_aac9519d1c36b4d2419e382da166ff456"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aac9519d1c36b4d2419e382da166ff456">init_slider_table</a> (void)</td></tr>
-<tr class="memdesc:aac9519d1c36b4d2419e382da166ff456"><td class="mdescLeft">&#160;</td><td class="mdescRight">Populate the PEXT slider tables before main; abort if capacity is exceeded.  <br /></td></tr>
 <tr class="memitem:a0188956810888d23e7f5d66ccf4e5b8e" id="r_a0188956810888d23e7f5d66ccf4e5b8e"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0188956810888d23e7f5d66ccf4e5b8e">rook_attacks</a> (int square, uint64_t occupancy_us, uint64_t occupancy_them)</td></tr>
 <tr class="memdesc:a0188956810888d23e7f5d66ccf4e5b8e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute rook destinations using the initialized PEXT table.  <br /></td></tr>
 <tr class="memitem:ae3cd156dc428c12e8d0fffb9f842a204" id="r_ae3cd156dc428c12e8d0fffb9f842a204"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae3cd156dc428c12e8d0fffb9f842a204">bishop_attacks</a> (int square, uint64_t occupancy_us, uint64_t occupancy_them)</td></tr>
@@ -115,12 +112,13 @@ Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:add4fa3090eca77904e4af2f34bc0e707" id="r_add4fa3090eca77904e4af2f34bc0e707"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#add4fa3090eca77904e4af2f34bc0e707">rays</a> [64][8]</td></tr>
+<tr class="memdesc:add4fa3090eca77904e4af2f34bc0e707"><td class="mdescLeft">&#160;</td><td class="mdescRight">Directional rays from each square, excluding the origin.  <br /></td></tr>
 <tr class="memitem:a06e8dc25a92da88d83e69237604a8c2d" id="r_a06e8dc25a92da88d83e69237604a8c2d"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06e8dc25a92da88d83e69237604a8c2d">rays_self</a> [64][8]</td></tr>
+<tr class="memdesc:a06e8dc25a92da88d83e69237604a8c2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Directional rays from each square, including the origin.  <br /></td></tr>
 <tr class="memitem:a2f58600b83f5e6868b33ab554f592e30" id="r_a2f58600b83f5e6868b33ab554f592e30"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2f58600b83f5e6868b33ab554f592e30">knight_destination</a> [64]</td></tr>
+<tr class="memdesc:a2f58600b83f5e6868b33ab554f592e30"><td class="mdescLeft">&#160;</td><td class="mdescRight">Knight destination masks indexed by origin square.  <br /></td></tr>
 <tr class="memitem:a02d097cfed6b21a56894bdb680a2feac" id="r_a02d097cfed6b21a56894bdb680a2feac"><td class="memItemLeft" align="right" valign="top">const uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a02d097cfed6b21a56894bdb680a2feac">king_destination</a> [64]</td></tr>
-<tr class="memitem:a91a45a7663617ab658b2ff28b28f732a" id="r_a91a45a7663617ab658b2ff28b28f732a"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structSliderIndex.html">SliderIndex</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91a45a7663617ab658b2ff28b28f732a">rook_index</a> [64]</td></tr>
-<tr class="memitem:a0946e810f71466a789a29b54bfb0a055" id="r_a0946e810f71466a789a29b54bfb0a055"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structSliderIndex.html">SliderIndex</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0946e810f71466a789a29b54bfb0a055">bishop_index</a> [64]</td></tr>
-<tr class="memitem:aa8dc477cb1fa21a7ba88d20e1152f19e" id="r_aa8dc477cb1fa21a7ba88d20e1152f19e"><td class="memItemLeft" align="right" valign="top">static uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa8dc477cb1fa21a7ba88d20e1152f19e">slider_table</a> [107648]</td></tr>
+<tr class="memdesc:a02d097cfed6b21a56894bdb680a2feac"><td class="mdescLeft">&#160;</td><td class="mdescRight">King destination masks indexed by origin square.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Bitboard rays, destination masks, and sliding-piece attack lookups. </p>
@@ -163,36 +161,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Reachable squares, excluding friendly blockers and including the first enemy blocker. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="bitmap_8c_source.html#l00410">410</a> of file <a class="el" href="bitmap_8c_source.html">bitmap.c</a>.</p>
-
-</div>
-</div>
-<a id="aac9519d1c36b4d2419e382da166ff456" name="aac9519d1c36b4d2419e382da166ff456"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aac9519d1c36b4d2419e382da166ff456">&#9670;&#160;</a></span>init_slider_table()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void init_slider_table </td>
-          <td>(</td>
-          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Populate the PEXT slider tables before main; abort if capacity is exceeded. </p>
-
-<p class="definition">Definition at line <a class="el" href="bitmap_8c_source.html#l00363">363</a> of file <a class="el" href="bitmap_8c_source.html">bitmap.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bitmap_8c_source.html#l00411">411</a> of file <a class="el" href="bitmap_8c_source.html">bitmap.c</a>.</p>
 
 </div>
 </div>
@@ -231,7 +200,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Reachable squares, excluding friendly blockers and including the first enemy blocker. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="bitmap_8c_source.html#l00398">398</a> of file <a class="el" href="bitmap_8c_source.html">bitmap.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bitmap_8c_source.html#l00399">399</a> of file <a class="el" href="bitmap_8c_source.html">bitmap.c</a>.</p>
 
 </div>
 </div>
@@ -270,7 +239,7 @@ Variables</h2></td></tr>
     <tr><td class="paramname">square</td><td>Origin index in [0, 63]. </td></tr>
     <tr><td class="paramname">occupancy_us</td><td>Friendly occupancy, excluded from the result. </td></tr>
     <tr><td class="paramname">occupancy_them</td><td>Opposing occupancy, including the first blocker. </td></tr>
-    <tr><td class="paramname">direction</td><td>Ray direction as a <a class="el" href="bitmap_8h.html#a32db8bfae4e3fc9908e95d227f464ad0">dir_t</a> value. </td></tr>
+    <tr><td class="paramname">direction</td><td>Ray direction as a dir_t value. </td></tr>
   </table>
   </dd>
 </dl>
@@ -280,84 +249,7 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a9400e73f5dd0af06d5dcf74dbeb9b2a0" name="a9400e73f5dd0af06d5dcf74dbeb9b2a0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9400e73f5dd0af06d5dcf74dbeb9b2a0">&#9670;&#160;</a></span>walk_slider()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint64_t walk_slider </td>
-          <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>square</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>occupied</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>diagonal</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>mask</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Build a slider attack or interior occupancy mask by walking rays. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">square</td><td>Origin index in [0, 63]. </td></tr>
-    <tr><td class="paramname">occupied</td><td>Blocker bitboard. </td></tr>
-    <tr><td class="paramname">diagonal</td><td>Select bishop rather than rook directions. </td></tr>
-    <tr><td class="paramname">mask</td><td>Exclude terminal ray squares when building an occupancy mask. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Bitboard of visited squares. </dd></dl>
-
-<p class="definition">Definition at line <a class="el" href="bitmap_8c_source.html#l00336">336</a> of file <a class="el" href="bitmap_8c_source.html">bitmap.c</a>.</p>
-
-</div>
-</div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
-<a id="a0946e810f71466a789a29b54bfb0a055" name="a0946e810f71466a789a29b54bfb0a055"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0946e810f71466a789a29b54bfb0a055">&#9670;&#160;</a></span>bishop_index</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="structSliderIndex.html">SliderIndex</a> bishop_index[64]</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="bitmap_8c_source.html#l00324">324</a> of file <a class="el" href="bitmap_8c_source.html">bitmap.c</a>.</p>
-
-</div>
-</div>
 <a id="a02d097cfed6b21a56894bdb680a2feac" name="a02d097cfed6b21a56894bdb680a2feac"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a02d097cfed6b21a56894bdb680a2feac">&#9670;&#160;</a></span>king_destination</h2>
 
@@ -369,6 +261,8 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>King destination masks indexed by origin square. </p>
 
 <p class="definition">Definition at line <a class="el" href="bitmap_8c_source.html#l00216">216</a> of file <a class="el" href="bitmap_8c_source.html">bitmap.c</a>.</p>
 
@@ -386,6 +280,8 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Knight destination masks indexed by origin square. </p>
+
 <p class="definition">Definition at line <a class="el" href="bitmap_8c_source.html#l00148">148</a> of file <a class="el" href="bitmap_8c_source.html">bitmap.c</a>.</p>
 
 </div>
@@ -401,6 +297,8 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Directional rays from each square, excluding the origin. </p>
 
 <p class="definition">Definition at line <a class="el" href="bitmap_8c_source.html#l00013">13</a> of file <a class="el" href="bitmap_8c_source.html">bitmap.c</a>.</p>
 
@@ -418,55 +316,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Directional rays from each square, including the origin. </p>
+
 <p class="definition">Definition at line <a class="el" href="bitmap_8c_source.html#l00080">80</a> of file <a class="el" href="bitmap_8c_source.html">bitmap.c</a>.</p>
-
-</div>
-</div>
-<a id="a91a45a7663617ab658b2ff28b28f732a" name="a91a45a7663617ab658b2ff28b28f732a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a91a45a7663617ab658b2ff28b28f732a">&#9670;&#160;</a></span>rook_index</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="structSliderIndex.html">SliderIndex</a> rook_index[64]</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="bitmap_8c_source.html#l00324">324</a> of file <a class="el" href="bitmap_8c_source.html">bitmap.c</a>.</p>
-
-</div>
-</div>
-<a id="aa8dc477cb1fa21a7ba88d20e1152f19e" name="aa8dc477cb1fa21a7ba88d20e1152f19e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa8dc477cb1fa21a7ba88d20e1152f19e">&#9670;&#160;</a></span>slider_table</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint64_t slider_table[107648]</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="bitmap_8c_source.html#l00325">325</a> of file <a class="el" href="bitmap_8c_source.html">bitmap.c</a>.</p>
 
 </div>
 </div>

@@ -1,3 +1,6 @@
+/** @file
+ * @brief In-memory Polyglot book loading and legal weighted move selection.
+ */
 #include "opening_book.h"
 #include "bitmap.h"
 #include "search.h"
@@ -13,10 +16,10 @@
 #include <time.h>
 #include <unistd.h>
 
-extern char **environ;
+extern char **environ; /**< Process environment passed to the unzip subprocess. */
 
-#define BOOK_ENTRY_SIZE 16u
-#define BOOK_MAX_BYTES (64u * 1024u * 1024u)
+#define BOOK_ENTRY_SIZE 16u                  /**< Size of one Polyglot entry in bytes. */
+#define BOOK_MAX_BYTES (64u * 1024u * 1024u) /**< Maximum uncompressed book size in bytes. */
 
 static const uint64_t polyglot_random[781] = {
 #include "polyglot_random.inc"
@@ -27,6 +30,7 @@ static size_t book_entries;
 static bool book_enabled;
 static uint64_t random_state;
 
+/** @brief Decode up to eight bytes as an unsigned big-endian integer. */
 static uint64_t read_be(const unsigned char *bytes, size_t length)
 {
     uint64_t value = 0;
@@ -35,6 +39,12 @@ static uint64_t read_be(const unsigned char *bytes, size_t length)
     return value;
 }
 
+/** @brief Extract an archive with unzip into a bounded allocated buffer.
+ * @param path Archive path passed as an argument without shell interpretation.
+ * @param[out] data Allocated bytes on success; caller frees them.
+ * @param[out] length Number of uncompressed bytes.
+ * @return True on success, false on process, allocation, I/O, or size errors.
+ */
 static bool unzip_book(const char *path, unsigned char **data, size_t *length)
 {
     int output[2];
@@ -122,6 +132,13 @@ static bool unzip_book(const char *path, unsigned char **data, size_t *length)
     return ok;
 }
 
+/** @brief Load a ZIP-compressed Polyglot book, replacing the current book on success.
+ * @param path Archive path; requires unzip on PATH.
+ * @param[out] error Caller-owned error buffer.
+ * @param error_size Error buffer size in bytes.
+ * @return True on success, false on extraction or validation failure.
+ * @note Call when no other book operation is running. Failed loads preserve the previous book.
+ */
 bool opening_book_load(const char *path, char *error, size_t error_size)
 {
     unsigned char *data = NULL;
@@ -154,6 +171,7 @@ bool opening_book_load(const char *path, char *error, size_t error_size)
     return true;
 }
 
+/** @brief Free the loaded book; no other book operation may be running. */
 void opening_book_clear(void)
 {
     free(book_data);
@@ -161,11 +179,15 @@ void opening_book_clear(void)
     book_entries = 0;
 }
 
+/** @brief Enable or disable lookups without unloading the book.
+ * @param enabled Whether book moves may be selected.
+ */
 void opening_book_enable(bool enabled)
 {
     book_enabled = enabled;
 }
 
+/** @brief Calculate the Polyglot position key, including capturable en passant. */
 static uint64_t position_key(const Board *board)
 {
     uint64_t key = 0;
@@ -203,6 +225,7 @@ static uint64_t position_key(const Board *board)
     return key;
 }
 
+/** @brief Draw an unbiased pseudorandom integer below a positive limit. */
 static uint64_t random_below(uint64_t limit)
 {
     if (!random_state)
@@ -225,6 +248,11 @@ static uint64_t random_below(uint64_t limit)
     return value % limit;
 }
 
+/** @brief Select a legal, positive-weight book move through ply six.
+ * @param board Position to inspect; not modified.
+ * @param[out] move Selected caller-owned move on success.
+ * @return True for a book hit, false when disabled, out of range, or no move matches.
+ */
 bool opening_book_move(const Board *board, Move *move)
 {
     if (!book_enabled || !book_data || board->fullmove_number == 0 ||

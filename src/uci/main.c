@@ -1,4 +1,7 @@
-#define _POSIX_C_SOURCE 200809L
+/** @file
+ * @brief UCI input loop, search worker lifecycle, and interactive history.
+ */
+#define _POSIX_C_SOURCE 200809L /**< Request POSIX.1-2008 interfaces. */
 
 #include "chess.h"
 #include "command.h"
@@ -19,19 +22,21 @@
 #include <stdatomic.h>
 #include <unistd.h>
 
-#define UCI_HISTORY_FILE "./.uci_history"
+#define UCI_HISTORY_FILE "./.uci_history" /**< Interactive history path relative to the working directory. */
 
 // main implementation section
+/** @brief Independent board snapshot and limits owned by a search worker. */
 typedef struct
 {
-    Board board;
-    SearchLimits limits;
+    Board board;         /**< Position searched by the worker. */
+    SearchLimits limits; /**< Search limits and cancellation flag. */
 } Worker;
 
 static pthread_t worker_thread;
 static atomic_bool stop_requested;
 static bool worker_running;
 
+/** @brief Search a worker-owned position, report the result, and free the worker. */
 static void *run_search(void *arg)
 {
     Worker *worker = arg;
@@ -66,6 +71,7 @@ static void *run_search(void *arg)
     return NULL;
 }
 
+/** @brief Request cancellation and join the active search worker, if any. */
 static void stop_worker(void)
 {
     if (!worker_running)
@@ -75,6 +81,7 @@ static void stop_worker(void)
     worker_running = false;
 }
 
+/** @brief Parse a non-negative UCI integer, rejecting malformed or overflowing values. */
 static bool parse_uci_number(const char *text, uint64_t *value)
 {
     if (!text || *text < '0' || *text > '9')
@@ -88,6 +95,7 @@ static bool parse_uci_number(const char *text, uint64_t *value)
     return true;
 }
 
+/** @brief Validate search limits and report a book move or start a search worker. */
 static void handle_go(Board *board, char *line)
 {
     Worker *worker = calloc(1, sizeof(*worker));
@@ -192,6 +200,9 @@ static void handle_go(Board *board, char *line)
     worker_running = true;
 }
 
+/** @brief Run the UCI command loop and clean up workers, books, and terminal history.
+ * @return EXIT_SUCCESS on normal shutdown, or EXIT_FAILURE on initialization errors.
+ */
 int main()
 {
     Board board;

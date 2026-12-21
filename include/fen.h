@@ -5,9 +5,10 @@
 
 #include "chess.h"
 
+/** @brief Caller-owned buffer containing a FEN position string. */
 typedef struct 
 {
-    char state[256];
+    char state[256]; /**< Null-terminated FEN text. */
 } Fen;
 
 #define INDEX(file,rank) ((file - 'a') + 8 * (rank - '1'))

@@ -1,7 +1,7 @@
 var searchData=
 [
-  ['make_5fmove_0',['make_move',['../chess_8h.html#a44d84297c07e14ed9c56797e03c3ab7a',1,'make_move(Board *board, const Move *move, Undo *undo):&#160;chess.c'],['../chess_8c.html#a44d84297c07e14ed9c56797e03c3ab7a',1,'make_move(Board *board, const Move *move, Undo *undo):&#160;chess.c']]],
-  ['move_5fscore_1',['move_score',['../search_8c.html#a7bbd4605c466855ef10022208ba8f41c',1,'search.c']]],
-  ['move_5fto_5ftext_2',['Move_to_Text',['../fen_8h.html#ae28fc8d2b4bd9b214a3e38695fba384f',1,'fen.h']]],
-  ['movesareequal_3',['MovesAreEqual',['../chess_8h.html#a342c9c8e323eba0e17fed15997b2fbf1',1,'MovesAreEqual(const Move *a, const Move *b):&#160;chess.c'],['../chess_8c.html#a342c9c8e323eba0e17fed15997b2fbf1',1,'MovesAreEqual(const Move *a, const Move *b):&#160;chess.c']]]
+  ['search_5fposition_0',['search_position',['../search_8c.html#a9354879c76d3f90dd0cf290861680d4d',1,'search.c']]],
+  ['set_5fpiece_1',['set_piece',['../chess_8c.html#ab58acd0145383c89dd4131df72398e98',1,'chess.c']]],
+  ['set_5fstart_5fposition_2',['set_start_position',['../fen_8c.html#aba49fffde2b8692e2469552d134cd572',1,'fen.c']]],
+  ['sliding_5fattacks_3',['sliding_attacks',['../bitmap_8c.html#ae02e02a705fa1223ade489aeaa7cd593',1,'bitmap.c']]]
 ];

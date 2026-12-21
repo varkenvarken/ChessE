@@ -12,22 +12,24 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define TT_SIZE 65536u
+#define TT_SIZE 65536u /**< Number of slots in a search transposition table. */
 
+/** @brief Meaning of a stored transposition-table score. */
 typedef enum
 {
-    TT_EXACT,
-    TT_LOWER,
-    TT_UPPER
+    TT_EXACT, /**< Exact score. */
+    TT_LOWER, /**< Lower bound on the score. */
+    TT_UPPER  /**< Upper bound on the score. */
 } TTBound;
 
+/** @brief One transposition-table entry, verified by its full position key. */
 struct TTEntry
 {
-    uint64_t key;
-    Move best_move;
-    int score;
-    int depth;
-    TTBound bound;
+    uint64_t key;   /**< Full key identifying the stored position. */
+    Move best_move; /**< Best move stored for ordering and principal variation. */
+    int score;      /**< Stored search score. */
+    int depth;      /**< Search depth associated with the score. */
+    TTBound bound;  /**< Whether the score is exact, a lower bound, or an upper bound. */
 };
 
 /** @brief Select the table slot for a key, or a dummy slot if allocation failed. */

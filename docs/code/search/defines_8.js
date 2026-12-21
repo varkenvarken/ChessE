@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['index_0',['INDEX',['../fen_8h.html#aec155e2bb78789c1d542504fa0ddb2f6',1,'fen.h']]]
+  ['percent_5fscale_0',['PERCENT_SCALE',['../display_8c.html#adfd1b73c5899a3777cf87be7d4800b0b',1,'display.c']]]
 ];

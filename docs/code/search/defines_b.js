@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['pawn_5funique_5fps_5fvalues_0',['PAWN_UNIQUE_PS_VALUES',['../eval_8h.html#a4cf1d66a0c072b638ae248e7a86b7c18',1,'eval.h']]]
+  ['uci_5fhistory_5ffile_0',['UCI_HISTORY_FILE',['../main_8c.html#a03345be8e1eb3c8d46e2463b467d63d4',1,'main.c']]]
 ];

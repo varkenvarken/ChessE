@@ -73,23 +73,22 @@ $(function() {
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_2052808828190f934b76e979ee65af8a.html">engine</a></li>  </ul>
+<li class="navelem"><b>src</b></li><li class="navelem"><b>engine</b></li>  </ul>
 </div>
 </div><!-- top -->
 <div id="doc-content">
 <div class="header">
   <div class="summary">
-<a href="#func-members">Functions</a> &#124;
-<a href="#var-members">Variables</a>  </div>
+<a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">chess.c File Reference</div></div>
 </div><!--header-->
 <div class="contents">
 
-<p><a class="el" href="structBoard.html">Board</a> state, reversible moves, position hashing, and perft counting.  
+<p><a class="el" href="structBoard.html" title="Complete chess position and its derived occupancy, attacks, and key.">Board</a> state, reversible moves, position hashing, and perft counting.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="chess_8h_source.html">chess.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="search_8h_source.html">search.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="bitmap_8h_source.html">bitmap.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;chess.h&quot;</code><br />
+<code>#include &quot;search.h&quot;</code><br />
+<code>#include &quot;bitmap.h&quot;</code><br />
 <code>#include &lt;ctype.h&gt;</code><br />
 <code>#include &lt;stdio.h&gt;</code><br />
 <code>#include &lt;stdlib.h&gt;</code><br />
@@ -103,39 +102,21 @@ Functions</h2></td></tr>
 <tr class="memdesc:aa1bcc556ab257a6ccc987db736779bb5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Count legal leaf nodes at a given depth.  <br /></td></tr>
 <tr class="memitem:a342c9c8e323eba0e17fed15997b2fbf1" id="r_a342c9c8e323eba0e17fed15997b2fbf1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a342c9c8e323eba0e17fed15997b2fbf1">MovesAreEqual</a> (const <a class="el" href="structMove.html">Move</a> *a, const <a class="el" href="structMove.html">Move</a> *b)</td></tr>
 <tr class="memdesc:a342c9c8e323eba0e17fed15997b2fbf1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compare origin, destination, and promotion, ignoring move type flags.  <br /></td></tr>
-<tr class="memitem:ad262a0757383888eb5d59a822f5b9710" id="r_ad262a0757383888eb5d59a822f5b9710"><td class="memItemLeft" align="right" valign="top"><a class="el" href="chess_8h.html#ab9be55f539b97c45fb9f57efded733c2">piece_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad262a0757383888eb5d59a822f5b9710">get_piece</a> (const <a class="el" href="structBoard.html">Board</a> *board, int rank, int file, <a class="el" href="chess_8h.html#a83ed93787159888ad0378ebb177d9763">side_t</a> *side)</td></tr>
+<tr class="memitem:ad262a0757383888eb5d59a822f5b9710" id="r_ad262a0757383888eb5d59a822f5b9710"><td class="memItemLeft" align="right" valign="top">piece_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad262a0757383888eb5d59a822f5b9710">get_piece</a> (const <a class="el" href="structBoard.html">Board</a> *board, int rank, int file, side_t *side)</td></tr>
 <tr class="memdesc:ad262a0757383888eb5d59a822f5b9710"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the piece on a square without changing the board.  <br /></td></tr>
-<tr class="memitem:ab58acd0145383c89dd4131df72398e98" id="r_ab58acd0145383c89dd4131df72398e98"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab58acd0145383c89dd4131df72398e98">set_piece</a> (<a class="el" href="structBoard.html">Board</a> *board, <a class="el" href="chess_8h.html#ab9be55f539b97c45fb9f57efded733c2">piece_t</a> piece, <a class="el" href="chess_8h.html#a83ed93787159888ad0378ebb177d9763">side_t</a> side, int rank, int file)</td></tr>
+<tr class="memitem:ab58acd0145383c89dd4131df72398e98" id="r_ab58acd0145383c89dd4131df72398e98"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab58acd0145383c89dd4131df72398e98">set_piece</a> (<a class="el" href="structBoard.html">Board</a> *board, piece_t piece, side_t side, int rank, int file)</td></tr>
 <tr class="memdesc:ab58acd0145383c89dd4131df72398e98"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add a piece to its bitboard during position setup.  <br /></td></tr>
-<tr class="memitem:adeaf57660a61c349a4d363a22632fd1b" id="r_adeaf57660a61c349a4d363a22632fd1b"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adeaf57660a61c349a4d363a22632fd1b">recompute_attacks</a> (<a class="el" href="structBoard.html">Board</a> *board)</td></tr>
-<tr class="memdesc:adeaf57660a61c349a4d363a22632fd1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rebuild attack maps using the board's current occupancy.  <br /></td></tr>
-<tr class="memitem:a91b22188fb6b3504699dcaeace255914" id="r_a91b22188fb6b3504699dcaeace255914"><td class="memItemLeft" align="right" valign="top">static uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91b22188fb6b3504699dcaeace255914">next_zobrist_random</a> (uint64_t *state)</td></tr>
-<tr class="memdesc:a91b22188fb6b3504699dcaeace255914"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance the deterministic Zobrist generator and return its next value.  <br /></td></tr>
-<tr class="memitem:a6679bad4ae64b6185ab18e307cd5c4db" id="r_a6679bad4ae64b6185ab18e307cd5c4db"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6679bad4ae64b6185ab18e307cd5c4db">init_zobrist</a> (void)</td></tr>
-<tr class="memdesc:a6679bad4ae64b6185ab18e307cd5c4db"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize deterministic Zobrist constants on first use.  <br /></td></tr>
-<tr class="memitem:a88c8161d4578883064ce5cd0be0c9e7d" id="r_a88c8161d4578883064ce5cd0be0c9e7d"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88c8161d4578883064ce5cd0be0c9e7d">recompute_zobrist_key</a> (<a class="el" href="structBoard.html">Board</a> *board)</td></tr>
-<tr class="memdesc:a88c8161d4578883064ce5cd0be0c9e7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rebuild the key from pieces, side, rights, en passant, and halfmove count.  <br /></td></tr>
 <tr class="memitem:a820922a9f81194f6d180fb7cae4f5e3e" id="r_a820922a9f81194f6d180fb7cae4f5e3e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a820922a9f81194f6d180fb7cae4f5e3e">recompute_derived_state</a> (<a class="el" href="structBoard.html">Board</a> *board)</td></tr>
 <tr class="memdesc:a820922a9f81194f6d180fb7cae4f5e3e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rebuild occupancy, attack maps, and the Zobrist key after board setup.  <br /></td></tr>
-<tr class="memitem:a4c046eab88871b6523d4cc2265ddbb4c" id="r_a4c046eab88871b6523d4cc2265ddbb4c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c046eab88871b6523d4cc2265ddbb4c">in_check</a> (const <a class="el" href="structBoard.html">Board</a> *board, <a class="el" href="chess_8h.html#a83ed93787159888ad0378ebb177d9763">side_t</a> king_to_check)</td></tr>
+<tr class="memitem:a4c046eab88871b6523d4cc2265ddbb4c" id="r_a4c046eab88871b6523d4cc2265ddbb4c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c046eab88871b6523d4cc2265ddbb4c">in_check</a> (const <a class="el" href="structBoard.html">Board</a> *board, side_t king_to_check)</td></tr>
 <tr class="memdesc:a4c046eab88871b6523d4cc2265ddbb4c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Test whether the specified side's king intersects the enemy attack map.  <br /></td></tr>
-<tr class="memitem:ac068add895ab3a9245fe1ad1c5072524" id="r_ac068add895ab3a9245fe1ad1c5072524"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac068add895ab3a9245fe1ad1c5072524">create_undo</a> (const <a class="el" href="structBoard.html">Board</a> *board, <a class="el" href="chess_8h.html#a65132c3aa39afb398eab3619844334e1">Undo</a> *undo)</td></tr>
-<tr class="memdesc:ac068add895ab3a9245fe1ad1c5072524"><td class="mdescLeft">&#160;</td><td class="mdescRight">Save the complete board, including derived state, for later restoration.  <br /></td></tr>
-<tr class="memitem:a44d84297c07e14ed9c56797e03c3ab7a" id="r_a44d84297c07e14ed9c56797e03c3ab7a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a44d84297c07e14ed9c56797e03c3ab7a">make_move</a> (<a class="el" href="structBoard.html">Board</a> *board, const <a class="el" href="structMove.html">Move</a> *move, <a class="el" href="chess_8h.html#a65132c3aa39afb398eab3619844334e1">Undo</a> *undo)</td></tr>
+<tr class="memitem:a44d84297c07e14ed9c56797e03c3ab7a" id="r_a44d84297c07e14ed9c56797e03c3ab7a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a44d84297c07e14ed9c56797e03c3ab7a">make_move</a> (<a class="el" href="structBoard.html">Board</a> *board, const <a class="el" href="structMove.html">Move</a> *move, Undo *undo)</td></tr>
 <tr class="memdesc:a44d84297c07e14ed9c56797e03c3ab7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Apply a generated legal move and save a complete undo snapshot.  <br /></td></tr>
-<tr class="memitem:ae61f8a2302072d5acbdbf5f4bc1ebf71" id="r_ae61f8a2302072d5acbdbf5f4bc1ebf71"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae61f8a2302072d5acbdbf5f4bc1ebf71">undo_move</a> (<a class="el" href="structBoard.html">Board</a> *board, const <a class="el" href="chess_8h.html#a65132c3aa39afb398eab3619844334e1">Undo</a> *undo)</td></tr>
+<tr class="memitem:ae61f8a2302072d5acbdbf5f4bc1ebf71" id="r_ae61f8a2302072d5acbdbf5f4bc1ebf71"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae61f8a2302072d5acbdbf5f4bc1ebf71">undo_move</a> (<a class="el" href="structBoard.html">Board</a> *board, const Undo *undo)</td></tr>
 <tr class="memdesc:ae61f8a2302072d5acbdbf5f4bc1ebf71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restore a board and all derived fields from a saved snapshot.  <br /></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:ada38bb7464162e8e3b6bb1e99857e031" id="r_ada38bb7464162e8e3b6bb1e99857e031"><td class="memItemLeft" align="right" valign="top">static uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada38bb7464162e8e3b6bb1e99857e031">zobrist_piece</a> [2][6][64]</td></tr>
-<tr class="memitem:a6ae2fccf0874d134de9ae95b52ac17e0" id="r_a6ae2fccf0874d134de9ae95b52ac17e0"><td class="memItemLeft" align="right" valign="top">static uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ae2fccf0874d134de9ae95b52ac17e0">zobrist_side</a></td></tr>
-<tr class="memitem:a0698bc40d10ca79e326f17682e364b45" id="r_a0698bc40d10ca79e326f17682e364b45"><td class="memItemLeft" align="right" valign="top">static uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0698bc40d10ca79e326f17682e364b45">zobrist_castling</a> [2][2]</td></tr>
-<tr class="memitem:a2534e563d141261ddbfccd217796c261" id="r_a2534e563d141261ddbfccd217796c261"><td class="memItemLeft" align="right" valign="top">static uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2534e563d141261ddbfccd217796c261">zobrist_ep</a> [64]</td></tr>
-<tr class="memitem:ac3b6ff025584ae8357938c3b9b9946be" id="r_ac3b6ff025584ae8357938c3b9b9946be"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac3b6ff025584ae8357938c3b9b9946be">zobrist_initialized</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p><a class="el" href="structBoard.html">Board</a> state, reversible moves, position hashing, and perft counting. </p>
+<div class="textblock"><p><a class="el" href="structBoard.html" title="Complete chess position and its derived occupancy, attacks, and key.">Board</a> state, reversible moves, position hashing, and perft counting. </p>
 
 <p class="definition">Definition in file <a class="el" href="chess_8c_source.html">chess.c</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
@@ -172,39 +153,6 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="ac068add895ab3a9245fe1ad1c5072524" name="ac068add895ab3a9245fe1ad1c5072524"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac068add895ab3a9245fe1ad1c5072524">&#9670;&#160;</a></span>create_undo()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void create_undo </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="structBoard.html">Board</a> *</td>          <td class="paramname"><span class="paramname"><em>board</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="chess_8h.html#a65132c3aa39afb398eab3619844334e1">Undo</a> *</td>          <td class="paramname"><span class="paramname"><em>undo</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Save the complete board, including derived state, for later restoration. </p>
-
-<p class="definition">Definition at line <a class="el" href="chess_8c_source.html#l00274">274</a> of file <a class="el" href="chess_8c_source.html">chess.c</a>.</p>
-
-</div>
-</div>
 <a id="ad262a0757383888eb5d59a822f5b9710" name="ad262a0757383888eb5d59a822f5b9710"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad262a0757383888eb5d59a822f5b9710">&#9670;&#160;</a></span>get_piece()</h2>
 
@@ -212,7 +160,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="chess_8h.html#ab9be55f539b97c45fb9f57efded733c2">piece_t</a> get_piece </td>
+          <td class="memname">piece_t get_piece </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="structBoard.html">Board</a> *</td>          <td class="paramname"><span class="paramname"><em>board</em></span>, </td>
         </tr>
@@ -229,7 +177,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="chess_8h.html#a83ed93787159888ad0378ebb177d9763">side_t</a> *</td>          <td class="paramname"><span class="paramname"><em>side</em></span>&#160;)</td>
+          <td class="paramtype">side_t *</td>          <td class="paramname"><span class="paramname"><em>side</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -264,7 +212,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="chess_8h.html#a83ed93787159888ad0378ebb177d9763">side_t</a></td>          <td class="paramname"><span class="paramname"><em>king_to_check</em></span>&#160;)</td>
+          <td class="paramtype">side_t</td>          <td class="paramname"><span class="paramname"><em>king_to_check</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -280,35 +228,6 @@ Variables</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>True when the king is attacked. </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="chess_8c_source.html#l00266">266</a> of file <a class="el" href="chess_8c_source.html">chess.c</a>.</p>
-
-</div>
-</div>
-<a id="a6679bad4ae64b6185ab18e307cd5c4db" name="a6679bad4ae64b6185ab18e307cd5c4db"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6679bad4ae64b6185ab18e307cd5c4db">&#9670;&#160;</a></span>init_zobrist()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void init_zobrist </td>
-          <td>(</td>
-          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Initialize deterministic Zobrist constants on first use. </p>
-
-<p class="definition">Definition at line <a class="el" href="chess_8c_source.html#l00198">198</a> of file <a class="el" href="chess_8c_source.html">chess.c</a>.</p>
 
 </div>
 </div>
@@ -331,7 +250,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="chess_8h.html#a65132c3aa39afb398eab3619844334e1">Undo</a> *</td>          <td class="paramname"><span class="paramname"><em>undo</em></span>&#160;)</td>
+          <td class="paramtype">Undo *</td>          <td class="paramname"><span class="paramname"><em>undo</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -384,64 +303,6 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a91b22188fb6b3504699dcaeace255914" name="a91b22188fb6b3504699dcaeace255914"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a91b22188fb6b3504699dcaeace255914">&#9670;&#160;</a></span>next_zobrist_random()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint64_t next_zobrist_random </td>
-          <td>(</td>
-          <td class="paramtype">uint64_t *</td>          <td class="paramname"><span class="paramname"><em>state</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Advance the deterministic Zobrist generator and return its next value. </p>
-
-<p class="definition">Definition at line <a class="el" href="chess_8c_source.html#l00187">187</a> of file <a class="el" href="chess_8c_source.html">chess.c</a>.</p>
-
-</div>
-</div>
-<a id="adeaf57660a61c349a4d363a22632fd1b" name="adeaf57660a61c349a4d363a22632fd1b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adeaf57660a61c349a4d363a22632fd1b">&#9670;&#160;</a></span>recompute_attacks()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void recompute_attacks </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structBoard.html">Board</a> *</td>          <td class="paramname"><span class="paramname"><em>board</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Rebuild attack maps using the board's current occupancy. </p>
-
-<p class="definition">Definition at line <a class="el" href="chess_8c_source.html#l00099">99</a> of file <a class="el" href="chess_8c_source.html">chess.c</a>.</p>
-
-</div>
-</div>
 <a id="a820922a9f81194f6d180fb7cae4f5e3e" name="a820922a9f81194f6d180fb7cae4f5e3e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a820922a9f81194f6d180fb7cae4f5e3e">&#9670;&#160;</a></span>recompute_derived_state()</h2>
 
@@ -469,35 +330,6 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a88c8161d4578883064ce5cd0be0c9e7d" name="a88c8161d4578883064ce5cd0be0c9e7d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a88c8161d4578883064ce5cd0be0c9e7d">&#9670;&#160;</a></span>recompute_zobrist_key()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void recompute_zobrist_key </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structBoard.html">Board</a> *</td>          <td class="paramname"><span class="paramname"><em>board</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Rebuild the key from pieces, side, rights, en passant, and halfmove count. </p>
-
-<p class="definition">Definition at line <a class="el" href="chess_8c_source.html#l00217">217</a> of file <a class="el" href="chess_8c_source.html">chess.c</a>.</p>
-
-</div>
-</div>
 <a id="ab58acd0145383c89dd4131df72398e98" name="ab58acd0145383c89dd4131df72398e98"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab58acd0145383c89dd4131df72398e98">&#9670;&#160;</a></span>set_piece()</h2>
 
@@ -512,12 +344,12 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="chess_8h.html#ab9be55f539b97c45fb9f57efded733c2">piece_t</a></td>          <td class="paramname"><span class="paramname"><em>piece</em></span>, </td>
+          <td class="paramtype">piece_t</td>          <td class="paramname"><span class="paramname"><em>piece</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="chess_8h.html#a83ed93787159888ad0378ebb177d9763">side_t</a></td>          <td class="paramname"><span class="paramname"><em>side</em></span>, </td>
+          <td class="paramtype">side_t</td>          <td class="paramname"><span class="paramname"><em>side</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -563,7 +395,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="chess_8h.html#a65132c3aa39afb398eab3619844334e1">Undo</a> *</td>          <td class="paramname"><span class="paramname"><em>undo</em></span>&#160;)</td>
+          <td class="paramtype">const Undo *</td>          <td class="paramname"><span class="paramname"><em>undo</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -578,127 +410,6 @@ Variables</h2></td></tr>
 </dl>
 
 <p class="definition">Definition at line <a class="el" href="chess_8c_source.html#l00439">439</a> of file <a class="el" href="chess_8c_source.html">chess.c</a>.</p>
-
-</div>
-</div>
-<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
-<a id="a0698bc40d10ca79e326f17682e364b45" name="a0698bc40d10ca79e326f17682e364b45"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0698bc40d10ca79e326f17682e364b45">&#9670;&#160;</a></span>zobrist_castling</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint64_t zobrist_castling[2][2]</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="chess_8c_source.html#l00182">182</a> of file <a class="el" href="chess_8c_source.html">chess.c</a>.</p>
-
-</div>
-</div>
-<a id="a2534e563d141261ddbfccd217796c261" name="a2534e563d141261ddbfccd217796c261"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2534e563d141261ddbfccd217796c261">&#9670;&#160;</a></span>zobrist_ep</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint64_t zobrist_ep[64]</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="chess_8c_source.html#l00183">183</a> of file <a class="el" href="chess_8c_source.html">chess.c</a>.</p>
-
-</div>
-</div>
-<a id="ac3b6ff025584ae8357938c3b9b9946be" name="ac3b6ff025584ae8357938c3b9b9946be"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac3b6ff025584ae8357938c3b9b9946be">&#9670;&#160;</a></span>zobrist_initialized</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool zobrist_initialized</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="chess_8c_source.html#l00184">184</a> of file <a class="el" href="chess_8c_source.html">chess.c</a>.</p>
-
-</div>
-</div>
-<a id="ada38bb7464162e8e3b6bb1e99857e031" name="ada38bb7464162e8e3b6bb1e99857e031"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ada38bb7464162e8e3b6bb1e99857e031">&#9670;&#160;</a></span>zobrist_piece</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint64_t zobrist_piece[2][6][64]</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="chess_8c_source.html#l00180">180</a> of file <a class="el" href="chess_8c_source.html">chess.c</a>.</p>
-
-</div>
-</div>
-<a id="a6ae2fccf0874d134de9ae95b52ac17e0" name="a6ae2fccf0874d134de9ae95b52ac17e0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6ae2fccf0874d134de9ae95b52ac17e0">&#9670;&#160;</a></span>zobrist_side</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint64_t zobrist_side</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="chess_8c_source.html#l00181">181</a> of file <a class="el" href="chess_8c_source.html">chess.c</a>.</p>
 
 </div>
 </div>

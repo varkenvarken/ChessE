@@ -73,7 +73,7 @@ $(function() {
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li>  </ul>
+<li class="navelem"><b>include</b></li>  </ul>
 </div>
 </div><!-- top -->
 <div id="doc-content">
@@ -81,36 +81,25 @@ $(function() {
   <div class="headertitle"><div class="title">options.h</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="options_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#ifndef OPTIONS_H</span></div>
+<div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#ifndef OPTIONS_H</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="preprocessor">#define OPTIONS_H</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;stdatomic.h&gt;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
-<div class="foldopen" id="foldopen00006" data-start="{" data-end="};">
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno"><a class="line" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3">    6</a></span><span class="keyword">typedef</span> <span class="keyword">enum</span> {</div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno"><a class="line" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3a29f7a358b5dfa6adc63ffac50d906401">    7</a></span>    <a class="code hl_enumvalue" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3a29f7a358b5dfa6adc63ffac50d906401">LOGLEVEL_NONE</a> = 0,</div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno"><a class="line" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3a53261e708b013f22f836460a90d1c03d">    8</a></span>    <a class="code hl_enumvalue" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3a53261e708b013f22f836460a90d1c03d">LOGLEVEL_CRITICAL</a> = 1,</div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno"><a class="line" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3ab63aafd966c1c6336506be3820931a93">    9</a></span>    <a class="code hl_enumvalue" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3ab63aafd966c1c6336506be3820931a93">LOGLEVEL_ERROR</a> = 2,</div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno"><a class="line" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3ae1dbf9a4b998cae176b8c34ff77eba02">   10</a></span>    <a class="code hl_enumvalue" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3ae1dbf9a4b998cae176b8c34ff77eba02">LOGLEVEL_WARNING</a> = 3,</div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno"><a class="line" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3afe47011875b862ca175df0149afe429a">   11</a></span>    <a class="code hl_enumvalue" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3afe47011875b862ca175df0149afe429a">LOGLEVEL_INFO</a> = 4,</div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3abc8bb8dd85fdb023c81656b7da9c43bf">   12</a></span>    <a class="code hl_enumvalue" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3abc8bb8dd85fdb023c81656b7da9c43bf">LOGLEVEL_DEBUG</a> = 5,</div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3ab9f7c6a7b5e3b3b2071b9f8ff8de1d9b">   13</a></span>    <a class="code hl_enumvalue" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3ab9f7c6a7b5e3b3b2071b9f8ff8de1d9b">LOGLEVEL_TRACE</a> = 6,</div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>}<a class="code hl_enumeration" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3">loglevel_t</a>;</div>
-</div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="keyword">typedef</span> <span class="keyword">enum</span> {</div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span>    LOGLEVEL_NONE = 0,</div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span>    LOGLEVEL_CRITICAL = 1,</div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span>    LOGLEVEL_ERROR = 2,</div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>    LOGLEVEL_WARNING = 3,</div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span>    LOGLEVEL_INFO = 4,</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>    LOGLEVEL_DEBUG = 5,</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>    LOGLEVEL_TRACE = 6,</div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>}loglevel_t;</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="comment">/* Shared by the command and search threads; it does not synchronize other state. */</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="options_8h.html#acf697f8f76fa090e6213e34a356412f4">   17</a></span><span class="keyword">extern</span> <a class="code hl_function" href="options_8h.html#acf697f8f76fa090e6213e34a356412f4">_Atomic</a>(<a class="code hl_enumeration" href="options_8h.html#a24e101a095456e946efea0b971fc2ee3">loglevel_t</a>) loglevel;</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">extern</span> _Atomic(loglevel_t) loglevel;</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#endif</span></div>
-<div class="ttc" id="aoptions_8h_html_a24e101a095456e946efea0b971fc2ee3"><div class="ttname"><a href="options_8h.html#a24e101a095456e946efea0b971fc2ee3">loglevel_t</a></div><div class="ttdeci">loglevel_t</div><div class="ttdef"><b>Definition</b> <a href="#l00006">options.h:6</a></div></div>
-<div class="ttc" id="aoptions_8h_html_a24e101a095456e946efea0b971fc2ee3a29f7a358b5dfa6adc63ffac50d906401"><div class="ttname"><a href="options_8h.html#a24e101a095456e946efea0b971fc2ee3a29f7a358b5dfa6adc63ffac50d906401">LOGLEVEL_NONE</a></div><div class="ttdeci">@ LOGLEVEL_NONE</div><div class="ttdef"><b>Definition</b> <a href="#l00007">options.h:7</a></div></div>
-<div class="ttc" id="aoptions_8h_html_a24e101a095456e946efea0b971fc2ee3a53261e708b013f22f836460a90d1c03d"><div class="ttname"><a href="options_8h.html#a24e101a095456e946efea0b971fc2ee3a53261e708b013f22f836460a90d1c03d">LOGLEVEL_CRITICAL</a></div><div class="ttdeci">@ LOGLEVEL_CRITICAL</div><div class="ttdef"><b>Definition</b> <a href="#l00008">options.h:8</a></div></div>
-<div class="ttc" id="aoptions_8h_html_a24e101a095456e946efea0b971fc2ee3ab63aafd966c1c6336506be3820931a93"><div class="ttname"><a href="options_8h.html#a24e101a095456e946efea0b971fc2ee3ab63aafd966c1c6336506be3820931a93">LOGLEVEL_ERROR</a></div><div class="ttdeci">@ LOGLEVEL_ERROR</div><div class="ttdef"><b>Definition</b> <a href="#l00009">options.h:9</a></div></div>
-<div class="ttc" id="aoptions_8h_html_a24e101a095456e946efea0b971fc2ee3ab9f7c6a7b5e3b3b2071b9f8ff8de1d9b"><div class="ttname"><a href="options_8h.html#a24e101a095456e946efea0b971fc2ee3ab9f7c6a7b5e3b3b2071b9f8ff8de1d9b">LOGLEVEL_TRACE</a></div><div class="ttdeci">@ LOGLEVEL_TRACE</div><div class="ttdef"><b>Definition</b> <a href="#l00013">options.h:13</a></div></div>
-<div class="ttc" id="aoptions_8h_html_a24e101a095456e946efea0b971fc2ee3abc8bb8dd85fdb023c81656b7da9c43bf"><div class="ttname"><a href="options_8h.html#a24e101a095456e946efea0b971fc2ee3abc8bb8dd85fdb023c81656b7da9c43bf">LOGLEVEL_DEBUG</a></div><div class="ttdeci">@ LOGLEVEL_DEBUG</div><div class="ttdef"><b>Definition</b> <a href="#l00012">options.h:12</a></div></div>
-<div class="ttc" id="aoptions_8h_html_a24e101a095456e946efea0b971fc2ee3ae1dbf9a4b998cae176b8c34ff77eba02"><div class="ttname"><a href="options_8h.html#a24e101a095456e946efea0b971fc2ee3ae1dbf9a4b998cae176b8c34ff77eba02">LOGLEVEL_WARNING</a></div><div class="ttdeci">@ LOGLEVEL_WARNING</div><div class="ttdef"><b>Definition</b> <a href="#l00010">options.h:10</a></div></div>
-<div class="ttc" id="aoptions_8h_html_a24e101a095456e946efea0b971fc2ee3afe47011875b862ca175df0149afe429a"><div class="ttname"><a href="options_8h.html#a24e101a095456e946efea0b971fc2ee3afe47011875b862ca175df0149afe429a">LOGLEVEL_INFO</a></div><div class="ttdeci">@ LOGLEVEL_INFO</div><div class="ttdef"><b>Definition</b> <a href="#l00011">options.h:11</a></div></div>
-<div class="ttc" id="aoptions_8h_html_acf697f8f76fa090e6213e34a356412f4"><div class="ttname"><a href="options_8h.html#acf697f8f76fa090e6213e34a356412f4">_Atomic</a></div><div class="ttdeci">_Atomic(loglevel_t) loglevel</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <footer class="chesse-footer">
     <p>Documentation written by Michel Anders and CoPilot.</p>

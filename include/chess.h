@@ -28,31 +28,35 @@ enum {
 /* Compile-time guard: ensure all flags fit within render_flags_t */
 static_assert(sizeof(move_t) * 8u >= 4u, "move_t too small");
 
+/** @brief Internal move represented by single-bit origin and destination squares. */
 typedef struct {
-    uint64_t from, to;
-    piece_t promotion;
-    move_t type;
+    uint64_t from; /**< Origin square bitboard. */
+    uint64_t to; /**< Destination square bitboard. */
+    piece_t promotion; /**< Promoted piece, or PIECE_NONE. */
+    move_t type; /**< Move type flags. */
 } Move;
 
+/** @brief Fixed-capacity list of generated moves. */
 typedef struct {
-    uint16_t length;
-    Move moves[MAXMOVES];
+    uint16_t length; /**< Number of valid entries in moves. */
+    Move moves[MAXMOVES]; /**< Caller-owned move storage. */
 } MoveList;
 
+/** @brief Complete chess position and its derived occupancy, attacks, and key. */
 typedef struct {
     // derived state
-    uint64_t occupied[2];
-    uint64_t attacked_by[2];
-    uint64_t zobrist_key;
+    uint64_t occupied[2]; /**< Occupied squares by side. */
+    uint64_t attacked_by[2]; /**< Attack maps by side. */
+    uint64_t zobrist_key; /**< Position and halfmove-count key for search. */
     // core data
-    uint64_t pieces[2][7];
-    uint64_t ep_square;
-    uint64_t moved;
-    uint16_t fullmove_number;
-    uint16_t halfmove_number;
-    bool king_castling[2];
-    bool queen_castling[2];
-    side_t side_to_move;
+    uint64_t pieces[2][7]; /**< Piece bitboards indexed by side and piece type. */
+    uint64_t ep_square; /**< En-passant target square, or zero. */
+    uint64_t moved; /**< Squares recorded as move origins, used for castling. */
+    uint16_t fullmove_number; /**< FEN fullmove number, starting at one. */
+    uint16_t halfmove_number; /**< Plies since the last pawn move or capture. */
+    bool king_castling[2]; /**< Kingside castling rights by side. */
+    bool queen_castling[2]; /**< Queenside castling rights by side. */
+    side_t side_to_move; /**< Side whose turn it is. */
 } Board;
 
 typedef Board Undo;

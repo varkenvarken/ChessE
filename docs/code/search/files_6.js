@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['search_2ec_0',['search.c',['../search_8c.html',1,'']]],
-  ['search_2eh_1',['search.h',['../search_8h.html',1,'']]]
+  ['opening_5fbook_2ec_0',['opening_book.c',['../opening__book_8c.html',1,'']]],
+  ['options_2ec_1',['options.c',['../options_8c.html',1,'']]]
 ];

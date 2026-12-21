@@ -1,4 +1,6 @@
-
+/** @file
+ * @brief Conversion between board state, FEN, and UCI coordinate moves.
+ */
 #include <string.h>
 #include <ctype.h>
 #include <stdlib.h>
@@ -9,12 +11,27 @@
 #include "chess.h"
 #include "search.h"
 
+/** @def FEN_APPEND_CHAR(character)
+ * @brief Append one character to the bounded FEN output buffer.
+ */
+/** @def FEN_APPEND_FORMAT(...)
+ * @brief Append formatted text to the bounded FEN output buffer.
+ */
+
+/** @brief Initialize the standard starting position and its derived state.
+ * @param[out] board Caller-owned board to initialize.
+ */
 void set_start_position(Board *board)
 {
     Fen start = {.state = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"};
     (void)parse_fen(board, &start);
 }
 
+/** @brief Parse and validate a six-field FEN position.
+ * @param[out] board Board replaced only on success, including derived state.
+ * @param fen Caller-owned, null-terminated FEN text.
+ * @return True on success; false for null arguments or invalid FEN.
+ */
 bool parse_fen(Board *board, const Fen *fen)
 {
     if (!board || !fen)
@@ -194,6 +211,12 @@ bool parse_fen(Board *board, const Fen *fen)
     return true;
 }
 
+/** @brief Serialize a board as a null-terminated six-field FEN string.
+ * @param board Position to serialize; not modified.
+ * @param[out] out Caller-owned output buffer.
+ * @param capacity Output buffer size in bytes.
+ * @return True on success; false for invalid arguments or insufficient space.
+ */
 bool write_fen(const Board *board, char *out, size_t capacity)
 {
     if (!board || !out || !capacity)
@@ -289,7 +312,12 @@ bool write_fen(const Board *board, char *out, size_t capacity)
     return true;
 }
 
-// convert a field index to file+rank, e.g. 9 -> "b2". return false if field was outside the range 0 .. 63
+/** @brief Convert a rank-major square index to a coordinate such as b2.
+ * @param index Square index from 0 to 63.
+ * @param capacity Output buffer size in bytes, at least three.
+ * @param[out] output Caller-owned coordinate buffer.
+ * @return True on success; false for an invalid index or insufficient space.
+ */
 bool field(int index, int capacity, char *output)
 {
     if (index < 0 || index > 63)
@@ -304,7 +332,13 @@ bool field(int index, int capacity, char *output)
     return true;
 }
 
-// convert a internal move presentation to an uci move string
+/** @brief Format an internal move as UCI coordinate notation.
+ * @param board Position before the move, used for castling notation.
+ * @param move Move to format; neither the board nor move is modified.
+ * @param capacity Output buffer size in bytes; use at least six for a promotion.
+ * @param[out] out Caller-owned output buffer.
+ * @note Writes 0000 for a null move and ???? for an unsupported move type.
+ */
 void Move_to_Text(Board *board, Move *move, int capacity, char *out)
 {
     int from = lsb_index(move->from);
@@ -341,7 +375,12 @@ void Move_to_Text(Board *board, Move *move, int capacity, char *out)
     }
 }
 
-// Parse coordinate notation; the board determines the final move type.
+/** @brief Parse a UCI coordinate move without testing legality.
+ * @param text Null-terminated coordinate notation including any promotion suffix.
+ * @param[out] move Caller-owned parsed move; may be partially updated on failure.
+ * @return True for accepted notation, false for null arguments or malformed text.
+ * @note Ordinary move types are resolved against a board by Text_to_Move().
+ */
 bool parse_uci_move(const char *text, Move *move)
 {
     if (text == NULL || move == NULL)
@@ -404,7 +443,13 @@ bool parse_uci_move(const char *text, Move *move)
     return true;
 }
 
-// return false if it was not a legal move; move would still contain the parsed fields
+/** @brief Resolve UCI coordinate notation against the position's legal moves.
+ * @param board Position to inspect; not modified.
+ * @param text Null-terminated coordinate move.
+ * @param[out] move Resolved move on success; may contain parsed fields on failure.
+ * @return True if the move is legal, false otherwise.
+ * @note Reports legal or illegal parsed moves to standard output as UCI info.
+ */
 bool Text_to_Move(Board *board, const char *text, Move *move)
 {
     if (!text || strlen(text) < 4 || strlen(text) > 5)

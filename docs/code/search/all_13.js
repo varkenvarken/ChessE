@@ -1,15 +1,19 @@
 var searchData=
 [
-  ['text2svg_0',['text2svg',['../display_8h.html#a54cf52a2c67ef049a8a7220deed243ac',1,'display.h']]],
-  ['text_5fto_5fmove_1',['Text_to_Move',['../fen_8h.html#af2ba5acab580a90097fd9bf16ca43fba',1,'fen.h']]],
-  ['to_2',['to',['../structMove.html#a6dd1f829c0aacb5af0aa0cf09ca26a65',1,'Move']]],
-  ['tt_3',['tt',['../structSearchContext.html#a99d2f78719e5474862db71878a6643a8',1,'SearchContext']]],
-  ['tt_5fentry_4',['tt_entry',['../search_8c.html#a69e648331f5e211de5674f5037579090',1,'search.c']]],
-  ['tt_5fexact_5',['TT_EXACT',['../search_8c.html#a6cf7e9aabfc91341037809f5d4bc7cd4ae9ce973e465a4285ff30f5cd8ca3f6c0',1,'search.c']]],
-  ['tt_5flower_6',['TT_LOWER',['../search_8c.html#a6cf7e9aabfc91341037809f5d4bc7cd4ac3b21cf08f6bb12d8270aef1d518655e',1,'search.c']]],
-  ['tt_5fsize_7',['TT_SIZE',['../search_8c.html#a5bd3121a17c8650a76bff22d49fcb641',1,'search.c']]],
-  ['tt_5fupper_8',['TT_UPPER',['../search_8c.html#a6cf7e9aabfc91341037809f5d4bc7cd4aaf9f026ec4e2b6dba9043822b0cb706c',1,'search.c']]],
-  ['ttbound_9',['TTBound',['../search_8c.html#a6cf7e9aabfc91341037809f5d4bc7cd4',1,'search.c']]],
-  ['ttentry_10',['TTEntry',['../structTTEntry.html',1,'']]],
-  ['type_11',['type',['../structMove.html#a892fbc869a44069343e2ace70190056c',1,'Move']]]
+  ['text2svg_0',['text2svg',['../display_8c.html#a54cf52a2c67ef049a8a7220deed243ac',1,'display.c']]],
+  ['text_5fsvg_5fchar_5fwidth_1',['TEXT_SVG_CHAR_WIDTH',['../display_8c.html#ab63fbf38b77313a687e527e897e0062c',1,'display.c']]],
+  ['text_5fsvg_5ffont_5fsize_2',['TEXT_SVG_FONT_SIZE',['../display_8c.html#a76a39a1dbfde5344de6f6c9e8e739197',1,'display.c']]],
+  ['text_5fsvg_5fline_5fheight_3',['TEXT_SVG_LINE_HEIGHT',['../display_8c.html#a0408c84706fb17afc4d5046e367436d8',1,'display.c']]],
+  ['text_5fsvg_5fmargin_4',['TEXT_SVG_MARGIN',['../display_8c.html#ae849ffcbe6d678ae5cd75ee3e414225a',1,'display.c']]],
+  ['text_5fsvg_5fmin_5fwidth_5',['TEXT_SVG_MIN_WIDTH',['../display_8c.html#ac21d46e056fa23bb302e5de4b2218c5f',1,'display.c']]],
+  ['text_5fto_5fmove_6',['Text_to_Move',['../fen_8c.html#af2ba5acab580a90097fd9bf16ca43fba',1,'fen.c']]],
+  ['to_7',['to',['../structMove.html#a6dd1f829c0aacb5af0aa0cf09ca26a65',1,'Move']]],
+  ['tt_8',['tt',['../structSearchContext.html#a99d2f78719e5474862db71878a6643a8',1,'SearchContext']]],
+  ['tt_5fexact_9',['TT_EXACT',['../search_8c.html#a6cf7e9aabfc91341037809f5d4bc7cd4ae9ce973e465a4285ff30f5cd8ca3f6c0',1,'search.c']]],
+  ['tt_5flower_10',['TT_LOWER',['../search_8c.html#a6cf7e9aabfc91341037809f5d4bc7cd4ac3b21cf08f6bb12d8270aef1d518655e',1,'search.c']]],
+  ['tt_5fsize_11',['TT_SIZE',['../search_8c.html#a5bd3121a17c8650a76bff22d49fcb641',1,'search.c']]],
+  ['tt_5fupper_12',['TT_UPPER',['../search_8c.html#a6cf7e9aabfc91341037809f5d4bc7cd4aaf9f026ec4e2b6dba9043822b0cb706c',1,'search.c']]],
+  ['ttbound_13',['TTBound',['../search_8c.html#a6cf7e9aabfc91341037809f5d4bc7cd4',1,'search.c']]],
+  ['ttentry_14',['TTEntry',['../structTTEntry.html',1,'']]],
+  ['type_15',['type',['../structMove.html#a892fbc869a44069343e2ace70190056c',1,'Move']]]
 ];
