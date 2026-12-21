@@ -12,6 +12,18 @@ extern int piece_values[7];
  * board must be valid and is not modified. Uses the middlegame king table. */
 int piece_square_values(const Board *board);
 
+/** @brief Evaluate pawn structure.
+ * @param board Valid position; not modified.
+ * @return Pawn structure score in centipawns, relative to the side to move.
+ */
+int pawn_structure_score(const Board *board);
+
+/** @brief Evaluate mobility.
+ * @param board Valid position; not modified.
+ * @return Mobility score in centipawns, relative to the side to move.
+ */
+int mobility_score(const Board *board);
+
 /* Generated piece-square declarations. */
 #define PAWN_UNIQUE_PS_VALUES 9
 extern const int pawn_ps_values[PAWN_UNIQUE_PS_VALUES];

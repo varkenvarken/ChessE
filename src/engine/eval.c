@@ -67,7 +67,7 @@ int eval_position(const Board *board)
         material_value += piece_values[piece] * (count(board->pieces[ourside][piece]) - count(board->pieces[theirside][piece]));
     }
 
-    return material_value + piece_square_values(board);
+    return material_value + piece_square_values(board) + pawn_structure_score(board);
 }
 
 /* Generated piece-square definitions. */
@@ -236,7 +236,7 @@ static int piece_square_score(uint64_t us, uint64_t them, int size,
     int score = 0;
     for (int i = 0; i < size; ++i)
         score += values[i] * (count(our_masks[i] & us) - count(their_masks[i] & them));
-    return score;
+    return score ;
 }
 
 /** @brief Evaluate piece placement using the middlegame king table.
@@ -299,5 +299,16 @@ int pawn_structure_score(const Board *board)
         covered[side] = 10 * count(pawns & (pawns_right | pawns_left));
     }
     return covered[us] - covered[them];
+}
+
+/** @brief Evaluate mobility.
+ * @param board Valid position; not modified.
+ * @return Mobility score in centipawns, relative to the side to move.
+ */
+int mobility_score(const Board *board){
+    // we currently use the number of squares we can attack as a proxy for the mobility
+    side_t us = board->side_to_move;
+    side_t them = us ^ 1;
+    return 10 * (count(board->attacked_by[us]) - count(board->attacked_by[them]));
 }
 #pragma endregion
