@@ -1,0 +1,14 @@
+/cutechess/build/cutechess-cli \
+  -concurrency 12 \
+  -ratinginterval 10 \
+  -sprt elo0=0 elo1=10 alpha=0.05 beta=0.05 \
+  -engine name="eval_x5" "cmd=./build/chessd" proto=uci "arg=--p0=5" \
+  -engine name="eval_x0" "cmd=./build/chessd" proto=uci "arg=--p0=0" \
+  -each proto=uci tc=0/30 \
+  -srand "2" \
+  -openings "file=./tournaments/UHO_4060_v4.epd" format=epd order=random plies=20 \
+  -games 2 -repeat \
+  -rounds 10000 \
+  -draw movenumber=40 movecount=8 score=10 \
+  -resign movecount=3 score=600 twosided=true \
+  -pgnout sprt_games.pgn min

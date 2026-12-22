@@ -208,6 +208,12 @@ Cutechess stops a match by default if an engine disconnects. The script retains
 the PGN but returns an error and does not append a result row when fewer than
 the requested games finish.
 
+Run `python3 scripts/tune.py` from the repository root to compare `p0` values
+using Cute Chess SPRT self-play. Build `build/chessd` first with `make`; the
+script uses the same opening suite and writes a PGN for each comparison in the
+working directory. It streams Cute Chess output and stops without selecting a
+parameter if a match fails or reaches its game limit without an SPRT decision.
+
 Analyze a tournament PGN with `python3 scripts/analyze.py tournament.pgn`.
 Install the PyPI dependency with `python3 -m pip install 'chess>=2.0.0'`;
 it is also needed by `make test`. The output is CSV, with one row per engine.

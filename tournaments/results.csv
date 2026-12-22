@@ -11,4 +11,8 @@ timestamp,tournament_type,engine_a,engine_b,relative_elo,elo_error,nodes,depth,t
 "20261221-15:56:58","reference","chessd","stockfish-elo-1750",147.2,31.4,,,"0/30",326,126,48,,
 "20261221-16:30:26","reference","chessd","stockfish-elo-1750",118.3,30.2,,,"0/30",304,140,56,,
 "20261221-19:03:28","reference","chessd","stockfish-elo-1900",88.7,21.2,,,"0/30",582,332,86,,
-"20261222-11:58:34","reference","chessd","stockfish-elo-1550",269.4,297.4,,,"40/10",16,3,1,"arg=--p0=10","option.UCI_LimitStrength=true option.UCI_Elo=1550"
+"20261222-12:08:40","reference","chessd","stockfish-elo-1900",80.4,33.1,,,"0/30",225,134,41,"arg=--p0=0","option.UCI_LimitStrength=true option.UCI_Elo=1900"
+"20261222-12:32:53","reference","chessd","stockfish-elo-1900",90.6,33.7,,,"0/30",234,132,34,"arg=--p0=5","option.UCI_LimitStrength=true option.UCI_Elo=1900"
+"20261222-12:57:27","reference","chessd","stockfish-elo-1900",67.7,32.6,,,"0/30",215,138,47,"arg=--p0=10","option.UCI_LimitStrength=true option.UCI_Elo=1900"
+"20261222-13:21:49","reference","chessd","stockfish-elo-1900",66.8,32.4,,,"0/30",213,137,50,"arg=--p0=15","option.UCI_LimitStrength=true option.UCI_Elo=1900"
+"20261222-13:46:22","reference","chessd","stockfish-elo-1900",41.0,32.0,,,"0/30",198,151,51,"arg=--p0=20","option.UCI_LimitStrength=true option.UCI_Elo=1900"

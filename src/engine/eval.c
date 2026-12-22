@@ -52,7 +52,7 @@ int piece_values[7] = {100, 300, 320, 500, 900, 30000, 0};
  * @brief Endgame king square masks indexed by side and score.
  */
 
- int tuning_parameters[TUNING_PARAMETER_COUNT] = {10,0,0,0,0,0,0,0,0,0};
+ int tuning_parameters[TUNING_PARAMETER_COUNT] = {5,0,0,0,0,0,0,0,0,0};
 
 /// @brief Sum material and piece-square values from the side-to-move perspective.
 /// @param board Valid position; not modified.
