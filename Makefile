@@ -112,6 +112,7 @@ test: build/chessd build/test_engine build/test_uci_protocol build/test_perft_co
 	python3 -m unittest discover -s tests -p test_profile.py
 	python3 -m unittest discover -s tests -p test_benchmark.py
 	python3 -m unittest discover -s tests -p test_tournament.py
+	python3 -m unittest discover -s tests -p test_engine_arguments.py
 	python3 -m unittest discover -s tests -p test_analyze.py
 	python3 -m unittest discover -s tests -p test_piece_square_values.py
 	@rebuild="$$( $(MAKE) --no-print-directory -n -W include/chess.h build/chessd )"; \
@@ -145,11 +146,12 @@ REFERENCE_ELO ?= 1550
 STOCKFISH ?= /usr/games/stockfish
 CUTECHESS_CLI ?= /cutechess/build/cutechess-cli
 SECONDS_PER_MOVE ?=
+TUNING_PARAMETER_0 ?= $(if $(TUNING_PARAMETER),$(TUNING_PARAMETER),10)
 
 reference:
 	ROUNDS=$(ROUNDS) TIMECONTROL="$(TIMECONTROL)" SECONDS_PER_MOVE="$(SECONDS_PER_MOVE)" \
 		REFERENCE_ELO=$(REFERENCE_ELO) STOCKFISH="$(STOCKFISH)" \
-		CUTECHESS_CLI="$(CUTECHESS_CLI)" \
+		CUTECHESS_CLI="$(CUTECHESS_CLI)" TUNING_PARAMETER_0="$(TUNING_PARAMETER_0)" \
 		./scripts/run_tournament.sh reference
 
 clean:

@@ -5,6 +5,7 @@
 
 #include "chess.h"
 #include "command.h"
+#include "eval.h"
 #include "fen.h"
 #include "opening_book.h"
 #include "search.h"
@@ -201,10 +202,41 @@ static void handle_go(Board *board, char *line)
 }
 
 /** @brief Run the UCI command loop and clean up workers, books, and terminal history.
- * @return EXIT_SUCCESS on normal shutdown, or EXIT_FAILURE on initialization errors.
+ * @param argc Number of command-line arguments.
+ * @param argv Command-line arguments, including optional --pN=VALUE weights.
+ * @return EXIT_SUCCESS on normal shutdown, or EXIT_FAILURE on invalid arguments or initialization errors.
  */
-int main()
+int main(int argc, char **argv)
 {
+    for (int i = 1; i < argc; ++i)
+    {
+        const char *arg = argv[i];
+        if (strncmp(arg, "--p", 3) != 0 || arg[3] < '0' || arg[3] > '9' ||
+            arg[4] != '=' || (arg[5] != '-' && arg[5] != '+' &&
+                              (arg[5] < '0' || arg[5] > '9')))
+        {
+            fprintf(stderr, "invalid tuning argument: %s\n", arg);
+            return EXIT_FAILURE;
+        }
+        const char *value_text = arg + 5;
+        const char *digits = value_text + (*value_text == '-' || *value_text == '+');
+        if (*digits == '\0' || strspn(digits, "0123456789") != strlen(digits))
+        {
+            fprintf(stderr, "invalid tuning argument: %s\n", arg);
+            return EXIT_FAILURE;
+        }
+        char *end;
+        errno = 0;
+        long value = strtol(value_text, &end, 10);
+        if (errno == ERANGE || *end != '\0' || value < INT_MIN || value > INT_MAX ||
+            arg[3] - '0' >= TUNING_PARAMETER_COUNT)
+        {
+            fprintf(stderr, "invalid tuning argument: %s\n", arg);
+            return EXIT_FAILURE;
+        }
+        tuning_parameters[arg[3] - '0'] = (int)value;
+    }
+
     Board board;
     set_start_position(&board);
     char line[4096];

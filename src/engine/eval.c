@@ -52,6 +52,8 @@ int piece_values[7] = {100, 300, 320, 500, 900, 30000, 0};
  * @brief Endgame king square masks indexed by side and score.
  */
 
+ int tuning_parameters[TUNING_PARAMETER_COUNT] = {10,0,0,0,0,0,0,0,0,0};
+
 /// @brief Sum material and piece-square values from the side-to-move perspective.
 /// @param board Valid position; not modified.
 /// @return Material plus piece-square score in centipawns, relative to the side to move.
@@ -67,10 +69,15 @@ int eval_position(const Board *board)
         material_value += piece_values[piece] * (count(board->pieces[ourside][piece]) - count(board->pieces[theirside][piece]));
     }
 
-    return material_value +
-           piece_square_values(board) +
-           // pawn_structure_score(board) +
-           mobility_score(board);
+    // Pawn structure is not currently included in evaluation.
+    // Keep tuned evaluations outside the search's mate-score range.
+    int64_t score = (int64_t)material_value + piece_square_values(board) +
+                    (int64_t)tuning_parameters[0] * mobility_score(board);
+    if (score > 29900)
+        return 29900;
+    if (score < -29900)
+        return -29900;
+    return (int)score;
 }
 
 /* Generated piece-square definitions. */
@@ -313,6 +320,6 @@ int mobility_score(const Board *board)
     // we currently use the number of squares we can attack as a proxy for the mobility
     side_t us = board->side_to_move;
     side_t them = us ^ 1;
-    return 10 * (count(board->attacked_by[us]) - count(board->attacked_by[them]));
+    return (count(board->attacked_by[us]) - count(board->attacked_by[them]));
 }
 #pragma endregion

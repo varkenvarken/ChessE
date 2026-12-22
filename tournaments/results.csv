@@ -1,11 +1,14 @@
-timestamp,tournament_type,engine_a,engine_b,relative_elo,elo_error,nodes,depth,time_control,wins,losses,draws
-"20261220-12:29:07","reference","20261219-15:58:25-ad60f22-chessd","stockfish-elo-1350",-inf,nan,,,"40/10",0,240,0
-"20261220-13:01:59","reference","chessd","stockfish-elo-1350",190.8,50.1,,,"40/10",176,56,8
-"20261220-14:24:08","reference","chessd","stockfish-elo-1550",-17.0,21.1,,,"40/10",456,505,39
-"20261220-17:24:43","reference","chessd","stockfish-elo-1550",186.7,24.1,,,"40/10",727,236,37
-"20261220-18:07:39","reference","chessd","stockfish-elo-1750",55.4,20.9,,,"40/20",538,380,82
-"20261220-20:40:41","reference","chessd","stockfish-elo-1750",80.6,29.6,,,"0/30+0",282,168,50
-"20261221-13:05:09","reference","chessd","stockfish-elo-1750",115.2,66.1,,,"0/30",58,26,16
-"20261221-13:13:31","reference","chessd","stockfish-elo-1750",104.5,30.8,,,"0/30",307,161,32
-"20261221-15:16:11","reference","chessd","stockfish-elo-1750",96.9,30.5,,,"0/30",301,165,34
-"20261221-15:56:58","reference","chessd","stockfish-elo-1750",147.2,31.4,,,"0/30",326,126,48
+timestamp,tournament_type,engine_a,engine_b,relative_elo,elo_error,nodes,depth,time_control,wins,losses,draws,engine_a_options,engine_b_options
+"20261220-12:29:07","reference","20261219-15:58:25-ad60f22-chessd","stockfish-elo-1350",-inf,nan,,,"40/10",0,240,0,,
+"20261220-13:01:59","reference","chessd","stockfish-elo-1350",190.8,50.1,,,"40/10",176,56,8,,
+"20261220-14:24:08","reference","chessd","stockfish-elo-1550",-17.0,21.1,,,"40/10",456,505,39,,
+"20261220-17:24:43","reference","chessd","stockfish-elo-1550",186.7,24.1,,,"40/10",727,236,37,,
+"20261220-18:07:39","reference","chessd","stockfish-elo-1750",55.4,20.9,,,"40/20",538,380,82,,
+"20261220-20:40:41","reference","chessd","stockfish-elo-1750",80.6,29.6,,,"0/30+0",282,168,50,,
+"20261221-13:05:09","reference","chessd","stockfish-elo-1750",115.2,66.1,,,"0/30",58,26,16,,
+"20261221-13:13:31","reference","chessd","stockfish-elo-1750",104.5,30.8,,,"0/30",307,161,32,,
+"20261221-15:16:11","reference","chessd","stockfish-elo-1750",96.9,30.5,,,"0/30",301,165,34,,
+"20261221-15:56:58","reference","chessd","stockfish-elo-1750",147.2,31.4,,,"0/30",326,126,48,,
+"20261221-16:30:26","reference","chessd","stockfish-elo-1750",118.3,30.2,,,"0/30",304,140,56,,
+"20261221-19:03:28","reference","chessd","stockfish-elo-1900",88.7,21.2,,,"0/30",582,332,86,,
+"20261222-11:58:34","reference","chessd","stockfish-elo-1550",269.4,297.4,,,"40/10",16,3,1,"arg=--p0=10","option.UCI_LimitStrength=true option.UCI_Elo=1550"

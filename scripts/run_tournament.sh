@@ -24,7 +24,8 @@ history_dir="$repo_root/history"
 opening_suite="$repo_root/tournaments/UHO_4060_v4.epd"
 output_dir="$repo_root/tournaments"
 csv_path="$output_dir/results.csv"
-csv_header='timestamp,tournament_type,engine_a,engine_b,relative_elo,elo_error,nodes,depth,time_control,wins,losses,draws'
+old_csv_header='timestamp,tournament_type,engine_a,engine_b,relative_elo,elo_error,nodes,depth,time_control,wins,losses,draws'
+csv_header="$old_csv_header,engine_a_options,engine_b_options"
 
 if [[ "$stockfish" != /* ]]; then
     stockfish="$repo_root/$stockfish"
@@ -99,10 +100,55 @@ else
     engine_a_options=(option.OwnBook=false)
     engine_b_options=(option.OwnBook=false)
 fi
+
+if [[ ${TUNING_PARAMETER+x} && ! ${TUNING_PARAMETER_0+x} ]]; then
+    export TUNING_PARAMETER_0=$TUNING_PARAMETER
+fi
+while IFS= read -r name; do
+    if [[ "$name" =~ ^TUNING_PARAMETER_([0-9]+)$ ]]; then
+        index=${BASH_REMATCH[1]}
+        value=$(printenv "$name")
+        if [[ ! "$index" =~ ^[0-9]$ || ! "$value" =~ ^[+-]?[0-9]+$ ]]; then
+            printf 'tournament: invalid %s value or index\n' "$name" >&2
+            exit 1
+        fi
+        engine_a_options+=("arg=--p$index=$value")
+    fi
+done < <(compgen -e | LC_ALL=C sort)
 mkdir -p "$output_dir"
 
 if [[ ! -s "$csv_path" ]]; then
     printf '%s\n' "$csv_header" > "$csv_path"
+elif [[ "$(head -n 1 "$csv_path")" == "$old_csv_header" ]]; then
+    python3 - "$csv_path" "$csv_header" <<'PY'
+import csv
+import os
+import sys
+import tempfile
+
+path, header = sys.argv[1:]
+temporary = None
+try:
+    with open(path, newline="") as source:
+        rows = list(csv.reader(source, strict=True))
+    if any(len(row) != 12 for row in rows):
+        raise ValueError("legacy CSV contains a row with an unexpected number of fields")
+    with tempfile.NamedTemporaryFile(mode="w", newline="", dir=os.path.dirname(path),
+                                     delete=False) as target:
+        temporary = target.name
+        writer = csv.writer(target, lineterminator="\n")
+        writer.writerow(header.split(","))
+        writer.writerows(row + ["", ""] for row in rows[1:])
+    os.chmod(temporary, os.stat(path).st_mode)
+    os.replace(temporary, path)
+    temporary = None
+except (OSError, csv.Error, ValueError) as error:
+    print(f"tournament: cannot migrate {path}: {error}", file=sys.stderr)
+    sys.exit(1)
+finally:
+    if temporary is not None:
+        os.unlink(temporary)
+PY
 elif [[ "$(head -n 1 "$csv_path")" != "$csv_header" ]]; then
     printf 'tournament: CSV header in %s does not match the expected format\n' "$csv_path" >&2
     exit 1
@@ -191,10 +237,17 @@ run_tournament() (
         exit 1
     fi
 
-    printf '"%s","%s","%s","%s",%s,%s,%s,%s,"%s",%s,%s,%s\n' \
-        "$run_timestamp" "$tournament_type" "$engine_a_name" "$engine_b_name" \
+    local options_a options_b name_a name_b
+    options_a=$(IFS=' '; printf '%s' "${engine_a_options[*]}")
+    options_b=$(IFS=' '; printf '%s' "${engine_b_options[*]}")
+    options_a=${options_a//\"/\"\"}
+    options_b=${options_b//\"/\"\"}
+    name_a=${engine_a_name//\"/\"\"}
+    name_b=${engine_b_name//\"/\"\"}
+    printf '"%s","%s","%s","%s",%s,%s,%s,%s,"%s",%s,%s,%s,"%s","%s"\n' \
+        "$run_timestamp" "$tournament_type" "$name_a" "$name_b" \
         "$relative_elo" "$elo_error" "$nodes_field" "$depth_field" \
-        "$time_control_field" "$wins" "$losses" "$draws" >> "$csv_path"
+        "$time_control_field" "$wins" "$losses" "$draws" "$options_a" "$options_b" >> "$csv_path"
     printf 'Saved %s PGN: %s\n' "$tournament_type" "$pgn_path"
 )
 

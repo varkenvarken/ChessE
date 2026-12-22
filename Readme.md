@@ -89,6 +89,14 @@ are reset before each run to avoid mixing stale or incompatible data.
 Normal engine and engine-test builds track header dependencies for incremental
 rebuilds. Targets that use search also link the shared UCI options definition.
 
+Evaluation weights can be supplied at startup as `--p0=20 --p1=-5`, with
+zero-based indices `0` through `9` and signed integer values. Unspecified
+weights retain their defaults, and repeated indices use the last value.
+Invalid arguments cause an error and a nonzero exit. Parameter 0 weights
+mobility (default 10); parameters 1 through 9 are currently unused. To keep
+tuned evaluations separate from mate scores, evaluation is limited to
+-29900 through 29900 centipawns.
+
 To profile fixed-depth searches across every position in
 `scripts/benchmark_positions.fen` with Linux `perf`, run `make profile`.
 It searches the positions sequentially in one recording and reports progress.
@@ -185,6 +193,16 @@ node- and depth-limited tournaments are unaffected. To test a particular
 historical executable instead, set
 `REFERENCE_ENGINE` to its path. Archived executables are not updated by a
 source fix.
+
+Pass evaluation weights to engine A with environment variables such as
+`TUNING_PARAMETER_0=20 TUNING_PARAMETER_2=-5`; `make reference
+TUNING_PARAMETER=20` is shorthand for parameter 0. `TUNING_PARAMETER_0`
+takes precedence over the shorthand, and defaults to 10 for `make reference`.
+The engine must support the corresponding `--pN=VALUE` arguments, including
+when selecting an archive. Results in `tournaments/results.csv` include the
+exact Cute Chess engine-specific options and arguments in `engine_a_options`
+and `engine_b_options`. Older CSV rows are migrated with empty option fields
+because their options are unknown.
 
 Cutechess stops a match by default if an engine disconnects. The script retains
 the PGN but returns an error and does not append a result row when fewer than

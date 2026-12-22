@@ -5,6 +5,7 @@
 #include "search.h"
 
 #include <assert.h>
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -43,12 +44,17 @@ static void test_piece_square_values(void)
     board.side_to_move = WHITE;
     recompute_derived_state(&board);
     assert(piece_square_values(&board) == 110);
-    assert(mobility_score(&board) == 160);
+    assert(mobility_score(&board) == 16);
     assert(eval_position(&board) == 870);
+    tuning_parameters[0] = INT_MAX;
+    assert(eval_position(&board) == 29900);
+    tuning_parameters[0] = INT_MIN;
+    assert(eval_position(&board) == -29900);
+    tuning_parameters[0] = 10;
     board.side_to_move = BLACK;
     recompute_derived_state(&board);
     assert(piece_square_values(&board) == -110);
-    assert(mobility_score(&board) == -160);
+    assert(mobility_score(&board) == -16);
     assert(eval_position(&board) == -870);
 }
 

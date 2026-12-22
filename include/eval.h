@@ -3,9 +3,21 @@
 
 #include "chess.h"
 
-/* Evaluates board without mutation and returns centipawns from side-to-move's view. */
+/* Evaluates board without mutation from the side-to-move's view, in centipawns
+ * clamped to [-29900, 29900] to distinguish ordinary scores from mate. */
 int eval_position(const Board *board);
 
+/*
+ * Tuning parameters for evaluation function.
+ * Array of 10 integers representing various weights used in evaluation.
+ * Parameter 0 weights mobility; other parameters are currently unused.
+ */
+#define TUNING_PARAMETER_COUNT 10
+extern int tuning_parameters[TUNING_PARAMETER_COUNT];
+
+/** @brief Piece values for each piece type.
+ * Indexed by piece type (0 = none, 1 = pawn, 2 = knight, etc.).
+ */
 extern int piece_values[7];
 
 /* Sum piece-square values in centipawns from the side-to-move perspective.
